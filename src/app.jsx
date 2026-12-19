@@ -1,3 +1,4 @@
+import { loadPrompts, savePrompts } from "./promptDefaults.mjs";
 import { ArrowLeftRight } from "lucide-react";
 import { readWorkbook, workbook } from "./shotWorkbook.mjs";
 import { readPdf, shotPdf } from "./shotPdf.mjs";
@@ -3711,6 +3712,9 @@ function migrate(rows) {
   return result;
 }
 function readBank() {
+  return loadPrompts(localStorage, readLegacyBank, english);
+}
+function readLegacyBank() {
   const saved = localStorage.getItem(wordKey);
   if (saved) return JSON.parse(saved);
   const old = JSON.parse(
@@ -3795,7 +3799,7 @@ function Library({ close }) {
   }
   function commit(next) {
     try {
-      localStorage.setItem(wordKey, JSON.stringify(next));
+      savePrompts(localStorage, next);
       Bank(next);
       return true;
     } catch {

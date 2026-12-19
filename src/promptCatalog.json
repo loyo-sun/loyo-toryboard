@@ -1,0 +1,1053 @@
+[
+  ["动作", "Action"],
+  ["动作/人物移动", "Movement"],
+  [
+    "动作/人物移动/缓步靠近",
+    "Slow approach",
+    "主体从远处缓步走近，步幅均匀，衣摆随步伐轻摆，停在镜头前。",
+    "Walk toward the camera at an even pace, clothing swaying with each step, then stop close to the lens."
+  ],
+  [
+    "动作/人物移动/起跑加速",
+    "Accelerate into a run",
+    "身体前倾，后脚蹬地，前几步短而有力，随后逐渐拉大步幅。",
+    "Lean forward, push off the back foot and lengthen the stride after a few short, powerful steps."
+  ],
+  [
+    "动作/人物移动/急停回身",
+    "Stop and turn",
+    "前脚踩实急停，上身受惯性前倾，随即转肩回望来路。",
+    "Plant the leading foot, let momentum carry the torso forward, then turn the shoulders to look back."
+  ],
+  [
+    "动作/人物移动/侧身穿过",
+    "Squeeze through",
+    "侧肩挤过狭窄缝隙，手掌轻扶墙面，通过后恢复正常步态。",
+    "Angle one shoulder through the gap, brush the wall with one palm and resume walking."
+  ],
+  [
+    "动作/人物移动/起身离座",
+    "Stand up",
+    "双脚收回椅下，重心前移，手撑椅沿起身站稳。",
+    "Draw both feet under the chair, shift forward and push off the seat to stand."
+  ],
+  [
+    "动作/人物移动/跳跃落地",
+    "Jump and land",
+    "屈膝蓄力后向上跃起，前脚掌先着地，膝盖弯曲缓冲。",
+    "Bend the knees, spring upward, land on the balls of the feet and flex the knees to absorb impact."
+  ],
+  ["动作/表情与视线", "Expression and gaze"],
+  [
+    "动作/表情与视线/回眸",
+    "Glance back",
+    "眼睛先向身后看，头部随后转动，肩膀最后跟上，目光停在画外。",
+    "Shift the eyes first, then turn the head and shoulders, settling on a point off screen."
+  ],
+  [
+    "动作/表情与视线/克制微笑",
+    "Faint smile",
+    "眼角先放松，嘴角轻轻上扬，微笑停留片刻后收住。",
+    "Soften the eyes, lift the corners of the mouth slightly, hold briefly and let the smile fade."
+  ],
+  [
+    "动作/表情与视线/迟疑",
+    "Hesitation",
+    "嘴唇微张欲言又止，视线短暂移开，吸气后重新看向对方。",
+    "Part the lips as if about to speak, glance away, inhale and restore eye contact."
+  ],
+  [
+    "动作/表情与视线/警觉",
+    "Alert reaction",
+    "听到异响后突然停下，眉头收紧，双眼迅速转向声源。",
+    "Freeze at a faint sound, draw the brows together and snap the eyes toward its source."
+  ],
+  [
+    "动作/表情与视线/释然",
+    "Relief",
+    "缓慢呼气，肩膀随之下沉，紧绷的下颌逐渐放松。",
+    "Exhale slowly, lower the shoulders and relax the tense jaw."
+  ],
+  [
+    "动作/表情与视线/忍泪",
+    "Hold back tears",
+    "眼眶泛红，泪光聚在下眼睑，轻眨一次，泪水没有落下。",
+    "Moisture gathers along the lower eyelids. Blink once, holding the tears in place."
+  ],
+  ["动作/手部与互动", "Hands and interaction"],
+  [
+    "动作/手部与互动/伸手拾起",
+    "Pick up",
+    "手指张开靠近物体，指腹接触后合拢，手腕发力将物体提起。",
+    "Open the hand, make fingertip contact, close the grip and lift the object with the wrist."
+  ],
+  [
+    "动作/手部与互动/交接物件",
+    "Hand over",
+    "接收者先托住物件底部，递出者确认稳固后松手，两只手自然分开。",
+    "The receiver supports the object from below before the giver releases it and withdraws."
+  ],
+  [
+    "动作/手部与互动/翻页",
+    "Turn a page",
+    "指尖捻起书页一角，纸面弯起划过弧线，落下后轻轻回弹。",
+    "Pinch the page corner, sweep it over in a curved arc and let the paper spring back as it settles."
+  ],
+  [
+    "动作/手部与互动/推门进入",
+    "Open a door",
+    "握住把手向下压，门沿铰链转开，人物侧身跨过门槛。",
+    "Depress the handle, swing the door on its hinges and step sideways over the threshold."
+  ],
+  [
+    "动作/手部与互动/隔空招手",
+    "Wave",
+    "抬手到肩膀高度，手腕左右摆动两次，视线始终朝向对方。",
+    "Raise the hand to shoulder height and wave twice from the wrist while maintaining eye contact."
+  ],
+  [
+    "动作/手部与互动/握手致意",
+    "Handshake",
+    "两人伸出右手，虎口相合，短促上下握动一次后自然松开。",
+    "Both extend their right hands, clasp firmly, shake once and release."
+  ],
+  ["动作/物体与机械", "Objects and machinery"],
+  [
+    "动作/物体与机械/产品旋转",
+    "Product turntable",
+    "产品绕竖直中轴匀速转动四分之一圈，底座固定，轮廓和标识保持一致。",
+    "Rotate the product a quarter turn at constant speed around its vertical axis, keeping the base, silhouette and lettering stable."
+  ],
+  [
+    "动作/物体与机械/零件拆解",
+    "Exploded view",
+    "各部件依次沿装配轴线平移分离，在空中等距停留，保持原有朝向。",
+    "Separate components in sequence along their assembly axes, preserving orientation and even spacing."
+  ],
+  [
+    "动作/物体与机械/精密装配",
+    "Precision assembly",
+    "零件沿导轨靠近定位孔，减速对齐，轻微卡合后完全静止。",
+    "Slide the part along the guide, slow down to align it with the socket and click it into place."
+  ],
+  [
+    "动作/物体与机械/机械臂抓取",
+    "Robotic pick and place",
+    "机械臂依次转动关节，夹爪垂直下降夹紧工件，抬升后平稳移至下一工位。",
+    "Articulate the arm, lower the gripper vertically, clamp the part, lift and transfer it smoothly to the next station."
+  ],
+  [
+    "动作/物体与机械/液压伸缩",
+    "Hydraulic extension",
+    "活塞杆沿缸筒轴向平稳伸出，连杆绕固定销轴抬升，到位后缓停。",
+    "Extend the piston rod along the cylinder axis, lifting the linkage about its pin and easing to a stop."
+  ],
+  [
+    "动作/物体与机械/重物吊装",
+    "Hoist a load",
+    "吊索逐渐绷紧，载荷离地后轻微摆动，摆幅随提升逐渐减小。",
+    "Take up slack in the sling, lift the load clear of the ground and let the slight sway gradually damp out."
+  ],
+  [
+    "动作/物体与机械/液体倾倒",
+    "Pour liquid",
+    "容器缓缓倾斜，液体形成连续细流，落点泛起同心涟漪，收尾滴落两滴。",
+    "Tilt the vessel into a steady thin stream, forming concentric ripples and ending with two drops."
+  ],
+  [
+    "动作/物体与机械/滚动减速",
+    "Roll to a stop",
+    "球体沿地面向前滚动，转速与位移同步，受摩擦逐渐减速停下。",
+    "Roll the ball without slipping, matching rotation to travel and slowing gradually under friction."
+  ],
+  ["动作/自然与生物", "Natural motion"],
+  [
+    "动作/自然与生物/振翅起飞",
+    "Take flight",
+    "鸟先蹬离枝头，双翼有力下压，连续拍翼后转入滑翔。",
+    "Push off the branch, drive both wings downward, then glide after several strong wingbeats."
+  ],
+  [
+    "动作/自然与生物/花朵绽放",
+    "Bloom",
+    "花萼松开，外层花瓣先向外舒展，内层依次打开露出花蕊。",
+    "The sepals loosen, outer petals unfurl first and inner petals open to reveal the stamens."
+  ],
+  [
+    "动作/自然与生物/落叶飘旋",
+    "Drifting leaf",
+    "叶片随侧风左右摆动，绕叶柄翻转，缓慢落到地面。",
+    "Let the leaf sway in the crosswind, tumble around its stem and settle gently on the ground."
+  ],
+  [
+    "动作/自然与生物/水滴飞溅",
+    "Crown splash",
+    "水滴撞击水面，溅起一圈冠状水花，中心水柱回落至涟漪中。",
+    "A droplet strikes water, forming a crown of spray as a central jet rises and falls into ripples."
+  ],
+  ["效果", "Effects"],
+  ["效果/镜头", "Camera"],
+  ["效果/镜头/运镜", "Camera movement"],
+  [
+    "效果/镜头/运镜/固定机位",
+    "Locked shot",
+    "机位完全固定，让主体从画面左侧进入，在右侧离开。",
+    "Lock the camera in place as the subject enters from the left and exits on the right."
+  ],
+  [
+    "效果/镜头/运镜/缓慢推镜",
+    "Slow push-in",
+    "沿光轴缓慢向前推进，从中景过渡到近景，主体双眼保持在同一高度。",
+    "Dolly forward from a medium shot to a close-up, holding the eyes at the same screen height."
+  ],
+  [
+    "效果/镜头/运镜/拉远揭示",
+    "Reveal pullback",
+    "从主体特写平稳后拉，逐步揭示周边环境和人物的空间关系。",
+    "Dolly back from a close-up to reveal the surroundings and the subject’s place within them."
+  ],
+  [
+    "效果/镜头/运镜/平行跟拍",
+    "Parallel tracking",
+    "镜头与主体同速横向移动，主体位置稳定，近景快速掠过形成视差。",
+    "Track alongside at matching speed, keeping the subject steady as the foreground sweeps past in parallax."
+  ],
+  [
+    "效果/镜头/运镜/背后跟随",
+    "Follow behind",
+    "镜头在肩后保持两步距离，随脚步轻微起伏，沿行进方向跟随。",
+    "Follow two steps behind at shoulder height, adding a gentle rise and fall with each step."
+  ],
+  [
+    "效果/镜头/运镜/环绕半圈",
+    "Half orbit",
+    "以主体为圆心匀速环绕一百八十度，保持拍摄距离和主体大小不变。",
+    "Orbit the subject through 180 degrees at a constant radius and consistent subject size."
+  ],
+  [
+    "效果/镜头/运镜/升高俯瞰",
+    "Crane up",
+    "镜头从视线高度垂直升起，同时逐渐下俯，最终展现地面布局。",
+    "Rise vertically from eye level while tilting down to reveal the layout below."
+  ],
+  [
+    "效果/镜头/运镜/快速甩镜",
+    "Whip pan",
+    "镜头向右迅速水平摇动，中段出现方向性运动模糊，落幅后迅速稳定。",
+    "Pan rapidly right with directional blur through the middle, then settle firmly on the new framing."
+  ],
+  [
+    "效果/镜头/运镜/手持纪实",
+    "Handheld documentary",
+    "保持肩扛视角，保留呼吸带来的细微漂移，主体始终清晰可辨。",
+    "Use a shoulder-mounted view with subtle breathing drift, keeping the subject clearly readable."
+  ],
+  [
+    "效果/镜头/运镜/滑动变焦",
+    "Dolly zoom",
+    "摄影机后退的同时拉长焦距，主体大小保持稳定，背景空间被压缩。",
+    "Dolly backward while zooming in to maintain subject size and compress the background."
+  ],
+  ["效果/镜头/景别与构图", "Framing"],
+  [
+    "效果/镜头/景别与构图/大远景",
+    "Extreme wide",
+    "以广阔地貌为主体，人物只占画面很小一部分，用比例交代尺度。",
+    "Let the landscape dominate, with a small human figure establishing scale."
+  ],
+  [
+    "效果/镜头/景别与构图/全身景",
+    "Full shot",
+    "从头顶到脚底完整入画，在运动方向留出足够空间。",
+    "Frame the entire figure from head to toe with lead room in the direction of travel."
+  ],
+  [
+    "效果/镜头/景别与构图/过肩中景",
+    "Over the shoulder",
+    "前景保留虚化肩部，对面人物腰部以上入画，视线越过镜头一侧。",
+    "Frame the speaker waist-up beyond a soft foreground shoulder, looking just past the lens."
+  ],
+  [
+    "效果/镜头/景别与构图/面部特写",
+    "Face close-up",
+    "额头至下颌占满画面，焦点落在靠近镜头的一只眼睛上。",
+    "Fill the frame from forehead to chin and focus on the nearer eye."
+  ],
+  [
+    "效果/镜头/景别与构图/微距细节",
+    "Macro detail",
+    "贴近表面拍摄，让细小纹理、边缘磨损与颗粒层次清晰可见。",
+    "Move in close to reveal fine grain, surface texture and wear along the edges."
+  ],
+  [
+    "效果/镜头/景别与构图/对称构图",
+    "Symmetry",
+    "主体落在中轴线上，两侧结构互相呼应，透视线汇向画面中心。",
+    "Center the subject between balanced structures with perspective lines converging in the middle."
+  ],
+  [
+    "效果/镜头/景别与构图/三分留白",
+    "Rule of thirds",
+    "主体置于左侧三分线，右侧保留简洁负空间，视线朝向留白。",
+    "Place the subject on the left third, looking into clean negative space on the right."
+  ],
+  [
+    "效果/镜头/景别与构图/框中框",
+    "Frame within a frame",
+    "借门框或窗沿围合主体，用较暗的前景突出远处明亮区域。",
+    "Use a dark doorway or window frame to enclose the subject in a brighter space beyond."
+  ],
+  ["效果/镜头/角度与焦点", "Angle and focus"],
+  [
+    "效果/镜头/角度与焦点/低机位仰拍",
+    "Low angle",
+    "镜头贴近地面向上拍摄，前景向上延伸，强化主体的高度和重量感。",
+    "Look up from near ground level to emphasize height and mass."
+  ],
+  [
+    "效果/镜头/角度与焦点/垂直俯拍",
+    "Top down",
+    "镜头正对地面垂直向下，突出物件的排列、间距与几何形状。",
+    "Look straight down to emphasize spacing, arrangement and geometric shapes."
+  ],
+  [
+    "效果/镜头/角度与焦点/第一人称",
+    "First person",
+    "以人物视线高度观察，双手偶尔进入画面下沿，转头时视野自然跟随。",
+    "See through the character’s eyes with hands at the lower edge and natural head turns."
+  ],
+  [
+    "效果/镜头/角度与焦点/跟焦",
+    "Follow focus",
+    "跟随移动主体连续调整焦距刻度，使双眼始终清晰，背景保持柔和虚化。",
+    "Continuously adjust focus distance to keep the moving subject’s eyes sharp against a soft background."
+  ],
+  [
+    "效果/镜头/角度与焦点/焦点转移",
+    "Rack focus",
+    "机位固定，焦点从前景物件平滑转移到后方人物脸上，前景随之虚化。",
+    "Hold the frame still and shift focus from a foreground object to the face behind it, softening the foreground."
+  ],
+  [
+    "效果/镜头/角度与焦点/深焦",
+    "Deep focus",
+    "前景、中景与远景均保留清晰细节，强调多层空间中的同步动作。",
+    "Keep foreground, middle ground and background sharp to show simultaneous action at different depths."
+  ],
+  ["效果/环境", "Environment"],
+  ["效果/环境/天气与空气", "Weather and atmosphere"],
+  [
+    "效果/环境/天气与空气/细雨",
+    "Drizzle",
+    "细密雨丝斜落，近处雨滴清晰，远景笼罩在低对比的灰蓝水汽中。",
+    "Fine rain falls at an angle, sharp nearby and fading into blue-gray haze in the distance."
+  ],
+  [
+    "效果/环境/天气与空气/暴雨",
+    "Downpour",
+    "密集雨线冲刷地面，积水不断溅起白色水花，远处轮廓变得模糊。",
+    "Heavy rain strikes standing water in bursts of white spray, obscuring distant outlines."
+  ],
+  [
+    "效果/环境/天气与空气/薄雾",
+    "Low mist",
+    "低矮雾层缓慢横移，远处物体依次显露，近景保持清晰。",
+    "A low bank of mist drifts sideways, uncovering distant objects while the foreground stays clear."
+  ],
+  [
+    "效果/环境/天气与空气/飘雪",
+    "Snowfall",
+    "大小不一的雪片缓慢下落，近处雪花虚化，地面积雪松软。",
+    "Snowflakes of different sizes drift down, soft near the lens over fresh powder."
+  ],
+  [
+    "效果/环境/天气与空气/阵风",
+    "Wind gust",
+    "一阵风从左向右扫过，树叶、发丝和衣角按距离先后摆动。",
+    "A gust travels left to right, moving leaves, hair and clothing in sequence."
+  ],
+  [
+    "效果/环境/天气与空气/热浪",
+    "Heat shimmer",
+    "被太阳晒热的地面上方出现轻微空气折射，远处边缘随热流波动。",
+    "Air shimmers over sunlit ground, gently distorting distant edges."
+  ],
+  ["效果/环境/场景氛围", "Setting"],
+  [
+    "效果/环境/场景氛围/清晨街巷",
+    "Morning alley",
+    "清晨的街巷行人稀少，店铺卷帘门半开，早餐摊升起细白蒸汽。",
+    "Sparse pedestrians pass half-open storefronts as pale steam rises from breakfast stalls."
+  ],
+  [
+    "效果/环境/场景氛围/霓虹夜街",
+    "Neon street",
+    "夜间街道遍布潮湿反光，远处车灯穿过薄雾，店铺招牌映入积水。",
+    "Headlights cross a misty night street as neon shop signs reflect in puddles."
+  ],
+  [
+    "效果/环境/场景氛围/工业车间",
+    "Industrial workshop",
+    "钢结构厂房纵深分明，行车沿高架轨道缓慢移动，地面标线清晰。",
+    "An overhead crane moves along the steel bays of a deep workshop with clear floor markings."
+  ],
+  [
+    "效果/环境/场景氛围/林间空地",
+    "Woodland clearing",
+    "林间空地覆盖落叶，枝叶随风轻晃，树影在苔藓上缓慢移动。",
+    "Leaves cover a clearing as branches sway and shadows drift across moss."
+  ],
+  [
+    "效果/环境/场景氛围/海岸潮汐",
+    "Tidal shore",
+    "浪花铺过湿沙后退去，留下细密泡沫和天空的倒影。",
+    "Waves spread across wet sand and recede, leaving fine foam and a reflection of the sky."
+  ],
+  [
+    "效果/环境/场景氛围/极简影棚",
+    "Seamless studio",
+    "无缝弧形背景延伸至地面，环境干净，只保留主体与自然接触阴影。",
+    "A seamless cyclorama meets the floor, leaving only the subject and its contact shadow."
+  ],
+  ["效果/环境/粒子与介质", "Particles"],
+  [
+    "效果/环境/粒子与介质/漂浮尘埃",
+    "Dust motes",
+    "细小尘粒在光束中缓慢漂浮，离开亮区后逐渐隐没。",
+    "Tiny dust particles drift through a beam and disappear outside the light."
+  ],
+  [
+    "效果/环境/粒子与介质/蒸汽消散",
+    "Steam plume",
+    "蒸汽从缝隙喷出，向上翻卷膨胀，边缘逐渐变薄消散。",
+    "Steam escapes through a gap, curling upward and thinning at the edges."
+  ],
+  [
+    "效果/环境/粒子与介质/金属火花",
+    "Metal sparks",
+    "橙色火花从接触点沿切线飞出，受重力下坠，逐颗冷却熄灭。",
+    "Orange sparks fly tangentially from the contact point, arc downward and fade as they cool."
+  ],
+  [
+    "效果/环境/粒子与介质/水下气泡",
+    "Underwater bubbles",
+    "小气泡从下方上浮，穿过光束时短暂闪亮，接近水面时逐渐变大。",
+    "Bubbles rise, gleam briefly in a light shaft and expand near the surface."
+  ],
+  ["效果/光影", "Lighting"],
+  ["效果/光影/光位与光质", "Direction and softness"],
+  [
+    "效果/光影/光位与光质/柔和侧光",
+    "Soft side light",
+    "左侧大面积柔光照亮半边脸，另一侧保留柔和阴影和皮肤细节。",
+    "A large soft source on the left shapes the face with gentle shadow detail on the far cheek."
+  ],
+  [
+    "效果/光影/光位与光质/逆光轮廓",
+    "Rim lighting",
+    "主光从主体后方照入，发丝和肩膀边缘形成窄亮边，正面轻微补光。",
+    "Backlight traces a fine edge around hair and shoulders with a subtle frontal fill."
+  ],
+  [
+    "效果/光影/光位与光质/硬光直射",
+    "Hard light",
+    "小面积强光斜射在主体上，阴影边缘锐利，凸显表面起伏。",
+    "A small oblique source casts crisp shadows and brings out surface relief."
+  ],
+  [
+    "效果/光影/光位与光质/顶光",
+    "Top light",
+    "窄束光从正上方落下，照亮主体顶部，背景迅速过渡到暗部。",
+    "A narrow overhead beam lights the top of the subject against rapid falloff into darkness."
+  ],
+  [
+    "效果/光影/光位与光质/窗格投影",
+    "Window pattern",
+    "斜阳穿过窗格，在墙面和人物身上投下相连的矩形光斑。",
+    "Low sunlight projects a connected grid of light across the wall and subject."
+  ],
+  [
+    "效果/光影/光位与光质/体积光",
+    "Volumetric rays",
+    "阳光穿过高窗与微尘，形成层次分明的斜向光柱。",
+    "Sunlight through high windows and dust forms distinct diagonal shafts."
+  ],
+  ["效果/光影/色温与反差", "Color and contrast"],
+  [
+    "效果/光影/色温与反差/黄金时刻",
+    "Golden hour",
+    "低角度暖金色阳光掠过物体边缘，影子拉长，暗部略带冷色。",
+    "Low amber light skims edges and stretches shadows with a hint of cool color in the shade."
+  ],
+  [
+    "效果/光影/色温与反差/蓝调时刻",
+    "Blue hour",
+    "日落后天空呈深蓝色，环境光柔和，室内暖灯与室外形成冷暖对照。",
+    "Soft blue twilight outside contrasts with warm interior lights."
+  ],
+  [
+    "效果/光影/色温与反差/高调明亮",
+    "High key",
+    "明亮背景配合均匀补光，阴影浅淡，白色材质仍保留纹理。",
+    "Even fill and a bright backdrop soften shadows while preserving texture in white surfaces."
+  ],
+  [
+    "效果/光影/色温与反差/低调暗部",
+    "Low key",
+    "大面积暗背景中只照亮主体关键部位，黑色区域保留细微层次。",
+    "Isolate key features against a dark background while retaining subtle detail in the blacks."
+  ],
+  ["效果/光影/动态光影", "Moving light"],
+  [
+    "效果/光影/动态光影/扫光显形",
+    "Light sweep",
+    "一道狭长反光沿产品曲面从左向右滑过，依次勾勒边缘与材质。",
+    "A narrow highlight travels across the curved product, tracing edges and material from left to right."
+  ],
+  [
+    "效果/光影/动态光影/树影摇曳",
+    "Dappled light",
+    "树冠随风摆动，细碎光斑在人物脸颊和肩上缓慢游移。",
+    "Swaying branches send patches of light drifting across the cheeks and shoulders."
+  ],
+  [
+    "效果/光影/动态光影/烛火明灭",
+    "Candle flicker",
+    "暖色烛光轻微不规则跳动，墙上投影同步变长缩短。",
+    "Warm candlelight flickers irregularly, lengthening and shortening shadows on the wall."
+  ],
+  [
+    "效果/光影/动态光影/车灯掠过",
+    "Passing headlights",
+    "车灯从窗外扫过暗室，墙面短暂变亮，随后恢复原有暗度。",
+    "Headlights sweep across a dark room, briefly lighting the wall before fading."
+  ],
+  ["效果/声音", "Sound"],
+  ["效果/声音/音乐", "Music"],
+  ["效果/声音/音乐/曲风", "Genre"],
+  [
+    "效果/声音/音乐/曲风/电影管弦",
+    "Cinematic orchestral",
+    "低音弦乐铺底，中提琴引出主题，铜管在高潮处加入，保持宽阔的动态范围。",
+    "Build on low strings, introduce the theme on violas and bring in brass at the climax with wide dynamics."
+  ],
+  [
+    "效果/声音/音乐/曲风/氛围电子",
+    "Ambient electronic",
+    "用持续合成器音垫与稀疏脉冲铺设空间，旋律简短，尾音彼此交叠。",
+    "Layer sustained synth pads and sparse pulses, overlapping the tails of short melodic phrases."
+  ],
+  [
+    "效果/声音/音乐/曲风/国风器乐",
+    "Chinese instrumental",
+    "古筝分解和弦托住竹笛主旋律，乐句间用轻巧的木鱼点拍。",
+    "Support a bamboo flute melody with guzheng arpeggios and light wooden percussion between phrases."
+  ],
+  [
+    "效果/声音/音乐/曲风/爵士摇摆",
+    "Swing jazz",
+    "行走低音与鼓刷维持摇摆律动，钢琴和萨克斯交替回应。",
+    "Walking bass and brushed drums support a swinging exchange between piano and saxophone."
+  ],
+  [
+    "效果/声音/音乐/曲风/独立摇滚",
+    "Indie rock",
+    "失真吉他短句重复推进，配合紧凑军鼓和清晰有力的贝斯线。",
+    "Repeat short overdriven guitar riffs over a tight snare and a distinct driving bass line."
+  ],
+  [
+    "效果/声音/音乐/曲风/极简钢琴",
+    "Minimal piano",
+    "独奏钢琴重复简短动机，每次只改变一两个音，保留琴键触感。",
+    "Repeat a short solo piano motif, varying one or two notes at a time with audible key texture."
+  ],
+  ["效果/声音/音乐/情绪", "Mood"],
+  [
+    "效果/声音/音乐/情绪/温暖治愈",
+    "Warm and comforting",
+    "柔和大调和弦缓慢展开，旋律以级进为主，句末自然回落。",
+    "Unfold soft major chords under a stepwise melody that settles gently at each phrase ending."
+  ],
+  [
+    "效果/声音/音乐/情绪/紧张悬疑",
+    "Suspense",
+    "低音持续悬置，短促弦乐反复逼近，刻意推迟和声解决。",
+    "Sustain an unresolved bass note under insistent short strings, delaying harmonic resolution."
+  ],
+  [
+    "效果/声音/音乐/情绪/宏大振奋",
+    "Triumphant",
+    "旋律逐级上行，和声逐层拓宽，在强拍上以全奏释放张力。",
+    "Lift the melody in steps, broaden the harmony and release the tension in a full ensemble downbeat."
+  ],
+  [
+    "效果/声音/音乐/情绪/孤独怅惘",
+    "Solitary",
+    "单簧管在低音区独奏，乐句间留出长停顿，背景只保留微弱持续音。",
+    "A low solo clarinet leaves long pauses over a barely audible drone."
+  ],
+  [
+    "效果/声音/音乐/情绪/轻盈俏皮",
+    "Playful",
+    "短促跳音在高低声部间来回传递，偶尔错开重拍制造惊喜。",
+    "Bounce staccato notes between high and low voices, occasionally displacing an accent."
+  ],
+  ["效果/声音/音乐/节奏", "Tempo"],
+  [
+    "效果/声音/音乐/节奏/慢板 60 BPM",
+    "Slow 60 BPM",
+    "每分钟六十拍，四四拍，每拍一次柔和低音，旋律跨小节延伸。",
+    "Use 60 BPM in 4/4, a soft bass pulse on each beat and melodic phrases spanning bars."
+  ],
+  [
+    "效果/声音/音乐/节奏/中速 96 BPM",
+    "Steady 96 BPM",
+    "每分钟九十六拍，底鼓稳定，军鼓落在第二和第四拍。",
+    "Set a steady kick at 96 BPM in 4/4 with snare accents on beats two and four."
+  ],
+  [
+    "效果/声音/音乐/节奏/快板 128 BPM",
+    "Driving 128 BPM",
+    "每分钟一百二十八拍，四拍底鼓持续推进，开镲落在反拍。",
+    "Drive a four-on-the-floor kick at 128 BPM with open hi-hats on the offbeats."
+  ],
+  [
+    "效果/声音/音乐/节奏/六八拍律动",
+    "Rolling 6/8",
+    "六八拍，强调第一和第四个八分音符，形成两组起伏的摇曳感。",
+    "Accent the first and fourth eighth notes in 6/8 for a rolling two-pulse sway."
+  ],
+  [
+    "效果/声音/音乐/节奏/切分律动",
+    "Syncopation",
+    "贝斯提前半拍进入，鼓点保持稳定，让重音在正拍与反拍之间交替。",
+    "Anticipate the beat with the bass while steady drums support alternating onbeat and offbeat accents."
+  ],
+  ["效果/声音/音乐/乐器", "Instruments"],
+  [
+    "效果/声音/音乐/乐器/毛毡钢琴",
+    "Felt piano",
+    "近距离收录毛毡钢琴，琴槌触键柔软，保留轻微木质机械声。",
+    "Close-mic a felt piano for soft attacks with a hint of wooden key action."
+  ],
+  [
+    "效果/声音/音乐/乐器/大提琴",
+    "Cello",
+    "大提琴低音区长弓连奏，弓毛摩擦声轻微可闻，句尾自然减弱。",
+    "Sustain low cello notes in connected bow strokes with subtle bow texture and tapering endings."
+  ],
+  [
+    "效果/声音/音乐/乐器/原声吉他",
+    "Acoustic guitar",
+    "指弹原声吉他，拇指稳定交替低音，高音弦清晰分解和弦。",
+    "Fingerpick acoustic guitar with alternating thumb bass and clear upper-string arpeggios."
+  ],
+  [
+    "效果/声音/音乐/乐器/太鼓",
+    "Taiko",
+    "深沉鼓腔共鸣托住有力的鼓皮击打，强弱交替，每击留出衰减空间。",
+    "Alternate heavy and soft drum strikes with space for the deep shell resonance to decay."
+  ],
+  [
+    "效果/声音/音乐/乐器/模拟合成器",
+    "Analog synth",
+    "温暖锯齿波和缓慢变化的低通滤波器形成厚实、渐亮的持续音色。",
+    "Shape warm saw waves with a slowly opening low-pass filter for a rich, brightening sustain."
+  ],
+  ["效果/声音/音乐/变化", "Development"],
+  [
+    "效果/声音/音乐/变化/渐入",
+    "Fade in",
+    "前两小节从近乎无声渐入，先出现环境音垫，再加入主旋律。",
+    "Fade up over two bars, introducing a background pad before the melody."
+  ],
+  [
+    "效果/声音/音乐/变化/层层递进",
+    "Layered build",
+    "每四小节增加一个声部，依次加入低音、打击乐和弦乐，主旋律保持稳定。",
+    "Add bass, percussion and strings one layer every four bars while keeping the melody stable."
+  ],
+  [
+    "效果/声音/音乐/变化/抽空留白",
+    "Breakdown",
+    "关键动作前突然撤掉鼓组与低音，只留一个延长音，下一拍恢复全奏。",
+    "Drop the drums and bass before the key action, hold a single note and restore the ensemble on the next beat."
+  ],
+  [
+    "效果/声音/音乐/变化/主题再现",
+    "Theme reprise",
+    "结尾重新奏出开场动机，改用更轻的配器并降低一个八度。",
+    "Return to the opening motif an octave lower with lighter instrumentation at the end."
+  ],
+  [
+    "效果/声音/音乐/变化/收束渐弱",
+    "Fade out",
+    "最后一个和弦延长，打击乐先退出，余下声部与混响自然衰减。",
+    "Hold the final chord, remove percussion first and let the remaining parts and reverb decay naturally."
+  ],
+  ["效果/声音/音效", "Sound effects"],
+  ["效果/声音/音效/声源", "Source"],
+  [
+    "效果/声音/音效/声源/机械运转",
+    "Running machinery",
+    "电机持续低鸣，齿轮啮合声随转速升高变密，停机后残留短暂惯性声。",
+    "Layer steady motor hum with gear chatter that quickens with speed and coasts briefly after shutdown."
+  ],
+  [
+    "效果/声音/音效/声源/城市街道",
+    "City street",
+    "远处车流连续铺底，近处偶尔掠过单车铃和零散脚步。",
+    "Maintain distant traffic wash with occasional close bicycle bells and passing footsteps."
+  ],
+  [
+    "效果/声音/音效/声源/林间自然",
+    "Forest ambience",
+    "树冠风声持续起伏，远近鸟鸣交替，脚下偶尔传来枯枝断裂声。",
+    "Wind swells through the canopy with birds at different distances and an occasional twig snap underfoot."
+  ],
+  [
+    "效果/声音/音效/声源/海浪",
+    "Ocean surf",
+    "海浪低沉涌近，破碎成宽阔白噪声，退潮时露出细碎砂石滚动声。",
+    "A low swell breaks into broad surf noise, revealing rolling pebbles as the water recedes."
+  ],
+  [
+    "效果/声音/音效/声源/电子设备",
+    "Device startup",
+    "设备启动时先响一声短促提示音，随后风扇从低速升至稳定转速。",
+    "A short confirmation tone precedes a cooling fan rising to a steady speed."
+  ],
+  ["效果/声音/音效/动作", "Action"],
+  [
+    "效果/声音/音效/动作/脚步",
+    "Footsteps",
+    "鞋跟先落地，前掌随后压实，每一步与画面接触点精确同步。",
+    "Synchronize heel impact and forefoot contact precisely with each visible step."
+  ],
+  [
+    "效果/声音/音效/动作/撞击",
+    "Impact",
+    "接触瞬间出现短促尖锐的起音，紧跟低频冲击和逐渐消散的振动。",
+    "Start with a sharp transient at contact, followed by a low thump and fading vibration."
+  ],
+  [
+    "效果/声音/音效/动作/滑动摩擦",
+    "Sliding friction",
+    "起步时短促刮擦，移动中摩擦声连续，减速时音量随之降低。",
+    "Begin with a short scrape, sustain friction in motion and reduce volume as movement slows."
+  ],
+  [
+    "效果/声音/音效/动作/快速掠过",
+    "Whoosh",
+    "气流声由远及近迅速增强，掠过镜头时达到峰值，随后向另一侧消失。",
+    "Swell rapidly toward the lens, peak at the pass and trail away on the opposite side."
+  ],
+  [
+    "效果/声音/音效/动作/锁扣闭合",
+    "Latch click",
+    "两段细小的弹簧压缩声之后，清晰一声咔嗒锁定。",
+    "Two quiet spring noises lead into a crisp locking click."
+  ],
+  ["效果/声音/音效/材质", "Material"],
+  [
+    "效果/声音/音效/材质/金属",
+    "Metal",
+    "坚硬明亮的金属敲击音，随后出现高频颤动和较长的共鸣尾音。",
+    "A bright metallic strike leaves a high shimmer and a sustained ringing tail."
+  ],
+  [
+    "效果/声音/音效/材质/木材",
+    "Wood",
+    "木质敲击声干脆偏暖，中低频略带空腔共鸣，尾音短。",
+    "A warm wooden knock with a short tail and hollow low-mid resonance."
+  ],
+  [
+    "效果/声音/音效/材质/玻璃",
+    "Glass",
+    "细薄清脆的碰杯声，高频泛音轻微摆动后缓慢消失。",
+    "Thin glass chimes with gently beating high overtones that slowly disappear."
+  ],
+  [
+    "效果/声音/音效/材质/织物",
+    "Fabric",
+    "柔软布料贴近麦克风轻轻摩擦，褶皱展开时出现细密沙沙声。",
+    "Close, soft cloth friction with fine rustling as folds open."
+  ],
+  [
+    "效果/声音/音效/材质/碎石",
+    "Gravel",
+    "脚下碎石受压错动，细小颗粒连续碰撞，夹杂几声较重的石块滚动。",
+    "Gravel shifts under pressure with granular clicks and a few heavier stones rolling."
+  ],
+  ["效果/声音/音效/空间", "Space"],
+  [
+    "效果/声音/音效/空间/贴耳近场",
+    "Close field",
+    "声源贴近耳边，直达声清晰，混响极少，细微动作可辨。",
+    "Place the source near the ear with strong direct sound and minimal reflections."
+  ],
+  [
+    "效果/声音/音效/空间/狭小房间",
+    "Small room",
+    "墙面早期反射密集，混响短促，声音紧凑地停留在室内。",
+    "Use dense early wall reflections and short decay for a compact interior."
+  ],
+  [
+    "效果/声音/音效/空间/空旷厂房",
+    "Factory hall",
+    "声音在高顶钢结构间多次反射，尾音延长，远处仍有微弱回声。",
+    "Let sound reflect from high steel beams, leaving long decay and faint distant echoes."
+  ],
+  [
+    "效果/声音/音效/空间/户外远景",
+    "Distant exterior",
+    "远处声源高频轻微衰减，直达声偏弱，与周围风声自然融合。",
+    "Soften distant high frequencies and blend the reduced direct sound into the wind."
+  ],
+  [
+    "效果/声音/音效/空间/左右移动",
+    "Stereo pass",
+    "声像从左侧平滑移向右侧，经过中心时最响，远离时逐渐降低。",
+    "Pan smoothly from left to right, peaking at center and fading with distance."
+  ],
+  ["效果/声音/音效/质感", "Texture"],
+  [
+    "效果/声音/音效/质感/厚重低频",
+    "Weighty bass",
+    "低频饱满下沉，起音扎实，尾部迅速收紧，避免遮盖对白。",
+    "Give the sound a solid low-end attack and tight decay that leaves dialogue clear."
+  ],
+  [
+    "效果/声音/音效/质感/干净利落",
+    "Tight transient",
+    "起音清晰，瞬态突出，动作结束即收声，几乎没有拖尾。",
+    "Emphasize a clean onset with almost no tail once the action stops."
+  ],
+  [
+    "效果/声音/音效/质感/粗粝颗粒",
+    "Gritty",
+    "保留不规则细碎摩擦和轻微饱和失真，让声音带有粗糙颗粒。",
+    "Keep irregular friction and mild saturation for a coarse, granular sound."
+  ],
+  [
+    "效果/声音/音效/质感/水下闷响",
+    "Underwater",
+    "削弱高频，保留低沉脉动与气泡细响，听感像隔着一层水。",
+    "Roll off the highs and retain muffled pulses and soft bubbles as if heard underwater."
+  ],
+  ["效果/声音/人声", "Voice"],
+  ["效果/声音/人声/音色", "Timbre"],
+  [
+    "效果/声音/人声/音色/温润中低音",
+    "Warm low voice",
+    "嗓音温润偏低，胸腔共鸣自然，字尾柔和，保留细微换气。",
+    "Use a warm lower register with natural chest resonance, soft endings and quiet breaths."
+  ],
+  [
+    "效果/声音/人声/音色/清亮明快",
+    "Bright and clear",
+    "中高音区清亮通透，辅音清楚，元音轻快舒展。",
+    "Use a bright upper-middle register with crisp consonants and buoyant open vowels."
+  ],
+  [
+    "效果/声音/人声/音色/沙哑低语",
+    "Husky murmur",
+    "低声近讲，声带略带沙哑颗粒，气息柔和且字句可辨。",
+    "Speak closely in a low, slightly raspy voice with soft breath and clear words."
+  ],
+  ["效果/声音/人声/语气", "Delivery"],
+  [
+    "效果/声音/人声/语气/纪录片旁白",
+    "Documentary narration",
+    "以平静客观的语气叙述，轻强调关键名词，每句结束短暂停顿。",
+    "Narrate calmly and impartially with slight emphasis on key nouns and short pauses between sentences."
+  ],
+  [
+    "效果/声音/人声/语气/亲切对话",
+    "Friendly conversation",
+    "像面对熟人交谈，语调自然起伏，句中带一点笑意。",
+    "Speak as to a friend, varying pitch naturally with a slight smile in the voice."
+  ],
+  [
+    "效果/声音/人声/语气/紧急提醒",
+    "Urgent warning",
+    "语速加快，短句之间快速吸气，重读动作指令，保持吐字清楚。",
+    "Quicken the pace, breathe between short phrases and stress action words clearly."
+  ],
+  [
+    "效果/声音/人声/语气/克制哽咽",
+    "Choked emotion",
+    "声音略微发颤，句中短暂停顿吞咽，再压低音量继续说完。",
+    "Let the voice tremble slightly, pause to swallow and finish the line more quietly."
+  ],
+  ["效果/声音/人声/语速与停顿", "Pacing"],
+  [
+    "效果/声音/人声/语速与停顿/舒缓讲述",
+    "Measured speech",
+    "以偏慢语速完整读出每个词组，每个意群之间停顿半秒。",
+    "Speak slowly in complete phrases with half a second between thought groups."
+  ],
+  [
+    "效果/声音/人声/语速与停顿/重点强调",
+    "Emphasis",
+    "在关键词之前停顿一拍，放慢并加重该词，随后恢复自然语速。",
+    "Pause before the key word, slow down and stress it, then return to a natural pace."
+  ],
+  ["效果/声音/人声/表演与同步", "Performance and sync"],
+  [
+    "效果/声音/人声/表演与同步/口型同步",
+    "Lip sync",
+    "发声与嘴唇开合逐字同步，闭唇音时双唇短暂合拢，停顿时下颌放松。",
+    "Match speech to visible articulation, closing the lips on bilabial sounds and relaxing the jaw in pauses."
+  ],
+  [
+    "效果/声音/人声/表演与同步/画外独白",
+    "Voice-over",
+    "单人旁白居中清晰，画面人物保持沉默，音乐在人声出现时轻微降低。",
+    "Center a clear solo voice over silent on-screen characters, gently ducking music under speech."
+  ],
+  [
+    "效果/声音/人声/表演与同步/多人交谈",
+    "Group dialogue",
+    "两位说话者音色可辨，左右声像与站位一致，交替发言时保留短暂呼吸间隙。",
+    "Keep voices distinct, pan each to its screen position and leave brief breaths between turns."
+  ],
+  ["节奏", "Rhythm"],
+  ["节奏/动作速度", "Motion speed"],
+  [
+    "节奏/动作速度/实时速度",
+    "Real time",
+    "按真实时间呈现动作，起步、受力和停止遵循自然惯性。",
+    "Play the motion at natural speed with believable acceleration, weight and inertia."
+  ],
+  [
+    "节奏/动作速度/慢动作",
+    "Slow motion",
+    "将关键动作放慢至四分之一速度，清晰呈现接触瞬间和细小形变。",
+    "Slow the key motion to quarter speed to reveal contact and subtle deformation."
+  ],
+  [
+    "节奏/动作速度/延时摄影",
+    "Time-lapse",
+    "固定视角压缩数小时变化，让云影和光线快速流过静止建筑。",
+    "Compress hours from a locked viewpoint as clouds and light race across stationary buildings."
+  ],
+  [
+    "节奏/动作速度/速度渐变",
+    "Speed ramp",
+    "入镜时保持常速，接触前逐渐减速，动作完成后平滑恢复常速。",
+    "Enter at normal speed, slow progressively before contact and smoothly return to real time."
+  ],
+  [
+    "节奏/动作速度/停顿爆发",
+    "Pause and burst",
+    "先静止半秒积蓄力量，随后在短时间内完成一次快速有力的动作。",
+    "Hold still for half a second, then release a single fast, forceful movement."
+  ],
+  ["节奏/镜头时长", "Shot duration"],
+  [
+    "节奏/镜头时长/一镜到底",
+    "Continuous take",
+    "全程连续拍摄，不切换机位，用主体走位和镜头移动完成构图转换。",
+    "Keep one uninterrupted take, using blocking and camera movement to reframe."
+  ],
+  [
+    "节奏/镜头时长/长镜头留白",
+    "Lingering hold",
+    "让主体完成动作后继续停留两秒，保留余韵与环境变化。",
+    "Hold for two seconds after the action ends to capture its aftermath and ambient motion."
+  ],
+  [
+    "节奏/镜头时长/短镜快切",
+    "Rapid cuts",
+    "每个镜头只呈现一个明确动作，约一秒一切，保持运动方向连贯。",
+    "Show a single distinct action per shot, cutting about once a second with consistent screen direction."
+  ],
+  [
+    "节奏/镜头时长/长短交替",
+    "Alternating lengths",
+    "先用三秒交代空间，连续两个一秒细节镜头后回到稳定全景。",
+    "Establish the space for three seconds, cut to two one-second details and return to a steady wide shot."
+  ],
+  ["节奏/叙事推进", "Story progression"],
+  [
+    "节奏/叙事推进/渐进加速",
+    "Build momentum",
+    "镜头时长由四秒、两秒逐步缩短到一秒，动作密度随之增加。",
+    "Shorten shots from four seconds to two and then one while increasing action density."
+  ],
+  [
+    "节奏/叙事推进/先快后慢",
+    "Fast to slow",
+    "开场快速交代多个细节，随后放慢节奏，将注意力集中到主体。",
+    "Open with several quick details, then slow down and settle attention on the subject."
+  ],
+  [
+    "节奏/叙事推进/悬念揭晓",
+    "Delayed reveal",
+    "先展示局部线索，停顿一拍，再拉开画面揭示完整主体。",
+    "Show a partial clue, pause for one beat and pull back to reveal the whole subject."
+  ],
+  [
+    "节奏/叙事推进/循环首尾",
+    "Seamless loop",
+    "收尾时让主体位置、运动方向和光线回到开场状态，无缝衔接下一轮。",
+    "Match the opening position, direction and lighting on the final frame for a seamless loop."
+  ],
+  [
+    "节奏/叙事推进/三段式五秒",
+    "Five-second arc",
+    "第一秒建立场景，中间三秒完成主要动作，最后一秒停稳展示结果。",
+    "Establish the setting in one second, carry out the action in three and hold the result for the final second."
+  ],
+  ["节奏/剪辑衔接", "Editing"],
+  [
+    "节奏/剪辑衔接/动作匹配",
+    "Cut on action",
+    "在动作进行到一半时切换角度，下个镜头从同一姿态接续，保持速度一致。",
+    "Change angle midway through a movement and resume at the same pose and speed."
+  ],
+  [
+    "节奏/剪辑衔接/形状匹配",
+    "Graphic match",
+    "用前一画面的圆形轮廓对齐下一场景中相同位置的圆形物体再切换。",
+    "Align a circular outline with a similarly placed circle in the next scene and cut on the match."
+  ],
+  [
+    "节奏/剪辑衔接/遮挡转场",
+    "Occlusion cut",
+    "让近景物体移过并完全遮住镜头，在全遮挡的一刻切入下一场景。",
+    "Pass a foreground object across the lens and cut to the next scene at full occlusion."
+  ],
+  [
+    "节奏/剪辑衔接/交叉剪辑",
+    "Crosscut",
+    "交替呈现两条同时发生的行动线，接近交汇点时逐渐缩短镜头。",
+    "Alternate between simultaneous actions and shorten the shots as the two paths converge."
+  ],
+  ["节奏/音画配合", "Sound and picture"],
+  [
+    "节奏/音画配合/重拍卡点",
+    "Beat sync",
+    "让落地、撞击或画面切换的瞬间精确落在音乐强拍上。",
+    "Align landings, impacts or picture cuts precisely with the musical downbeat."
+  ],
+  [
+    "节奏/音画配合/声音先入",
+    "J-cut",
+    "下一场景的环境声提前半秒进入，画面随后切换到声源所在空间。",
+    "Introduce the next scene’s ambience half a second before cutting to its source."
+  ],
+  [
+    "节奏/音画配合/声音延续",
+    "L-cut",
+    "画面切至听者反应，上一镜的说话声继续，直到句子自然结束。",
+    "Cut to the listener’s reaction and let the previous speaker finish the sentence over the new shot."
+  ],
+  [
+    "节奏/音画配合/骤静强调",
+    "Sudden silence",
+    "关键动作前短暂抽走背景音乐，动作发生时只留下清晰的同步音效。",
+    "Drop the score just before the key action and isolate its synchronized sound effect."
+  ]
+]
