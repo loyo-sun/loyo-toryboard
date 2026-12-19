@@ -51,3 +51,32 @@ test("leave plain keys, IME, AltGr and other shortcuts alone", () => {
   for (const k of ["z", "v", "1", "c"])
     assert.equal(press(k, { metaKey: true }, false), undefined);
 });
+import { zoomKey, wheelZoom } from "../src/shortcuts.mjs";
+test("Mac zoom uses Command and handles the unshifted plus key", () => {
+  for (const key of ["+", "="])
+    assert.equal(zoomKey({ key, metaKey: true }, true), 1.25);
+  assert.equal(zoomKey({ key: "-", metaKey: true }, true), 0.8);
+  assert.equal(zoomKey({ key: "-", ctrlKey: true }, true), undefined);
+  assert.equal(zoomKey({ key: "-", ctrlKey: true }, false), 0.8);
+  assert.equal(
+    zoomKey({ key: "+", metaKey: true, altKey: true }, true),
+    undefined,
+  );
+});
+test("wheel notches zoom, two-finger motion pans, Command and pinch zoom smoothly", () => {
+  const zoom = (deltaY, props = {}) =>
+    wheelZoom({ deltaY, deltaX: 0, deltaMode: 0, ...props }, true, false);
+  for (const [delta, props] of [
+    [100, {}],
+    [40, { wheelDeltaY: 120 }],
+    [3, { deltaMode: 1 }],
+    [4, { metaKey: true }],
+    [1.2, { ctrlKey: true }],
+  ]) {
+    assert(zoom(-delta, props) > 1);
+    assert(zoom(delta, props) < 1);
+  }
+  assert.equal(zoom(4), undefined);
+  assert.equal(zoom(100, { deltaX: 2 }), undefined);
+  assert.equal(zoom(0, { metaKey: true }), undefined);
+});

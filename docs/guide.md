@@ -25,9 +25,9 @@ Click **?** on the canvas to open the example project. Select the photo, convert
 | Ctrl or ⌘ + Z / Shift + Z with the same modifier | Undo / redo | 撤销 / 重做 |
 | Ctrl or ⌘ + 1–5 | Canvas, shots, storyboard, assets, notes | 画板、分镜、故事板、资产、笔记 |
 
-Use two fingers to pan and pinch to zoom. If the browser intercepts N or T, add Alt (Option on Mac) or use the top-left menu.
+Scroll the mouse wheel up or down to zoom at the pointer. On Mac, use ⌘ with +, = or −, or hold ⌘ while scrolling. On Windows use Ctrl. Use two fingers to pan and pinch to zoom. If the browser intercepts N or T, add Alt (Option on Mac) or use the top-left menu.
 
-双指滑动平移，捏合缩放。若浏览器占用 N 或 T 组合键，可同时按住 Alt（Mac 上为 Option），或使用左上角菜单。
+鼠标滚轮向上放大、向下缩小，以光标为中心。Mac 可使用 ⌘ 配合 +、= 或 −，也可按住 ⌘ 滚动。Windows 使用 Ctrl。触摸板双指滑动平移，捏合缩放。若浏览器占用 N 或 T 组合键，可同时按住 Alt（Mac 上为 Option），或使用左上角菜单。
 
 ## Moving between devices or domains
 

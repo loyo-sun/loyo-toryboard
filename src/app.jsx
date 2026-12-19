@@ -4,7 +4,12 @@ import {
   encodeBoardImage,
   compactBoardImage,
 } from "./boardImages.mjs";
-import { projectKeys, projectShortcut } from "./shortcuts.mjs";
+import {
+  projectKeys,
+  projectShortcut,
+  zoomKey,
+  wheelZoom,
+} from "./shortcuts.mjs";
 import { evalRatio, zoomCamera, maxCanvasZoom } from "./camera.mjs";
 import React, { useState as S, useEffect as E, useRef as R } from "react";
 import { createRoot } from "react-dom/client";
@@ -2042,6 +2047,8 @@ function CardViewer({ card, close }) {
     </Modal>
   );
 }
+const macCanvas = /mac/i.test(navigator.platform);
+const zoomModifier = macCanvas ? "⌘" : "Ctrl + ";
 function bindCanvasGestures(el, cam) {
   let lastPan = -Infinity,
     gesture = null,
@@ -2058,36 +2065,11 @@ function bindCanvasGestures(el, cam) {
     if (gesture) return;
     const { deltaX: x, deltaY: y, deltaMode: mode, timeStamp: now } = e;
     if (!x && !y) return;
-    // Trackpad pinches in Chromium and Firefox arrive as Ctrl+wheel.
-    if (e.ctrlKey) {
-      cam((prev) =>
-        zoomCamera(
-          prev,
-          Math.exp(-y * (mode ? 0.1 : 0.01)),
-          e.clientX,
-          e.clientY,
-        ),
-      );
-      return;
-    }
-    // Pixel-mode wheels and touchpads share an API. Keep a continuous
-    // pan stream together even if acceleration produces a wheel-sized delta.
-    const step = Math.abs(y),
-      legacy = Math.abs(e.wheelDeltaY);
-    const precise = legacy === step * 3;
-    const notch =
-      step > 0 &&
-      !precise &&
-      (step % 100 === 0 ||
-        step % 120 === 0 ||
-        (legacy > 0 && legacy % 120 === 0 && step >= 40));
-    const unit = mode === 1 ? 32 : mode === 2 ? innerHeight : 1;
-    if (!x && (mode || (notch && now - lastPan > 200))) {
-      const amount = y * unit;
-      cam((prev) =>
-        zoomCamera(prev, Math.exp(-amount * 0.0015), e.clientX, e.clientY),
-      );
+    const factor = wheelZoom(e, macCanvas, now - lastPan < 200);
+    if (factor !== undefined) {
+      cam((prev) => zoomCamera(prev, factor, e.clientX, e.clientY));
     } else {
+      const unit = mode === 1 ? 32 : mode === 2 ? innerHeight : 1;
       lastPan = now;
       cam(([dx, dy, z]) => [dx - x * unit, dy - y * unit, z]);
     }
@@ -2372,6 +2354,23 @@ function Canvas({
     if (x && !has(x.img)) change({ shape: j });
     else add({ shape: j });
   }
+  E(() => {
+    function keyboardZoom(e) {
+      const factor = zoomKey(e, macCanvas);
+      if (
+        !factor ||
+        blocked ||
+        viewer ||
+        document.querySelector('.ant-modal-wrap:not([style*="display: none"])')
+      )
+        return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      zoom(factor);
+    }
+    window.addEventListener("keydown", keyboardZoom, true);
+    return () => window.removeEventListener("keydown", keyboardZoom, true);
+  }, [blocked, viewer]);
   E(() => bindCanvasGestures(ref.current, cam), []);
   E(() => {
     if (camera.every((v, i) => v === (p.camera || [0, 0, 1])[i])) return;
@@ -3088,8 +3087,9 @@ function Canvas({
           {box && <div className="marquee" style={box} />}
         </div>
         <div className="zoom row" onPointerDown={stop}>
-          {btn(tr("缩小"), Minus, () => zoom(0.8))}
-          {Math.round(z * 100)}%{btn(tr("放大"), Plus, () => zoom(1.25))}
+          {btn(tr("缩小") + " · " + zoomModifier + "−", Minus, () => zoom(0.8))}
+          {Math.round(z * 100)}%
+          {btn(tr("放大") + " · " + zoomModifier + "+", Plus, () => zoom(1.25))}
           {btn(tr("复位"), Maximize2, () => cam([0, 0, 1]))}
         </div>
         {mode === 2 && (
@@ -4819,8 +4819,8 @@ function ProjectMenu({
         <p>{tr("AI 视频产前工具｜头脑风暴｜分镜脚本｜资源管理｜提示词管理")}</p>
         <p>
           {english
-            ? "Switch workspaces with ⌘ or Ctrl + 1–5. Slide two fingers to pan and pinch to zoom. You can also hold Space and drag. Press Backspace or Delete to remove cards. Drag a connector to empty space to create a note."
-            : "使用 ⌘ 或 Ctrl 加数字 1 至 5 切换工作区。触摸板双指滑动平移画布，双指捏合或张开放大缩小。也可按住空格拖动画布，按退格键或 Delete 删除选中卡片。将连接点拖到空白处新建便签。"}
+            ? "Switch workspaces with ⌘ or Ctrl + 1–5. Scroll the mouse wheel to zoom or use Command (Ctrl on Windows) with + or −. Slide two fingers to pan and pinch to zoom. You can also hold Space and drag. Press Backspace or Delete to remove cards. Drag a connector to empty space to create a note."
+            : "使用 ⌘ 或 Ctrl 加数字 1 至 5 切换工作区。鼠标滚轮缩放画板，Mac 可用 ⌘ 加号或减号缩放。触摸板双指滑动平移画布，双指捏合或张开放大缩小。也可按住空格拖动画布，按退格键或 Delete 删除选中卡片。将连接点拖到空白处新建便签。"}
         </p>
         <p>{tr("独立提示词库可用 / 调出。画面内容和笔记支持 @ 引用。")}</p>
         <p>
