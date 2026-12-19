@@ -1,3 +1,4 @@
+import { scaleChoices, scaleFromFile } from "./shotScale.mjs";
 import { loadPrompts, savePrompts } from "./promptDefaults.mjs";
 import { ArrowLeftRight } from "lucide-react";
 import { readWorkbook, workbook } from "./shotWorkbook.mjs";
@@ -157,7 +158,6 @@ const uid = () => crypto.randomUUID(),
   }),
   num = (i) => String(i + 1).padStart(2, "0"),
   time = (n) => num(Math.floor(n / 60) - 1) + ":" + num((n % 60) - 1),
-  sizes = ["大远景", "远景", "全景", "中景", "近景", "特写", "大特写"],
   types = ["角色", "场景", "道具"],
   tabs = ["头脑风暴", "分镜脚本", "故事板", "资产", "笔记"],
   icons = [PanelTop, Table2, LayoutGrid, Boxes, NotebookPen],
@@ -1148,7 +1148,7 @@ function Main({ initial, style, Style }) {
                 <>
                   {p.cfg?.custom && input(tr("镜号"), "code")}
                   <div className="row">
-                    {choose(tr("景别"), "scale", sizes)}
+                    {choose(tr("景别"), "scale", scaleChoices(p.shots))}
                     {field(
                       tr("时长（秒）"),
                       <InputNumber
@@ -1384,7 +1384,9 @@ async function shotData(p, blank) {
       custom: Boolean(p.cfg?.custom && x.code),
       img: pictures[x.img] || "",
       scale: x.scale,
-      scaleLabel: translations[x.scale] || x.scale,
+      scaleLabel: Object.hasOwn(translations, x.scale)
+        ? translations[x.scale]
+        : x.scale,
       sec: x.sec,
       text: x.text,
       prompt: extras(x)
@@ -1434,18 +1436,14 @@ async function importShots(data, p) {
     )
       continue;
     const sec = row.sec == null || row.sec === "" ? 4 : Number(row.sec);
-    const size = scale
-      ? sizes.find(
-          (k) =>
-            k === scale ||
-            translations[k]?.toLowerCase() === scale.toLowerCase(),
-        )
-      : "全景";
-    if (!size || !Number.isInteger(sec) || sec < 1 || sec > 3600)
+    const size = scaleFromFile(scale, translations);
+    if (!Number.isInteger(sec) || sec < 1 || sec > 3600)
       throw Error(
         english
-          ? "Check shot scale and duration (1–3600 s) at row " + (i + 1)
-          : "请检查第 " + (i + 1) + " 条分镜的景别和时长（1–3600 秒）",
+          ? "Check shot " +
+              (i + 1) +
+              " duration. Enter a whole number from 1 to 3600 seconds."
+          : "请检查第 " + (i + 1) + " 条分镜的时长，应为 1–3600 的整数秒",
       );
     if (img) {
       if (!/^data:image\/[\w.+-]+;base64,/i.test(img)) throw Error();
@@ -1931,6 +1929,7 @@ function Sheet({
   batch,
   Batch,
 }) {
+  const scaleOptions = opts(scaleChoices(s));
   let cfg = { ratio: p.ratio, fit: "适应", align: "居左上", ...p.cfg },
     [pos, Pos] = S(-1),
     [flash, Flash] = S([]),
@@ -2193,7 +2192,7 @@ function Sheet({
                   <Select
                     variant="borderless"
                     value={x.scale}
-                    options={opts(sizes)}
+                    options={scaleOptions}
                     onChange={(scale) => edit(x, { scale })}
                   />
                 </td>
