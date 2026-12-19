@@ -1,3 +1,4 @@
+import { guideRows } from "./shotGuide.mjs";
 import { zipSync, unzipSync, strToU8, strFromU8 } from "fflate";
 const main = "http://schemas.openxmlformats.org/spreadsheetml/2006/main",
   rel = "http://schemas.openxmlformats.org/officeDocument/2006/relationships",
@@ -142,16 +143,33 @@ export async function workbook(data, en, photo) {
         labels.map(() => ""),
         i,
       );
+  const blank = !data.shots.length;
+  if (blank) {
+    const rules = guideRows(en, "xlsx")
+      .map(
+        (row, i) =>
+          `<row r="${i + 1}" ht="${i === 0 ? 32 : 72}" customHeight="1">${row.map((v, j) => `<c r="${column(j)}${i + 1}" s="${i === 0 ? 1 : 0}" t="inlineStr"><is><t>${escape(v)}</t></is></c>`).join("")}</row>`,
+      )
+      .join("");
+    add(
+      "xl/worksheets/sheet2.xml",
+      `<worksheet xmlns="${main}"><cols><col min="1" max="1" width="32" customWidth="1"/><col min="2" max="2" width="72" customWidth="1"/><col min="3" max="3" width="36" customWidth="1"/></cols><sheetData>${rules}</sheetData></worksheet>`,
+    );
+  }
+  const validation = blank
+    ? `<dataValidations count="1"><dataValidation type="whole" operator="between" allowBlank="1" showErrorMessage="1" showInputMessage="1" prompt="${en ? "Whole seconds, 1–3600. Blank defaults to 4." : "填写 1–3600 的整数秒，留空默认 4 秒。"}" error="${en ? "Enter an integer from 1 to 3600." : "请输入 1–3600 的整数。"}" sqref="D2:D1048576"><formula1>1</formula1><formula2>3600</formula2></dataValidation></dataValidations>`
+    : "";
   add("_rels/.rels", relationships([["officeDocument", "xl/workbook.xml"]]));
   add(
     "xl/workbook.xml",
-    `<workbook xmlns="${main}" xmlns:r="${rel}"><sheets><sheet name="${en ? "Shots" : "分镜脚本"}" sheetId="1" r:id="rId1"/></sheets></workbook>`,
+    `<workbook xmlns="${main}" xmlns:r="${rel}"><sheets><sheet name="${en ? "Shots" : "分镜脚本"}" sheetId="1" r:id="rId1"/>${blank ? `<sheet name="${en ? "Output rules" : "输出规范"}" sheetId="2" r:id="rId3"/>` : ""}</sheets></workbook>`,
   );
   add(
     "xl/_rels/workbook.xml.rels",
     relationships([
       ["worksheet", "worksheets/sheet1.xml"],
       ["styles", "styles.xml"],
+      ...(blank ? [["worksheet", "worksheets/sheet2.xml"]] : []),
     ]),
   );
   add(
@@ -160,7 +178,7 @@ export async function workbook(data, en, photo) {
   );
   add(
     "xl/worksheets/sheet1.xml",
-    `<worksheet xmlns="${main}" xmlns:r="${rel}"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" state="frozen"/></sheetView></sheetViews><cols>${widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1" hidden="${i === widths.length - 1 ? 1 : 0}"/>`).join("")}</cols><sheetData>${rows.join("")}</sheetData><pageSetup orientation="landscape" fitToWidth="1" fitToHeight="0"/>${media.length ? '<drawing r:id="rId1"/>' : ""}</worksheet>`,
+    `<worksheet xmlns="${main}" xmlns:r="${rel}"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" state="frozen"/></sheetView></sheetViews><cols>${widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1" hidden="${i === widths.length - 1 ? 1 : 0}"/>`).join("")}</cols><sheetData>${rows.join("")}</sheetData>${validation}<pageSetup orientation="landscape" fitToWidth="1" fitToHeight="0"/>${media.length ? '<drawing r:id="rId1"/>' : ""}</worksheet>`,
   );
   if (media.length) {
     add(
@@ -175,7 +193,7 @@ export async function workbook(data, en, photo) {
   }
   add(
     "[Content_Types].xml",
-    `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Default Extension="jpg" ContentType="image/jpeg"/>${[["workbook", "spreadsheetml.sheet.main"], ["styles", "spreadsheetml.styles"], ["worksheets/sheet1", "spreadsheetml.worksheet"], ...(media.length ? [["drawings/drawing1", "drawing"]] : [])].map(([path, type]) => `<Override PartName="/xl/${path}.xml" ContentType="application/vnd.openxmlformats-officedocument.${type}+xml"/>`).join("")}</Types>`,
+    `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Default Extension="jpg" ContentType="image/jpeg"/>${[["workbook", "spreadsheetml.sheet.main"], ["styles", "spreadsheetml.styles"], ["worksheets/sheet1", "spreadsheetml.worksheet"], ...(blank ? [["worksheets/sheet2", "spreadsheetml.worksheet"]] : []), ...(media.length ? [["drawings/drawing1", "drawing"]] : [])].map(([path, type]) => `<Override PartName="/xl/${path}.xml" ContentType="application/vnd.openxmlformats-officedocument.${type}+xml"/>`).join("")}</Types>`,
   );
   return zipSync(files, { level: 2 });
 }

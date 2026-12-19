@@ -1,3 +1,4 @@
+import { guideRows } from "./shotGuide.mjs";
 import {
   PDFDocument,
   PDFName,
@@ -156,5 +157,43 @@ export async function shotPdf(data, en, photo) {
     }
   }
   await end();
+  if (!data.shots.length) {
+    page++;
+    g.fillStyle = "#fff";
+    g.fillRect(0, 0, 1191, 842);
+    g.fillStyle = "#ffcf49";
+    g.fillRect(36, 32, 7, 27);
+    font(23, true);
+    label(
+      en ? "Shot list · Output rules" : "分镜脚本 · 输出规范",
+      56,
+      54,
+      1000,
+    );
+    const cols = [36, 276, 915, 1155];
+    let top = 78;
+    for (const [i, row] of guideRows(en, "pdf").entries()) {
+      const h = i === 0 ? 40 : 74;
+      g.fillStyle = i === 0 ? "#262933" : i % 2 ? "#f2f4f7" : "#fff";
+      g.fillRect(36, top, 1119, h);
+      row.forEach((v, j) => {
+        const w = cols[j + 1] - cols[j] - 28;
+        font(15, !i || !j);
+        const lines = wrap(v, w);
+        const lineHeight = Math.min(20, (h - 8) / lines.length);
+        lines.forEach((line, k) =>
+          label(
+            line,
+            cols[j] + 14,
+            top + h / 2 + 5 + (k - (lines.length - 1) / 2) * lineHeight,
+            w,
+            i ? "#232631" : "#fff",
+          ),
+        );
+      });
+      top += h;
+    }
+    await end();
+  }
   return pdf.save();
 }

@@ -1,3 +1,4 @@
+import { blankShotTemplate } from "./shotGuide.mjs";
 import { scaleChoices, scaleFromFile } from "./shotScale.mjs";
 import { loadPrompts, savePrompts } from "./promptDefaults.mjs";
 import { ArrowLeftRight } from "lucide-react";
@@ -1511,17 +1512,11 @@ function ShotTransfer({ p, patch }) {
       const data = await shotData(p, blank);
       let output;
       if (format === "json") {
-        if (blank)
-          data.shots.push({
-            code: "",
-            img: "",
-            scale: "",
-            sec: "",
-            text: "",
-            prompt: "",
-            ...Object.fromEntries(p.cols.map((c) => ["c_" + c, ""])),
-          });
-        output = JSON.stringify(data, null, 2);
+        output = JSON.stringify(
+          blank ? blankShotTemplate(data, english) : data,
+          null,
+          2,
+        );
       } else if (format === "pdf") output = await shotPdf(data, english, photo);
       else output = await workbook(data, english, photo);
       const mime = {
@@ -1672,26 +1667,40 @@ function ShotTransfer({ p, patch }) {
                 />
               </div>
               <span style={{ color: "var(--muted)" }}>
-                {blank
-                  ? t(
-                      "保留表头和自定义列，不含项目内容。",
-                      "Includes fields and custom columns without project content.",
-                    )
-                  : t(
+                {blank ? (
+                  {
+                    json: t(
+                      "含 _guide 输出规范和示例。请在 shots 中填写实际镜头。",
+                      "See _guide for rules and an example. Fill shots with your own shots.",
+                    ),
+                    xlsx: t(
+                      "请查看「输出规范」工作表，在第一张表填写镜头。",
+                      "See the Output rules sheet. Enter shots on the first sheet.",
+                    ),
+                    pdf: t(
+                      "末页附输出规范。PDF 供打印，批注无法回导。",
+                      "See the last page for rules. Handwritten notes cannot be imported.",
+                    ),
+                  }[format]
+                ) : (
+                  <>
+                    {t(
                       "导出全部镜头、画面、提示词和自定义列。",
                       "Includes all shots, frames, prompts and custom columns.",
                     )}{" "}
-                {format === "pdf"
-                  ? t(
-                      "PDF 内嵌分镜数据，可直接回导原文件。",
-                      "PDF includes embedded shot data for re-import.",
-                    )
-                  : format === "xlsx"
-                    ? t(
-                        "编辑「补充提示词」列即可修改提示词。",
-                        "Edit the Additional prompt column to change prompts.",
-                      )
-                    : ""}
+                    {format === "pdf"
+                      ? t(
+                          "PDF 内嵌分镜数据，可直接回导原文件。",
+                          "PDF includes embedded shot data for re-import.",
+                        )
+                      : format === "xlsx"
+                        ? t(
+                            "编辑「补充提示词」列即可修改提示词。",
+                            "Edit the Additional prompt column to change prompts.",
+                          )
+                        : ""}
+                  </>
+                )}
               </span>
             </>
           ) : (

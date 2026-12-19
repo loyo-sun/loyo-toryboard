@@ -49,3 +49,37 @@ test("PDF importer requires embedded shot data and preserves Unicode", async () 
   );
   assert.deepEqual(await readPdf(await pdf.save()), data);
 });
+
+import { blankShotTemplate } from "../src/shotGuide.mjs";
+test("template examples never populate the import array", () => {
+  for (const en of [false, true]) {
+    const data = {
+      format: "loyo-shots",
+      version: 1,
+      cols: ["音乐"],
+      shots: [],
+    };
+    const template = JSON.parse(JSON.stringify(blankShotTemplate(data, en)));
+    assert.equal(template._guide.example.sec, 9);
+    assert.match(template._guide.fields.sec, /3600/);
+    assert.equal(template.shots.length, 1);
+    assert.equal(template.shots[0].c_音乐, "");
+    assert(Object.values(template.shots[0]).every((v) => v === ""));
+    assert.deepEqual(data.shots, []);
+  }
+});
+test("workbook rules live on a separate sheet with seconds validation on sheet one", async () => {
+  for (const en of [false, true]) {
+    const file = unzipSync(await workbook({ cols: [], shots: [] }, en));
+    assert.match(
+      strFromU8(file["xl/workbook.xml"]),
+      en ? /Output rules/ : /输出规范/,
+    );
+    assert.match(strFromU8(file["xl/worksheets/sheet1.xml"]), /<formula2>3600/);
+    assert.match(strFromU8(file["xl/worksheets/sheet2.xml"]), /3600/);
+    assert.doesNotMatch(
+      strFromU8(file["xl/worksheets/sheet1.xml"]),
+      /two-shot|双人中景/,
+    );
+  }
+});
