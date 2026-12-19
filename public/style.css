@@ -2351,3 +2351,74 @@ main.scriptPage {
   margin: 12px 0 8px;
   padding-top: 10px;
 }
+.assetPictures {
+  margin-bottom: 18px;
+}
+.assetRow {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+.assetPreview {
+  position: relative;
+  flex: 1;
+  min-width: 100px;
+  max-width: 190px;
+  margin-right: auto;
+}
+:is(.assetPreview, .still) .copyFrame {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  background: white;
+  color: #252834;
+  box-shadow: 0 2px 10px #0002;
+  border-radius: 50%;
+  border: none;
+  opacity: 0;
+  pointer-events: none;
+  cursor: pointer;
+}
+:is(.assetPreview, .still):hover .copyFrame,
+:is(.assetPreview, .still) .copyFrame:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+@media (hover: none) {
+  :is(.assetPreview, .still) .copyFrame {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+.noteSummary {
+  overflow-wrap: anywhere;
+}
+.noteSummary h3 {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin: 6px 0;
+}
+.t3 article section > p,
+.t4 .noteSummary p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  white-space: normal;
+  line-height: 1.65;
+  margin: 6px 0 0;
+}
+.t3 article section > p {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.t4 .noteSummary p:empty {
+  display: none;
+}

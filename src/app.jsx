@@ -77,7 +77,7 @@ import {
   Check,
   Search,
 } from "lucide-react";
-import Markdown, { defaultUrlTransform } from "react-markdown";
+import Markdown from "react-markdown";
 import { Switch } from "antd";
 import {
   Menu,
@@ -1006,6 +1006,7 @@ function Main({ initial, style, Style }) {
               .map((x, i) => {
                 let board = tab === 2,
                   notes = tab === 4,
+                  images = !notes && !board ? assetImages(x) : [],
                   j = notes ? index(x.sid) : i,
                   kind = notes ? "notes" : board ? "shots" : "assets",
                   click = () => open(kind, x);
@@ -1018,7 +1019,11 @@ function Main({ initial, style, Style }) {
                   >
                     {!notes && (
                       <div className="still">
-                        <Pic ratio={board ? p.ratio : "16:9"} v={x.img} />
+                        <Pic
+                          ratio={board ? p.ratio : "16:9"}
+                          v={board ? x.img : images[0]}
+                        />
+                        {images.length > 0 && <CopyFrame value={images[0]} />}
                         {board && (
                           <>
                             <strong>{number(p, x, i)}</strong>
@@ -1052,9 +1057,9 @@ function Main({ initial, style, Style }) {
                           <>
                             <b>{x.name}</b>
                             <span className="chip">{tr(x.type)}</span>
-                            {x.images?.length > 1 && (
+                            {images.length > 1 && (
                               <span className="no">
-                                {x.images.length}
+                                {images.length}
                                 {tr(" 张")}
                               </span>
                             )}
@@ -1074,13 +1079,6 @@ function Main({ initial, style, Style }) {
                         )
                       )}
                       {board && view.prompt && <aside>{full(p, x)}</aside>}
-
-                      {notes && j >= 0 && (
-                        <div className="related">
-                          <Pic v={s[j]?.img} />
-                          {s[j]?.text}
-                        </div>
-                      )}
                     </section>
                   </article>
                 );
@@ -1218,6 +1216,12 @@ function Main({ initial, style, Style }) {
               )}
               {k === "assets" ? (
                 <>
+                  <AssetPictures
+                    key={d.id}
+                    d={d}
+                    put={put}
+                    ratio={p.ratio || "16:9"}
+                  />
                   {choose(tr("类型"), "type", types)}
                   {input(tr("名称"), "name")}
                   {input(tr("描述"), "text", true)}
@@ -2409,21 +2413,7 @@ function Sheet({
                 <td>
                   <div className="cellpic">
                     <Pic v={x.img} ratio={cfg.ratio} fit={cfg.fit} />
-                    {has(x.img) && (
-                      <button
-                        type="button"
-                        className="copyFrame"
-                        title={english ? "Copy image" : "复制图片"}
-                        aria-label={english ? "Copy image" : "复制图片"}
-                        onDoubleClick={stop}
-                        onClick={(e) => {
-                          stop(e);
-                          if (e.detail < 2) copyCardImage(x.img, false);
-                        }}
-                      >
-                        <Copy />
-                      </button>
-                    )}
+                    {has(x.img) && <CopyFrame value={x.img} />}
                     {has(x.img) && (
                       <button
                         className="editFrame"
@@ -4977,41 +4967,136 @@ function readImage(file) {
     r.readAsDataURL(file);
   });
 }
+function summaryPlugin() {
+  return (tree) => {
+    const parts = [];
+    function visit(node) {
+      if (["text", "inlineCode", "code"].includes(node.type))
+        parts.push(node.value);
+      else if (node.type === "break") parts.push(" ");
+      else if (node.children) {
+        node.children.forEach(visit);
+        if (
+          ["paragraph", "heading", "listItem", "blockquote"].includes(node.type)
+        )
+          parts.push(" ");
+      }
+    }
+    visit(tree);
+    const chars = Array.from(
+      parts
+        .join("")
+        .replace(/(^| )\[[ xX]\]\s+/g, "$1")
+        .replace(/\s+/g, " ")
+        .trim(),
+    );
+    tree.children = [
+      {
+        type: "paragraph",
+        children: [
+          {
+            type: "text",
+            value:
+              chars.slice(0, 120).join("") + (chars.length > 120 ? "…" : ""),
+          },
+        ],
+      },
+    ];
+  };
+}
 function Doc({ d }) {
   return (
-    <div
-      className="md"
+    <div className="noteSummary">
+      {d.title && <h3>{d.title}</h3>}
+      <Markdown remarkPlugins={[summaryPlugin]}>{d.text || ""}</Markdown>
+    </div>
+  );
+}
+function CopyFrame({ value }) {
+  const title = english ? "Copy image" : "复制图片";
+  return (
+    <button
+      type="button"
+      className="copyFrame"
+      title={title}
+      aria-label={title}
+      onDoubleClick={(e) => e.stopPropagation()}
       onClick={(e) => {
-        if (e.target.closest("a")) e.stopPropagation();
+        e.stopPropagation();
+        if (e.detail < 2) copyCardImage(value, false);
       }}
     >
-      {d.title && <h1>{d.title}</h1>}
-      <Markdown
-        skipHtml
-        urlTransform={(url, key) =>
-          key === "src" && /^data:image\//i.test(url)
-            ? url
-            : defaultUrlTransform(url)
-        }
-        components={{
-          h1: "h2",
-          li: ({ children }) => {
-            let parts = React.Children.toArray(children),
-              first = parts[0];
-            if (typeof first === "string" && /^\[[ xX]\]\s/.test(first))
-              return (
-                <li style={{ listStyle: "none" }}>
-                  <input type="checkbox" readOnly checked={first[1] !== " "} />{" "}
-                  {first.slice(4)}
-                  {parts.slice(1)}
-                </li>
-              );
-            return <li>{children}</li>;
-          },
-        }}
-      >
-        {d.text || ""}
-      </Markdown>
+      <Copy size={17} />
+    </button>
+  );
+}
+function assetImages(d) {
+  const images = Array.isArray(d.images) ? d.images.filter(has) : [];
+  if (!has(d.img) || images[0] === d.img) return images;
+  const index = images.indexOf(d.img);
+  if (index >= 0) images.splice(index, 1);
+  return [d.img, ...images];
+}
+function AssetPictures({ d, put, ratio }) {
+  const [editing, setEditing] = S(null);
+  const images = assetImages(d);
+  function update(next) {
+    put({ img: next[0] ?? null, images: next });
+  }
+  function replace(i, img) {
+    update(images.map((v, j) => (i === j ? img : v)));
+  }
+  return (
+    <div className="assetPictures">
+      <div className="row">
+        <b>{english ? "Images" : "资产图片"}</b>
+        <div className="grow" />
+        <B
+          size="small"
+          icon={<Plus />}
+          onClick={() => upload((img) => update([...images, img]))}
+        >
+          {english ? "Add image" : "添加图片"}
+        </B>
+      </div>
+      {images.map((v, i) => (
+        <div className="assetRow" key={i}>
+          <div className="assetPreview">
+            <Pic v={v} fit="适应" />
+            <CopyFrame value={v} />
+          </div>
+          <B size="small" type="link" onClick={() => setEditing(i)}>
+            {tr("编辑")}
+          </B>
+          <B
+            size="small"
+            type="link"
+            onClick={() => upload((img) => replace(i, img))}
+          >
+            {tr("替换")}
+          </B>
+          <B
+            size="small"
+            type="text"
+            danger
+            onClick={() => update(images.filter((_, j) => i !== j))}
+          >
+            {tr("移除")}
+          </B>
+        </div>
+      ))}
+      {editing !== null && (
+        <ShotImage
+          editOnly
+          value={images[editing]}
+          ratio={ratio}
+          photo={photo}
+          readImage={readImage}
+          english={english}
+          onChange={(img) => replace(editing, img)}
+          onClose={() => setEditing(null)}
+        />
+      )}
     </div>
   );
 }
