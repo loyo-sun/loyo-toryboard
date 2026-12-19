@@ -4364,23 +4364,41 @@ function Doc({ d }) {
   );
 }
 function Note({ d, put, p }) {
-  let mentions = [
-    ...p.assets
-      .filter((a) => a.type === "角色")
-      .map((a) => ({ path: tr("角色"), value: a.name, img: a.img })),
+  const groups = [
+    tr("全部"),
+    tr("角色"),
+    english ? "Shots" : "分镜",
+    tr("资产"),
+  ];
+  const assets = p.assets.map((a) => ({
+    group: a.type === "角色" ? 1 : 3,
+    value: a.name || tr(a.type),
+    path: tr(a.type),
+    prompt: a.text?.trim() || a.name || tr(a.type),
+  }));
+  const resources = [
+    ...assets.filter((a) => a.group === 1),
     ...p.shots.map((x, i) => ({
+      group: 2,
       value: tr("镜头") + number(p, x, i),
       path: x.text,
-      img: x.img,
+      prompt: full(p, x),
     })),
+    ...assets.filter((a) => a.group === 3),
   ];
   return (
     <NoteEditor
       note={d}
       onChange={put}
-      mentions={mentions}
+      resources={resources}
+      groups={groups}
+      noMatch={tr("没有匹配项")}
       titleLabel={tr("笔记标题")}
-      bodyLabel={tr("输入 Markdown，使用 @ 引用角色或镜头")}
+      bodyLabel={
+        english
+          ? "Markdown · / for prompts · @ to mention"
+          : "输入 Markdown，/ 插入提示词，@ 引用角色或镜头"
+      }
     />
   );
 }

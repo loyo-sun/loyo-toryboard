@@ -1398,11 +1398,36 @@ body,
 .notePage h1:first-child + p:last-child:has(> br:only-child)::before {
   content: var(--note-body);
 }
+.noteResults {
+  max-height: 190px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.noteEmpty {
+  padding: 14px;
+  text-align: center;
+  color: var(--muted);
+}
+.promptGroups {
+  display: flex;
+  gap: 2px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--line);
+}
+.noteSuggestions .promptGroups button {
+  width: auto;
+  flex: 1;
+  justify-content: center;
+  padding: 6px 4px;
+  font-size: 12px;
+}
+.noteSuggestions .promptGroups button[aria-pressed="true"] {
+  background: var(--soft);
+  font-weight: 600;
+}
 .noteSuggestions {
   position: absolute;
   z-index: 5;
-  max-height: 200px;
-  overflow: auto;
   background: var(--panel);
   border-radius: 12px;
   padding: 5px;
@@ -1430,6 +1455,10 @@ body,
   color: var(--muted);
 }
 .noteSuggestions strong {
+  max-width: 60%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   flex-shrink: 0;
 }
 .noteSuggestions button:is(:hover, [aria-selected="true"]) {

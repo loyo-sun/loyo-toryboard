@@ -33,14 +33,16 @@ function splitNote(editor) {
 export function NoteEditor({
   note,
   onChange,
-  mentions,
+  resources,
+  groups,
+  noMatch,
   titleLabel,
   bodyLabel,
 }) {
   const host = useRef(null),
     live = useRef(),
     picker = useRef(null);
-  live.current = { note, onChange, mentions };
+  live.current = { note, onChange, resources, groups };
   const [popup, setPopup] = useState(null);
   useLayoutEffect(() => {
     const initial = live.current.note;
@@ -51,41 +53,70 @@ export function NoteEditor({
     function choose(idx) {
       const selected = picker.current;
       if (!selected) return;
-      const { from, to, rows } = selected;
+      const { from, to, rows, slash } = selected;
+      const row = rows[idx];
+      if (!row) return;
+      const text = slash ? row.prompt : "@" + row.value + " ";
       show(null);
       editor
         .chain()
         .focus()
-        .insertContentAt(
-          { from, to },
-          { type: "text", text: "@" + rows[idx].value + " " },
-        )
+        .setMeta("pickedResource", true)
+        .insertContentAt({ from, to }, { type: "text", text })
         .run();
     }
-    function suggest({ editor: ed }) {
+    function suggest({ editor: ed, transaction }) {
+      if (
+        transaction.getMeta("pickedResource") ||
+        (!transaction.docChanged && !picker.current)
+      )
+        return;
+
       const { empty, $from, from } = ed.state.selection;
+      const prefix = $from.parent.textBetween(0, $from.parentOffset, "", " ");
       const match =
         empty &&
         !$from.parent.type.spec.code &&
-        /@([^\s/@＠]*)$/.exec(
-          $from.parent.textBetween(0, $from.parentOffset, "", " "),
-        );
+        !$from
+          .marks()
+          .some(
+            (mark) => mark.type.name === "code" || mark.type.name === "link",
+          ) &&
+        !/(?:\w+:\/\/|www\.)\S*$/.test(prefix) &&
+        /(@|(?<![:/\d])\/)([^\s/@＠]*)$/.exec(prefix);
       if (!match) {
         if (picker.current) show(null);
         return;
       }
-      const rows = live.current.mentions.filter((a) =>
-        (a.value + " " + a.path).toLowerCase().includes(match[1].toLowerCase()),
-      );
-      if (!rows.length) {
+      const slash = match[1] === "/";
+      const start = from - match[0].length;
+      const query = match[2].toLowerCase();
+      const results = live.current.resources.filter((item) => {
+        if (!slash && item.group === 3) return false;
+        const fields = [item.value, item.path];
+        if (slash) fields.push(item.prompt, live.current.groups[item.group]);
+        return fields.join(" ").toLowerCase().includes(query);
+      });
+      if (!slash && !results.length) {
         show(null);
         return;
       }
+      const group =
+        slash && picker.current?.slash && picker.current.from === start
+          ? picker.current.group
+          : 0;
+      const filter = (id) =>
+        id ? results.filter((row) => row.group === id) : results;
       const pos = ed.view.coordsAtPos(from);
       const bounds = host.current.getBoundingClientRect();
       show({
-        rows,
-        from: from - match[0].length,
+        rows: filter(group),
+        slash,
+        group,
+        selectGroup(id) {
+          show({ ...picker.current, group: id, rows: filter(id), idx: 0 });
+        },
+        from: start,
         to: from,
         idx: 0,
         choose,
@@ -136,6 +167,7 @@ export function NoteEditor({
             show(null);
             return true;
           }
+          if (!pop.rows.length) return false;
           if (e.key === "Enter" || e.key === "Tab") {
             choose(pop.idx);
             return true;
@@ -223,7 +255,7 @@ export function NoteEditor({
     host.current
       .querySelector("[aria-selected=true]")
       ?.scrollIntoView({ block: "nearest" });
-  }, [popup?.idx]);
+  }, [popup?.idx, popup?.group, popup?.to]);
   return (
     <div
       className="docEdit"
@@ -236,7 +268,7 @@ export function NoteEditor({
       {popup && (
         <div
           className="noteSuggestions"
-          role="listbox"
+          onMouseDown={(e) => e.preventDefault()}
           style={{
             left: popup.left,
             top: popup.top,
@@ -245,19 +277,39 @@ export function NoteEditor({
               : undefined,
           }}
         >
-          {popup.rows.map((item, i) => (
-            <button
-              type="button"
-              role="option"
-              aria-selected={i === popup.idx}
-              key={i}
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={() => popup.choose(i)}
-            >
-              <strong>@{item.value}</strong>
-              <small>{item.path}</small>
-            </button>
-          ))}
+          {popup.slash && (
+            <div className="promptGroups">
+              {groups.map((name, id) => (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={popup.group === id}
+                  onClick={() => popup.selectGroup(id)}
+                >
+                  {name}
+                </button>
+              ))}
+            </div>
+          )}
+          <div role="listbox" className="noteResults">
+            {!popup.rows.length && <div className="noteEmpty">{noMatch}</div>}
+            {popup.rows.map((item, i) => (
+              <button
+                type="button"
+                role="option"
+                aria-selected={i === popup.idx}
+                key={i}
+                title={popup.slash ? item.prompt : item.path}
+                onClick={() => popup.choose(i)}
+              >
+                <strong>
+                  {popup.slash ? groups[item.group] + " · " : "@"}
+                  {item.value}
+                </strong>
+                <small>{popup.slash ? item.prompt : item.path}</small>
+              </button>
+            ))}
+          </div>
         </div>
       )}
     </div>
