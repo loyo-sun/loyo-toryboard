@@ -1,3 +1,4 @@
+import { ShotImage } from "./ShotImage.jsx";
 import { blankShotTemplate } from "./shotGuide.mjs";
 import { scaleChoices, scaleFromFile } from "./shotScale.mjs";
 import { loadPrompts, savePrompts } from "./promptDefaults.mjs";
@@ -1158,25 +1159,56 @@ function Main({ initial, style, Style }) {
           draft && (
             <>
               {k !== "assets" && (
-                <div className="shotPic">
-                  <div onClick={() => upload((img) => put({ img }))}>
-                    <Pic v={d.img} />
-                  </div>
-                  <div className="row">
-                    <B
-                      type="link"
-                      onClick={() => upload((img) => put({ img }))}
-                    >
-                      {has(d.img) ? tr("替换") : tr("上传")}
-                      {english ? " reference image" : "参考图"}
-                    </B>
-                    {has(d.img) && (
-                      <B type="text" onClick={() => put({ img: null })}>
-                        {tr("移除")}
-                      </B>
-                    )}
-                  </div>
-                </div>
+                <ShotImage
+                  key={d.id}
+                  value={d.img}
+                  ratio={p.cfg?.ratio || p.ratio || "16:9"}
+                  english={english}
+                  photo={photo}
+                  readImage={readImage}
+                  onChange={(img) => put({ img })}
+                >
+                  {({ edit, editTitle }) => (
+                    <div className="shotPic">
+                      <div
+                        onClick={() =>
+                          has(d.img) ? edit() : upload((img) => put({ img }))
+                        }
+                      >
+                        <Pic v={d.img} fit="适应" />
+                      </div>
+                      <div className="shotRefInfo">
+                        <div className="row">
+                          {has(d.img) && (
+                            <B type="link" icon={<Pencil />} onClick={edit}>
+                              {editTitle}
+                            </B>
+                          )}
+                          <B
+                            type="link"
+                            onClick={() => upload((img) => put({ img }))}
+                          >
+                            {has(d.img) ? tr("替换") : tr("上传")}
+                            {english ? " reference image" : "参考图"}
+                          </B>
+                          {has(d.img) && (
+                            <B type="text" onClick={() => put({ img: null })}>
+                              {tr("移除")}
+                            </B>
+                          )}
+                        </div>
+                        <small>
+                          {english
+                            ? "Paste an image with "
+                            : "粘贴图片作为参考图 "}
+                          {/Mac|iPad|iPhone/.test(navigator.platform)
+                            ? "⌘V"
+                            : "Ctrl+V"}
+                        </small>
+                      </div>
+                    </div>
+                  )}
+                </ShotImage>
               )}
               {k === "assets" ? (
                 <>
@@ -1906,17 +1938,31 @@ function SheetOptions({ p, patch, sel, L, batch, Batch }) {
             ["图片适配", "fit", ["适应", "缩放"], ImageIcon],
             ["文字对齐", "align", ["居中", "居左", "居左上"], AlignLeft],
             ["镜号设置", "custom", [], Hash],
+            [
+              english ? "Prompt settings" : "提示词设置",
+              "autoPrompt",
+              [],
+              NotebookPen,
+            ],
           ].map(([label, key, arr, Icon]) => ({
             label: (
               <span className="row">
                 {tr(label)}
                 <span className="grow" />
                 <span className="no">
-                  {key === "custom"
-                    ? cfg.custom
-                      ? tr("自定义")
-                      : tr("自动")
-                    : tr(cfg[key])}
+                  {key === "autoPrompt"
+                    ? cfg.autoPrompt === false
+                      ? english
+                        ? "Off"
+                        : "关闭"
+                      : english
+                        ? "On"
+                        : "开启"
+                    : key === "custom"
+                      ? cfg.custom
+                        ? tr("自定义")
+                        : tr("自动")
+                      : tr(cfg[key])}
                 </span>
               </span>
             ),
@@ -1924,38 +1970,58 @@ function SheetOptions({ p, patch, sel, L, batch, Batch }) {
             popupClassName: "sub-" + key,
             icon: <Icon />,
             children:
-              key === "custom"
+              key === "autoPrompt"
                 ? [
                     {
-                      key: "switch",
+                      key: "autoPromptSwitch",
                       label: (
-                        <span>
-                          {tr("使用自定义镜号")}　
-                          <Switch checked={!!cfg.custom} />
+                        <span className="row">
+                          {english ? "Auto-generate prompts" : "自动生成提示词"}
+                          <Switch
+                            checked={cfg.autoPrompt !== false}
+                            aria-label={
+                              english
+                                ? "Auto-generate prompts"
+                                : "自动生成提示词"
+                            }
+                          />
                         </span>
                       ),
-                      onClick: () => set(key, !cfg.custom),
+                      onClick: () => set(key, cfg.autoPrompt === false),
                     },
                   ]
-                : arr.map((v) => ({
-                    key: key + v,
-                    label: (
-                      <div className="row">
-                        {key === "ratio" && (
-                          <b
-                            style={{
-                              border: "1px solid #bbb",
-                              height: Math.min(40, 58 / evalRatio(v)),
-                              aspectRatio: aspect(v),
-                            }}
-                          />
-                        )}
-                        {tr(v)}
-                        {cfg[key] === v && <Check />}
-                      </div>
-                    ),
-                    onClick: () => set(key, v),
-                  })),
+                : key === "custom"
+                  ? [
+                      {
+                        key: "switch",
+                        label: (
+                          <span>
+                            {tr("使用自定义镜号")}　
+                            <Switch checked={!!cfg.custom} />
+                          </span>
+                        ),
+                        onClick: () => set(key, !cfg.custom),
+                      },
+                    ]
+                  : arr.map((v) => ({
+                      key: key + v,
+                      label: (
+                        <div className="row">
+                          {key === "ratio" && (
+                            <b
+                              style={{
+                                border: "1px solid #bbb",
+                                height: Math.min(40, 58 / evalRatio(v)),
+                                aspectRatio: aspect(v),
+                              }}
+                            />
+                          )}
+                          {tr(v)}
+                          {cfg[key] === v && <Check />}
+                        </div>
+                      ),
+                      onClick: () => set(key, v),
+                    })),
           })),
         }}
       >
@@ -1978,6 +2044,8 @@ function Sheet({
   batch,
   Batch,
 }) {
+  const [editingImage, setEditingImage] = S(null);
+  const imageShot = s.find((x) => x.id === editingImage);
   const scaleOptions = opts(scaleChoices(s));
   let cfg = { ratio: p.ratio, fit: "适应", align: "居左上", ...p.cfg },
     [pos, Pos] = S(-1),
@@ -2083,6 +2151,19 @@ function Sheet({
       }
     >
       {node}
+      {imageShot && (
+        <ShotImage
+          editOnly
+          key={imageShot.id}
+          value={imageShot.img}
+          ratio={cfg.ratio || "16:9"}
+          photo={photo}
+          readImage={readImage}
+          english={english}
+          onChange={(img) => edit(imageShot, { img })}
+          onClose={() => setEditingImage(null)}
+        />
+      )}
       <table>
         <colgroup>
           {widths.map((width, i) => (
@@ -2236,6 +2317,15 @@ function Sheet({
                 <td>
                   <div className="cellpic">
                     <Pic v={x.img} ratio={cfg.ratio} fit={cfg.fit} />
+                    {has(x.img) && (
+                      <button
+                        className="editFrame"
+                        title={english ? "Edit reference image" : "编辑参考图"}
+                        onClick={() => setEditingImage(x.id)}
+                      >
+                        <Pencil />
+                      </button>
+                    )}
                     <button
                       title={tr("添加或替换画面")}
                       onClick={() => upload((img) => edit(x, { img }))}
@@ -4569,6 +4659,8 @@ function extras(x) {
   );
 }
 function pieces(p, x) {
+  if (p.cfg?.autoPrompt === false)
+    return [...extras(x)].sort((a, b) => a.i - b.i || a.at - b.at);
   let out = [],
     ex = extras(x);
   [...segments(p, x), ""].forEach((v, i) => {
@@ -4591,6 +4683,11 @@ function pieces(p, x) {
   return out;
 }
 function full(p, x) {
+  if (p.cfg?.autoPrompt === false)
+    return pieces(p, x)
+      .map((a) => a.text)
+      .filter(Boolean)
+      .join(" ");
   return pieces(p, x)
     .map((a) => a.label ?? a.text)
     .join("")
@@ -4747,7 +4844,7 @@ function Prompt({ p, x, update, compact }) {
           )}
         </div>
       )}
-      {!compact && (
+      {!compact && p.cfg?.autoPrompt !== false && (
         <small>
           <LockKeyhole />{" "}
           {tr("自动内容随分镜更新，点击文字任意位置可插入补充。")}

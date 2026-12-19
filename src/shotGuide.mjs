@@ -63,8 +63,8 @@ export function shotGuide(en, format) {
       "prompt",
       t("补充提示词", "Additional prompt"),
       t(
-        "可选文本。补充运镜、光影、节奏和声音。完整提示词由系统自动生成。",
-        "Optional text for camera, lighting, rhythm and sound. The app generates the full prompt.",
+        "可选文本。补充运镜、光影、节奏和声音。关闭自动生成后，仅输出手填提示词。",
+        "Optional text for camera, lighting, rhythm and sound. With auto-generation off, only manual prompts are used.",
       ),
       t(
         "缓慢推镜，暖色逆光，远处传来汽笛声。",

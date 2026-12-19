@@ -2250,3 +2250,64 @@ main.scriptPage {
     z-index: 7;
   }
 }
+
+.shotPreview {
+  display: grid;
+  place-items: center;
+  min-height: 130px;
+  background: var(--soft);
+  margin-block: 16px;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.shotPreview img,
+.shotPreview canvas {
+  display: block;
+  max-width: 100%;
+  max-height: 48vh;
+  object-fit: contain;
+}
+.shotPreview canvas {
+  touch-action: none;
+  cursor: grab;
+}
+.shotPreview canvas:active {
+  cursor: grabbing;
+}
+.shotImageActions,
+.shotRefInfo .row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+}
+.shotRefInfo {
+  min-width: 0;
+  flex: 1;
+}
+.shotRefInfo .ant-btn {
+  padding-inline: 5px;
+}
+.shotRefInfo small {
+  display: block;
+  margin: 5px;
+  color: var(--muted);
+}
+.shotPic > div:first-child {
+  cursor: pointer;
+}
+.cellpic button.editFrame {
+  left: auto;
+  right: 6px;
+  top: 6px;
+  transform: none;
+}
+.cellpic button:focus-visible {
+  pointer-events: auto;
+  opacity: 1;
+}
+@media (max-width: 620px) {
+  .shotEdit .shotPic > div:first-child {
+    width: 100%;
+  }
+}

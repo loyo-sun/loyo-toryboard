@@ -92,6 +92,7 @@ export function NoteEditor({
       const start = from - match[0].length;
       const query = match[2].toLowerCase();
       const results = live.current.resources.filter((item) => {
+        if (slash && !item.prompt?.trim()) return false;
         if (!slash && item.group === 3) return false;
         const fields = [item.value, item.path];
         if (slash) fields.push(item.prompt, live.current.groups[item.group]);
