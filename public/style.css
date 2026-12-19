@@ -2170,3 +2170,83 @@ html:lang(en) .treeItem .ant-btn[aria-label^="Delete"]:hover {
   background: #ffce43;
   color: #18191d;
 }
+
+/* The document scrolls on both axes. The sheet includes every column, while
+   the toolbar stays inside the viewport and the header follows the cells. */
+main.scriptPage {
+  --gutter: 2.7vw;
+  min-width: calc(var(--sheet-min) + 2 * var(--gutter));
+  padding-inline: 0;
+}
+.scriptPage .bar {
+  left: 0;
+  width: var(--sheet-viewport, 100vw);
+  padding-inline: calc(var(--gutter) + 52px) var(--gutter);
+}
+.scriptPage .sheet {
+  margin-inline: var(--gutter);
+}
+.scriptPage .sheet table {
+  table-layout: fixed;
+  min-width: 0;
+}
+.scriptPage .sheet th,
+.scriptPage .sheet td {
+  width: auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.scriptPage .sheet th {
+  white-space: normal;
+}
+.scriptPage .sheet .scene,
+.scriptPage .sheet .promptBlock {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.scriptPage .sheet .promptBlock .row {
+  flex-wrap: wrap;
+}
+.scriptPage .sheet textarea {
+  overflow-wrap: anywhere;
+}
+.scriptPage .sheet .ant-select {
+  max-width: 100%;
+  width: 100%;
+}
+.scriptPage .sheet.top td:not(.pick) {
+  vertical-align: top;
+}
+.scriptPage .sheet.top .pick {
+  vertical-align: top;
+  padding-top: 56px;
+}
+.scriptPage .sheet .batch {
+  z-index: 10;
+}
+@media (min-width: 720px) {
+  .scriptPage .sheet tbody tr:nth-child(odd):not(.selected) {
+    background: var(--panel);
+  }
+  .scriptPage .sheet td:nth-child(-n + 3) {
+    position: sticky;
+    left: 0;
+    background: inherit;
+    z-index: 4;
+  }
+  .scriptPage .sheet td:nth-child(2) {
+    left: var(--ops);
+  }
+  .scriptPage .sheet th:first-child {
+    left: 0;
+    z-index: 7;
+  }
+  .scriptPage .sheet th:nth-child(2),
+  .scriptPage .sheet td:nth-child(3) {
+    left: calc(var(--ops) + var(--pick));
+    border-right: 1px solid var(--line);
+  }
+  .scriptPage .sheet th:nth-child(2) {
+    z-index: 7;
+  }
+}

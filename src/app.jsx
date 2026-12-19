@@ -770,16 +770,39 @@ function Main({ initial, style, Style }) {
   React.useLayoutEffect(() => {
     let bar = document.querySelector(".inside .bar");
     if (!bar) return;
-    let ro = new ResizeObserver(() =>
-      document.documentElement.style.setProperty(
-        "--sticky",
-        bar.offsetHeight + "px",
-      ),
-    );
+    const resize = () => {
+      const root = document.documentElement;
+      root.style.setProperty("--sheet-viewport", root.clientWidth + "px");
+      root.style.setProperty("--sticky", bar.offsetHeight + "px");
+    };
+    resize();
+    const ro = new ResizeObserver(resize);
     ro.observe(bar);
+    ro.observe(document.documentElement);
     return () => ro.disconnect();
   }, [tab]);
   let grid = { "--cols": view.cols };
+  // Keep the controls at fixed widths. Only description and prompt share spare room.
+  const widths =
+    tab === 1
+      ? [
+          52,
+          46,
+          100,
+          204,
+          english ? 156 : 124,
+          96,
+          null,
+          null,
+          ...p.cols.map((column) => {
+            const longest = s.reduce(
+              (max, row) => Math.max(max, row["c_" + column]?.length || 0),
+              column.length,
+            );
+            return longest > 100 ? 336 : longest > 30 ? 248 : 172;
+          }),
+        ]
+      : null;
   return (
     <>
       {saveContext}{" "}
@@ -817,7 +840,22 @@ function Main({ initial, style, Style }) {
           beginProject,
         }}
       />
-      <main className={tab >= 0 ? "inside" : ""}>
+      <main
+        className={widths ? "inside scriptPage" : tab >= 0 ? "inside" : ""}
+        style={
+          widths
+            ? {
+                "--sheet-min":
+                  widths.reduce(
+                    (sum, w) => sum + (w ?? (p.cols.length ? 320 : 240)),
+                    2,
+                  ) + "px",
+                "--ops": widths[0] + "px",
+                "--pick": widths[1] + "px",
+              }
+            : undefined
+        }
+      >
         {tab !== 0 && (
           <div className="bar">
             <h1>{tr(tabs[tab])}</h1>
@@ -932,6 +970,7 @@ function Main({ initial, style, Style }) {
           />
         ) : tab === 1 ? (
           <Sheet
+            widths={widths}
             {...{
               s,
               p,
@@ -1926,6 +1965,7 @@ function SheetOptions({ p, patch, sel, L, batch, Batch }) {
   );
 }
 function Sheet({
+  widths,
   s,
   p,
   patch,
@@ -2044,6 +2084,11 @@ function Sheet({
     >
       {node}
       <table>
+        <colgroup>
+          {widths.map((width, i) => (
+            <col key={i} style={width ? { width } : undefined} />
+          ))}
+        </colgroup>
         <thead>
           <tr>
             <th colSpan={2} />
@@ -2188,14 +2233,16 @@ function Sheet({
                     num(i)
                   )}
                 </td>
-                <td className="cellpic">
-                  <Pic v={x.img} ratio={cfg.ratio} fit={cfg.fit} />
-                  <button
-                    title={tr("添加或替换画面")}
-                    onClick={() => upload((img) => edit(x, { img }))}
-                  >
-                    <Plus />
-                  </button>
+                <td>
+                  <div className="cellpic">
+                    <Pic v={x.img} ratio={cfg.ratio} fit={cfg.fit} />
+                    <button
+                      title={tr("添加或替换画面")}
+                      onClick={() => upload((img) => edit(x, { img }))}
+                    >
+                      <Plus />
+                    </button>
+                  </div>
                 </td>
                 <td>
                   <Select
