@@ -1,0 +1,160 @@
+import {
+  PDFDocument,
+  PDFName,
+  PDFArray,
+  PDFDict,
+  PDFRawStream,
+  decodePDFRawStream,
+} from "pdf-lib";
+const attachment = "loyo-shots.json";
+export async function readPdf(bytes) {
+  const pdf = await PDFDocument.load(bytes, { updateMetadata: false });
+  const files = pdf.catalog
+    .lookup(PDFName.of("Names"), PDFDict)
+    .lookup(PDFName.of("EmbeddedFiles"), PDFDict)
+    .lookup(PDFName.of("Names"), PDFArray);
+  for (let i = 0; i < files.size(); i += 2) {
+    if (files.lookup(i).decodeText() !== attachment) continue;
+    const stream = files
+      .lookup(i + 1, PDFDict)
+      .lookup(PDFName.of("EF"), PDFDict)
+      .lookup(PDFName.of("F"), PDFRawStream);
+    return JSON.parse(
+      new TextDecoder().decode(decodePDFRawStream(stream).decode()),
+    );
+  }
+  throw Error("PDF");
+}
+export async function shotPdf(data, en, photo) {
+  const pdf = await PDFDocument.create();
+  const title = en ? "Shot list" : "分镜脚本";
+  pdf.setTitle(data.name || title);
+  await pdf.attach(new TextEncoder().encode(JSON.stringify(data)), attachment, {
+    mimeType: "application/json",
+  });
+  const c = document.createElement("canvas");
+  c.width = 2382;
+  c.height = 1684;
+  const g = c.getContext("2d");
+  g.scale(2, 2);
+  function font(size, bold = false) {
+    g.font =
+      (bold ? "600 " : "") +
+      size +
+      'px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
+  }
+  function label(text, x, y, max, color = "#232631") {
+    g.fillStyle = color;
+    g.fillText(text, x, y, max);
+  }
+  function wrap(text, max) {
+    const lines = [];
+    for (const line of String(text).split("\n")) {
+      let row = "",
+        width = 0;
+      for (const ch of line) {
+        const add = g.measureText(ch).width;
+        if (width + add > max && row) {
+          lines.push(row);
+          width = 0;
+          row = "";
+        }
+        row += ch;
+        width += add;
+      }
+      lines.push(row);
+    }
+    return lines;
+  }
+  const headings = en
+    ? ["Shot", "Frame", "Scale / Time", "Description", "Prompt"]
+    : ["镜号", "画面", "景别 / 时长", "画面内容", "提示词"];
+  const widths = [70, 248, 109, 310, 382];
+  let y,
+    page = 0;
+  function start() {
+    g.fillStyle = "#fff";
+    g.fillRect(0, 0, 1191, 842);
+    g.fillStyle = "#ffcf49";
+    g.fillRect(36, 32, 7, 27);
+    font(23, true);
+    label(data.name || title, 56, 54, 850);
+    font(14);
+    label(
+      data.shots.length ? title : en ? "Blank template" : "空白模板",
+      996,
+      52,
+      150,
+    );
+    g.fillStyle = "#262933";
+    g.fillRect(36, 78, 1119, 39);
+    font(14, true);
+    let x = 36;
+    headings.forEach((h, i) => {
+      label(h, x + 12, 103, widths[i] - 20, "#fff");
+      x += widths[i];
+    });
+    y = 117;
+    page++;
+  }
+  async function end() {
+    font(12);
+    label("LOYO   /   STORYBOARD", 36, 816, 300, "#727783");
+    label(String(page).padStart(2, "0"), 1110, 816, 44);
+    const jpg = await pdf.embedJpg(c.toDataURL("image/jpeg", 0.94));
+    pdf
+      .addPage([842, 595])
+      .drawImage(jpg, { x: 0, y: 0, width: 842, height: 595 });
+  }
+  start();
+  for (const x of data.shots.length ? data.shots : Array(5).fill(null)) {
+    font(15);
+    const meta = data.cols.map((k) => k + "  " + (x?.["c_" + k] || ""));
+    const columns = [
+      wrap(x?.code || "", 48),
+      [],
+      x ? [...wrap(en ? x.scaleLabel : x.scale, 85), x.sec + " s"] : [],
+      wrap([x?.text || "", ...meta].join("\n"), 280),
+      wrap(x?.fullPrompt || "", 352),
+    ];
+    const image = x?.img ? await photo(x.img) : null;
+    let remaining = Math.max(...columns.map((a) => a.length));
+    while (remaining > 0) {
+      if (
+        y + 134 > 790 ||
+        (remaining <= 29 && y + remaining * 22 + 24 > 790 && y > 117)
+      ) {
+        await end();
+        start();
+      }
+      const count = Math.min(remaining, Math.floor((790 - y - 24) / 22));
+      const height = Math.max(134, count * 22 + 24);
+      let left = 36;
+      for (const [i, col] of columns.entries()) {
+        g.strokeStyle = "#d6dae1";
+        g.strokeRect(left, y, widths[i], height);
+        font(15, i === 0);
+        col
+          .splice(0, count)
+          .forEach((v, j) =>
+            label(v, left + 12, y + 26 + j * 22, widths[i] - 22),
+          );
+        if (i === 1 && image) {
+          const factor = Math.min(224 / image.width, 116 / image.height),
+            w = image.width * factor,
+            h = image.height * factor;
+          g.drawImage(image, left + (248 - w) / 2, y + 9, w, h);
+        }
+        left += widths[i];
+      }
+      remaining -= count;
+      y += height;
+      if (remaining > 0) {
+        await end();
+        start();
+      }
+    }
+  }
+  await end();
+  return pdf.save();
+}

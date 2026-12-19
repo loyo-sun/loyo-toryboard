@@ -1,3 +1,6 @@
+import { ArrowLeftRight } from "lucide-react";
+import { readWorkbook, workbook } from "./shotWorkbook.mjs";
+import { readPdf, shotPdf } from "./shotPdf.mjs";
 import { NoteEditor } from "./NoteEditor.jsx";
 import {
   boardPixels,
@@ -865,7 +868,10 @@ function Main({ initial, style, Style }) {
               </B>
             )}
             {tab === 1 && (
-              <SheetOptions {...{ p, patch, sel, L, batch, Batch }} />
+              <>
+                <ShotTransfer key={p.id} p={p} patch={patch} />
+                <SheetOptions {...{ p, patch, sel, L, batch, Batch }} />
+              </>
             )}
             {tab === 3 && (
               <Segmented
@@ -1359,6 +1365,381 @@ function ProjectForm({ d, put, all }) {
     </>
   );
 }
+async function shotData(p, blank) {
+  const rows = blank ? [] : p.shots;
+  const { pictures, project: copy } = await bundle({
+    shots: rows,
+    items: [],
+    assets: [],
+    notes: [],
+  });
+  return {
+    format: "loyo-shots",
+    version: 1,
+    name: blank ? "" : p.name,
+    cols: p.cols,
+    shots: copy.shots.map((x, i) => ({
+      code: number(p, x, i),
+      custom: Boolean(p.cfg?.custom && x.code),
+      img: pictures[x.img] || "",
+      scale: x.scale,
+      scaleLabel: translations[x.scale] || x.scale,
+      sec: x.sec,
+      text: x.text,
+      prompt: extras(x)
+        .map((v) => v.text)
+        .join(" "),
+      fullPrompt: full(p, x),
+      extras: extras(x),
+      ...Object.fromEntries(p.cols.map((c) => ["c_" + c, x["c_" + c] || ""])),
+    })),
+  };
+}
+async function importShots(data, p) {
+  const { cols = [], shots } = data;
+  if (
+    (data.format != null &&
+      (data.format !== "loyo-shots" || data.version !== 1)) ||
+    !Array.isArray(cols) ||
+    new Set(cols).size !== cols.length ||
+    !cols.every((c) => typeof c === "string" && c.trim()) ||
+    !Array.isArray(shots)
+  )
+    throw Error();
+  const imported = [];
+  let custom = false;
+  for (const [i, row] of shots.entries()) {
+    if (!row || typeof row !== "object" || Array.isArray(row)) throw Error();
+    const { code = "", img = "", scale = "", text = "", prompt = "" } = row;
+    if (
+      ![
+        code,
+        img,
+        scale,
+        text,
+        prompt,
+        ...cols.map((c) => row["c_" + c] ?? ""),
+      ].every((v) => typeof v === "string")
+    )
+      throw Error();
+    if (
+      !code &&
+      !text &&
+      !img &&
+      !scale &&
+      !prompt &&
+      (row.sec == null || row.sec === "") &&
+      !cols.some((c) => row["c_" + c])
+    )
+      continue;
+    const sec = row.sec == null || row.sec === "" ? 4 : Number(row.sec);
+    const size = scale
+      ? sizes.find(
+          (k) =>
+            k === scale ||
+            translations[k]?.toLowerCase() === scale.toLowerCase(),
+        )
+      : "全景";
+    if (!size || !Number.isInteger(sec) || sec < 1 || sec > 3600)
+      throw Error(
+        english
+          ? "Check shot scale and duration (1–3600 s) at row " + (i + 1)
+          : "请检查第 " + (i + 1) + " 条分镜的景别和时长（1–3600 秒）",
+      );
+    if (img) {
+      if (!/^data:image\/[\w.+-]+;base64,/i.test(img)) throw Error();
+      await photo(img);
+    }
+    let additions = row.extras;
+    if (
+      additions != null &&
+      (!Array.isArray(additions) ||
+        !additions.every(
+          (v) =>
+            v &&
+            Number.isInteger(v.i) &&
+            v.i >= 0 &&
+            v.i <= 7 &&
+            Number.isInteger(v.at) &&
+            v.at >= 0 &&
+            typeof v.text === "string",
+        ))
+    )
+      throw Error();
+    if (additions?.map((v) => v.text).join(" ") !== prompt)
+      additions = prompt ? [{ i: 7, at: 0, text: prompt }] : [];
+    const useCode = code && (row.custom !== false || code !== num(i));
+    if (useCode) custom = true;
+    imported.push({
+      ...shot(),
+      text,
+      img,
+      code: useCode ? code : "",
+      scale: size,
+      sec,
+      refs: matchAssets(p, text),
+      extras: additions.map(({ i, at, text }) => ({ id: uid(), i, at, text })),
+      ...Object.fromEntries(cols.map((c) => ["c_" + c, row["c_" + c] || ""])),
+    });
+  }
+  if (!imported.length)
+    throw Error(
+      english
+        ? "No shots found. Fill in the template first."
+        : "没有可导入的镜头，请先填写模板。",
+    );
+  return { shots: imported, cols, custom };
+}
+function ShotTransfer({ p, patch }) {
+  const t = (zh, en) => (english ? en : zh);
+  const [open, show] = S(false),
+    [mode, setMode] = S("export"),
+    [blank, setBlank] = S(false),
+    [format, setFormat] = S("json"),
+    [busy, setBusy] = S(false),
+    [pending, prepare] = S(null),
+    [error, report] = S("");
+  const input = R(null);
+  function reset() {
+    prepare(null);
+    report("");
+  }
+  const title = t("导入 / 导出", "Import / Export");
+  async function save() {
+    setBusy(true);
+    report("");
+    try {
+      const data = await shotData(p, blank);
+      let output;
+      if (format === "json") {
+        if (blank)
+          data.shots.push({
+            code: "",
+            img: "",
+            scale: "",
+            sec: "",
+            text: "",
+            prompt: "",
+            ...Object.fromEntries(p.cols.map((c) => ["c_" + c, ""])),
+          });
+        output = JSON.stringify(data, null, 2);
+      } else if (format === "pdf") output = await shotPdf(data, english, photo);
+      else output = await workbook(data, english, photo);
+      const mime = {
+        json: "application/json",
+        pdf: "application/pdf",
+        xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      };
+      download(
+        new Blob([output], { type: mime[format] }),
+        (blank
+          ? t("分镜空模板", "Shot template")
+          : p.name + "-" + t("分镜脚本", "Shots")) +
+          "." +
+          format,
+      );
+      show(false);
+    } catch (e) {
+      report(e.message || t("导出失败", "Export failed"));
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function load(file) {
+    if (!file) return;
+    reset();
+    setBusy(true);
+    try {
+      const ext = file.name.split(".").pop().toLowerCase();
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      const data =
+        ext === "xlsx"
+          ? await readWorkbook(bytes, readImage)
+          : ext === "pdf"
+            ? await readPdf(bytes)
+            : JSON.parse(
+                new TextDecoder().decode(bytes).replace(/^\uFEFF/, ""),
+              );
+      const result = await importShots(data, p);
+      prepare({ ...result, name: file.name });
+    } catch (e) {
+      report(
+        /^(请检查第|没有可导入|No shots|Check shot)/.test(e.message)
+          ? e.message
+          : t(
+              "无法读取分镜，请使用本工具导出的 JSON、Excel 或原始 PDF。",
+              "Use a valid shot JSON, Excel template or original PDF exported here.",
+            ),
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+  function append() {
+    if (!pending) return;
+    patch({
+      shots: [...p.shots, ...pending.shots],
+      cols: [...new Set([...p.cols, ...pending.cols])],
+      ...(pending.custom ? { cfg: { ...p.cfg, custom: true } } : {}),
+    });
+    message.success(
+      t("已追加 ", "Appended ") + pending.shots.length + t(" 个镜头", " shots"),
+    );
+    show(false);
+    reset();
+  }
+  const exporting = mode === "export";
+  return (
+    <>
+      <B
+        icon={<ArrowLeftRight size={16} />}
+        onClick={() => {
+          reset();
+          setMode("export");
+          setBlank(!p.shots.length);
+          show(true);
+        }}
+      >
+        {title}
+      </B>
+      <Modal
+        title={t("分镜脚本", "Shots") + " · " + title}
+        open={open}
+        width={460}
+        closable={!busy}
+        maskClosable={!busy}
+        keyboard={!busy}
+        onCancel={() => {
+          show(false);
+          reset();
+        }}
+        cancelButtonProps={{ disabled: busy }}
+        confirmLoading={busy}
+        okButtonProps={{ disabled: !exporting && !pending }}
+        okText={exporting ? t("导出", "Export") : t("确认追加", "Append shots")}
+        onOk={exporting ? save : append}
+      >
+        <div style={{ display: "grid", gap: 18, marginBlock: "20px 24px" }}>
+          <Segmented
+            block
+            disabled={busy}
+            options={[
+              { label: t("导出分镜", "Export shots"), value: "export" },
+              { label: t("导入分镜", "Import shots"), value: "import" },
+            ]}
+            value={mode}
+            onChange={(v) => {
+              reset();
+              setMode(v);
+            }}
+          />
+          {exporting ? (
+            <>
+              <div>
+                {t("导出范围", "Content")}
+                <Segmented
+                  block
+                  style={{ marginTop: 8 }}
+                  disabled={busy}
+                  value={blank ? "blank" : "all"}
+                  onChange={(v) => setBlank(v === "blank")}
+                  options={[
+                    {
+                      label:
+                        t("当前分镜", "Current shots") +
+                        " (" +
+                        p.shots.length +
+                        ")",
+                      value: "all",
+                      disabled: !p.shots.length,
+                    },
+                    { label: t("空模板", "Blank template"), value: "blank" },
+                  ]}
+                />
+              </div>
+              <div>
+                {t("文件格式", "File format")}
+                <Segmented
+                  block
+                  style={{ marginTop: 8 }}
+                  value={format}
+                  disabled={busy}
+                  onChange={setFormat}
+                  options={[
+                    { value: "json", label: "JSON" },
+                    { value: "pdf", label: "PDF" },
+                    { value: "xlsx", label: "Excel" },
+                  ]}
+                />
+              </div>
+              <span style={{ color: "var(--muted)" }}>
+                {blank
+                  ? t(
+                      "保留表头和自定义列，不含项目内容。",
+                      "Includes fields and custom columns without project content.",
+                    )
+                  : t(
+                      "导出全部镜头、画面、提示词和自定义列。",
+                      "Includes all shots, frames, prompts and custom columns.",
+                    )}{" "}
+                {format === "pdf"
+                  ? t(
+                      "PDF 内嵌分镜数据，可直接回导原文件。",
+                      "PDF includes embedded shot data for re-import.",
+                    )
+                  : format === "xlsx"
+                    ? t(
+                        "编辑「补充提示词」列即可修改提示词。",
+                        "Edit the Additional prompt column to change prompts.",
+                      )
+                    : ""}
+              </span>
+            </>
+          ) : (
+            <>
+              <input
+                hidden
+                type="file"
+                ref={input}
+                accept=".json,.xlsx,.pdf"
+                onChange={(e) => {
+                  load(e.target.files[0]);
+                  e.target.value = "";
+                }}
+              />
+              <B
+                type="dashed"
+                size="large"
+                loading={busy}
+                onClick={() => input.current.click()}
+              >
+                {t("选择文件", "Choose file")} · JSON / PDF / Excel
+              </B>
+              {pending && (
+                <strong style={{ overflowWrap: "anywhere" }}>
+                  {pending.name} · {pending.shots.length}
+                  {t(" 个镜头", " shots")}
+                </strong>
+              )}
+              <span style={{ color: "var(--muted)" }}>
+                {t(
+                  "按文件顺序追加到末尾，保留已有镜头。PDF 仅支持本工具导出的原文件。",
+                  "Shots are appended in file order. Only original PDFs exported here can be imported.",
+                )}
+              </span>
+            </>
+          )}
+          {error && (
+            <span role="alert" style={{ color: "#da4848" }}>
+              {error}
+            </span>
+          )}
+        </div>
+      </Modal>
+    </>
+  );
+}
+
 function SheetOptions({ p, patch, sel, L, batch, Batch }) {
   let [name, Name] = S(""),
     [old, Old] = S(""),
