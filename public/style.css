@@ -883,10 +883,22 @@ tr.selected {
   margin: auto;
   gap: 12px;
 }
-.t4.masonry {
+.grid.masonry {
   display: block;
   columns: 3 300px;
   column-gap: 18px;
+}
+.t3.masonry {
+  columns: 5 280px;
+}
+.assetCover {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 9px;
+}
+.t3 .still .pic div {
+  transform: none;
 }
 .masonry article {
   break-inside: avoid;
@@ -2421,4 +2433,27 @@ main.scriptPage {
 }
 .t4 .noteSummary p:empty {
   display: none;
+}
+.assetImport {
+  display: grid;
+  gap: 12px;
+  overflow-wrap: anywhere;
+  margin-top: 16px;
+}
+.assetImport a {
+  margin-right: 16px;
+  text-decoration: underline;
+}
+.assetImport p {
+  margin: 0;
+}
+.assetImport [role="alert"] {
+  color: #db4949;
+}
+.assetSample {
+  max-height: 200px;
+  overflow: auto;
+}
+.assetSample > div {
+  padding: 5px 0;
 }

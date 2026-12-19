@@ -1,3 +1,4 @@
+import { assetTemplate, parseAssets } from "./assetImport.mjs";
 import {
   exportFields,
   fieldLabel,
@@ -946,6 +947,17 @@ function Main({ initial, style, Style }) {
               />
             )}
 
+            {tab === 3 && (
+              <AssetImport
+                key={p.id}
+                p={p}
+                patch={patch}
+                resetFilters={() => {
+                  F("全部");
+                  Q("");
+                }}
+              />
+            )}
             {act && (
               <B type="primary" icon={<Plus />} onClick={act}>
                 {english
@@ -1000,7 +1012,13 @@ function Main({ initial, style, Style }) {
             className={
               "grid t" +
               tab +
-              (tab === 4 ? (layout === "列表" ? " list" : " masonry") : "")
+              (tab === 3
+                ? " masonry"
+                : tab === 4
+                  ? layout === "列表"
+                    ? " list"
+                    : " masonry"
+                  : "")
             }
             style={grid}
           >
@@ -1022,10 +1040,17 @@ function Main({ initial, style, Style }) {
                   >
                     {!notes && (
                       <div className="still">
-                        <Pic
-                          ratio={board ? p.ratio : "16:9"}
-                          v={board ? x.img : images[0]}
-                        />
+                        {board ? (
+                          <Pic ratio={p.ratio} v={x.img} />
+                        ) : typeof images[0] === "string" ? (
+                          <img
+                            className="assetCover"
+                            src={images[0]}
+                            alt={x.name || ""}
+                          />
+                        ) : (
+                          <Pic v={images[0]} />
+                        )}
                         {images.length > 0 && <CopyFrame value={images[0]} />}
                         {board && (
                           <>
@@ -1598,6 +1623,137 @@ async function importShots(data, p) {
         : "没有可导入的镜头，请先填写模板。",
     );
   return { shots: imported, cols, custom };
+}
+function AssetImport({ p, patch, resetFilters }) {
+  const t = (cn, en) => (english ? en : cn);
+  const [open, show] = S(false),
+    [rows, setRows] = S([]),
+    [error, report] = S(""),
+    [busy, wait] = S(false),
+    [fileName, setName] = S("");
+  const input = R(null);
+  function close() {
+    show(false);
+    setRows([]);
+    report("");
+    setName("");
+  }
+  async function read(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    e.target.value = "";
+    setRows([]);
+    report("");
+    setName(file.name);
+    wait(true);
+    try {
+      setRows(
+        await parseAssets(
+          await file.text(),
+          file.name.split(".").pop().toLowerCase(),
+          p.assets,
+          english,
+          photo,
+        ),
+      );
+    } catch (err) {
+      report(err.message || tr("导入失败。"));
+    } finally {
+      wait(false);
+    }
+  }
+  function append() {
+    if (!rows.length || busy) return;
+    patch({ assets: [...p.assets, ...rows.map((a) => ({ ...a, id: uid() }))] });
+    resetFilters();
+    close();
+    message.success(tr("导入成功"));
+  }
+  const title = t("导入资产", "Import assets");
+  return (
+    <>
+      <B onClick={() => show(true)}>{title}</B>
+      <Modal
+        title={title}
+        open={open}
+        onCancel={close}
+        closable={!busy}
+        maskClosable={!busy}
+        keyboard={!busy}
+        cancelButtonProps={{ disabled: busy }}
+        okButtonProps={{ disabled: !rows.length || busy }}
+        onOk={append}
+        okText={t("确认追加", "Append")}
+        cancelText={tr("取消")}
+      >
+        <div className="assetImport">
+          <div>
+            {t("下载模板", "Download template")}　
+            {["csv", "json"].map((ext) => (
+              <a
+                key={ext}
+                download={t("资产导入模板", "Asset-template") + "." + ext}
+                href={
+                  "data:" +
+                  (ext === "csv" ? "text/csv" : "application/json") +
+                  ";charset=utf-8," +
+                  encodeURIComponent(assetTemplate(english, ext === "json"))
+                }
+              >
+                {ext.toUpperCase()}
+              </a>
+            ))}
+          </div>
+          <p>
+            {t(
+              "请替换模板中的示例。类型（角色、场景、道具）和名称必填，描述选填。名称不可重复。",
+              "Replace the example. Type (Character, Scene or Prop) and a unique name are required. Description is optional.",
+            )}
+          </p>
+          <p>
+            {t(
+              "JSON 可在 images 数组中附带多张 Base64 图片（data:image/…）。导入仅追加，保留已有资产。",
+              "JSON accepts Base64 image data URLs in the images array. Existing assets are kept.",
+            )}
+          </p>
+          <input
+            ref={input}
+            hidden
+            type="file"
+            accept=".csv,.json"
+            onChange={read}
+          />
+          <B
+            type="dashed"
+            block
+            loading={busy}
+            onClick={() => input.current.click()}
+          >
+            {t("选择文件", "Choose file")} · CSV / JSON
+          </B>
+          {fileName && <small>{fileName}</small>}
+          {error && <div role="alert">{error}</div>}
+          {!!rows.length && (
+            <>
+              <b>
+                {t("待追加资产", "Assets to append")} · {rows.length}
+              </b>
+              <div className="assetSample">
+                {rows.map((a) => (
+                  <div key={a.name}>
+                    <span className="chip">{tr(a.type)}</span> {a.name}
+                    {a.images.length > 0
+                      ? " · " + a.images.length + t(" 张图片", " images")
+                      : ""}
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
+        </div>
+      </Modal>
+    </>
+  );
 }
 function ShotTransfer({ p, patch }) {
   const t = (zh, en) => (english ? en : zh);
