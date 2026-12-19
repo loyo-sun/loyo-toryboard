@@ -2415,6 +2415,76 @@ function SheetOptions({ p, patch, sel, L, batch, Batch }) {
     </>
   );
 }
+function CustomColumnHeaders({ cols, patch }) {
+  const [source, start] = S(null);
+  const [target, hover] = S(null);
+  function clear() {
+    start(null);
+    hover(null);
+  }
+  const from = cols.indexOf(source);
+  const enabled = cols.length > 1;
+  return cols.map((name, index) => (
+    <th
+      key={name}
+      draggable={enabled}
+      title={
+        enabled
+          ? english
+            ? "Drag to reorder columns"
+            : "拖动列标题调整顺序"
+          : name
+      }
+      style={{
+        cursor: enabled ? "grab" : undefined,
+        userSelect: enabled ? "none" : undefined,
+        opacity: source === name ? 0.55 : 1,
+        boxShadow:
+          target === name && from >= 0 && from !== index
+            ? `inset ${from < index ? -3 : 3}px 0 #1677ff`
+            : undefined,
+      }}
+      onDragStart={(e) => {
+        e.dataTransfer.effectAllowed = "move";
+        e.dataTransfer.setData("application/x-loyo-column", name);
+        start(name);
+      }}
+      onDragOver={(e) => {
+        if (from < 0) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = "move";
+        hover(name);
+      }}
+      onDragLeave={() => hover((prev) => (prev === name ? null : prev))}
+      onDragEnd={clear}
+      onDrop={(e) => {
+        if (from < 0) return;
+        e.preventDefault();
+        clear();
+        if (from === index) return;
+        const next = [...cols];
+        next.splice(from, 1);
+        next.splice(index, 0, source);
+        patch({ cols: next });
+      }}
+    >
+      {name}
+      {enabled && (
+        <ArrowLeftRight
+          aria-hidden="true"
+          size={13}
+          style={{
+            marginLeft: 6,
+            opacity: 0.55,
+            verticalAlign: "middle",
+            pointerEvents: "none",
+          }}
+        />
+      )}
+    </th>
+  ));
+}
+
 function Sheet({
   widths,
   s,
@@ -2566,11 +2636,10 @@ function Sheet({
               tr("时长 (秒)"),
               tr("画面内容"),
               tr("提示词"),
-
-              ...p.cols,
             ].map((x, i) => (
               <th key={i}>{x}</th>
             ))}
+            <CustomColumnHeaders cols={p.cols} patch={patch} />
           </tr>
         </thead>
         <tbody>
