@@ -1,3 +1,4 @@
+import { exportFields, fieldLabel } from "./exportFields.mjs";
 import { guideRows } from "./shotGuide.mjs";
 import {
   PDFDocument,
@@ -67,10 +68,38 @@ export async function shotPdf(data, en, photo) {
     }
     return lines;
   }
-  const headings = en
-    ? ["Shot", "Frame", "Scale / Time", "Description", "Prompt"]
-    : ["镜号", "画面", "景别 / 时长", "画面内容", "提示词"];
-  const widths = [70, 248, 109, 310, 382];
+  const keys = data.fields ?? exportFields(data.cols);
+  // Group related text fields to keep long notes readable on a landscape page.
+  const groups = [
+    ["code"],
+    ["img"],
+    ["scale", "sec"],
+    ["text", ...data.cols.map((c) => "c_" + c)],
+    ["prompt", "fullPrompt"],
+  ]
+    .map((group) => group.filter((k) => keys.includes(k)))
+    .filter((group) => group.length);
+  const headings = groups.map((group) => {
+    const labels = group
+      .filter((k) => !k.startsWith("c_"))
+      .map((k) => fieldLabel(k, en));
+    if (group.some((k) => k.startsWith("c_")))
+      labels.push(en ? "Custom fields" : "自定义列");
+    return labels.join(" / ");
+  });
+  const weights = groups.map(
+    ([key]) =>
+      ({
+        code: 80,
+        img: 244,
+        scale: 145,
+        sec: 115,
+        prompt: 360,
+        fullPrompt: 360,
+      })[key] ?? 300,
+  );
+  const total = weights.reduce((a, b) => a + b, 0);
+  const widths = weights.map((w) => (1119 * w) / total);
   let y,
     page = 0;
   function start() {
@@ -110,14 +139,24 @@ export async function shotPdf(data, en, photo) {
   start();
   for (const x of data.shots.length ? data.shots : Array(5).fill(null)) {
     font(15);
-    const meta = data.cols.map((k) => k + "  " + (x?.["c_" + k] || ""));
-    const columns = [
-      wrap(x?.code || "", 48),
-      [],
-      x ? [...wrap(en ? x.scaleLabel : x.scale, 85), x.sec + " s"] : [],
-      wrap([x?.text || "", ...meta].join("\n"), 280),
-      wrap(x?.fullPrompt || "", 352),
-    ];
+    const columns = groups.map((group, i) =>
+      group.flatMap((k) => {
+        const v =
+          k === "img"
+            ? ""
+            : k === "scale" && en
+              ? (x?.scaleLabel ?? x?.scale)
+              : k === "sec" && x
+                ? x.sec + " s"
+                : x?.[k];
+        const prefix =
+          k.startsWith("c_") ||
+          (group.length > 1 && ["prompt", "fullPrompt"].includes(k))
+            ? fieldLabel(k, en) + "  "
+            : "";
+        return wrap(prefix + (v ?? ""), widths[i] - 28);
+      }),
+    );
     const image = x?.img ? await photo(x.img) : null;
     let remaining = Math.max(...columns.map((a) => a.length));
     while (remaining > 0) {
@@ -140,11 +179,14 @@ export async function shotPdf(data, en, photo) {
           .forEach((v, j) =>
             label(v, left + 12, y + 26 + j * 22, widths[i] - 22),
           );
-        if (i === 1 && image) {
-          const factor = Math.min(224 / image.width, 116 / image.height),
+        if (groups[i][0] === "img" && image) {
+          const factor = Math.min(
+              (widths[i] - 24) / image.width,
+              116 / image.height,
+            ),
             w = image.width * factor,
             h = image.height * factor;
-          g.drawImage(image, left + (248 - w) / 2, y + 9, w, h);
+          g.drawImage(image, left + (widths[i] - w) / 2, y + 9, w, h);
         }
         left += widths[i];
       }
@@ -172,8 +214,8 @@ export async function shotPdf(data, en, photo) {
     );
     const cols = [36, 276, 915, 1155];
     let top = 78;
-    for (const [i, row] of guideRows(en, "pdf").entries()) {
-      const h = i === 0 ? 40 : 74;
+    for (const [i, row] of guideRows(en, "pdf", keys).entries()) {
+      const h = i === 0 ? 40 : 66;
       g.fillStyle = i === 0 ? "#262933" : i % 2 ? "#f2f4f7" : "#fff";
       g.fillRect(36, top, 1119, h);
       row.forEach((v, j) => {

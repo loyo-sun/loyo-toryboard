@@ -2296,6 +2296,11 @@ main.scriptPage {
 .shotPic > div:first-child {
   cursor: pointer;
 }
+.cellpic button.copyFrame {
+  left: 6px;
+  top: 6px;
+  transform: none;
+}
 .cellpic button.editFrame {
   left: auto;
   right: 6px;
@@ -2310,4 +2315,39 @@ main.scriptPage {
   .shotEdit .shotPic > div:first-child {
     width: 100%;
   }
+}
+.exportFields {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.exportFields small {
+  color: var(--muted);
+  line-height: 1.6;
+}
+.exportFields [role="alert"] {
+  color: #da4848;
+}
+.exportFieldList {
+  max-height: min(32vh, 280px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+}
+.exportChecks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.exportChecks .ant-checkbox-wrapper {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.exportFieldList > small {
+  display: block;
+  border-top: 1px solid var(--line);
+  margin: 12px 0 8px;
+  padding-top: 10px;
 }

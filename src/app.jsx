@@ -1,3 +1,9 @@
+import {
+  exportFields,
+  fieldLabel,
+  standardFields,
+  selectFields,
+} from "./exportFields.mjs";
 import { ShotImage } from "./ShotImage.jsx";
 import { blankShotTemplate } from "./shotGuide.mjs";
 import { scaleChoices, scaleFromFile } from "./shotScale.mjs";
@@ -1438,10 +1444,13 @@ function ProjectForm({ d, put, all }) {
     </>
   );
 }
-async function shotData(p, blank) {
+async function shotData(p, blank, fields) {
   const rows = blank ? [] : p.shots;
   const { pictures, project: copy } = await bundle({
-    shots: rows,
+    shots:
+      fields && !fields.includes("img")
+        ? rows.map((x) => ({ ...x, img: null }))
+        : rows,
     items: [],
     assets: [],
     notes: [],
@@ -1485,7 +1494,17 @@ async function importShots(data, p) {
   let custom = false;
   for (const [i, row] of shots.entries()) {
     if (!row || typeof row !== "object" || Array.isArray(row)) throw Error();
-    const { code = "", img = "", scale = "", text = "", prompt = "" } = row;
+    const {
+      code = "",
+      img = "",
+      scale = "",
+      text = "",
+      prompt = Array.isArray(data.fields) &&
+      data.fields.includes("fullPrompt") &&
+      !data.fields.includes("prompt")
+        ? (row.fullPrompt ?? "")
+        : "",
+    } = row;
     if (
       ![
         code,
@@ -1563,6 +1582,9 @@ async function importShots(data, p) {
 }
 function ShotTransfer({ p, patch }) {
   const t = (zh, en) => (english ? en : zh);
+  const keys = exportFields(p.cols);
+  const [excluded, exclude] = S([]);
+  const selected = keys.filter((k) => !excluded.includes(k));
   const [open, show] = S(false),
     [mode, setMode] = S("export"),
     [blank, setBlank] = S(false),
@@ -1580,7 +1602,8 @@ function ShotTransfer({ p, patch }) {
     setBusy(true);
     report("");
     try {
-      const data = await shotData(p, blank);
+      const fields = format === "json" ? null : selected;
+      const data = selectFields(await shotData(p, blank, fields), fields);
       let output;
       if (format === "json") {
         output = JSON.stringify(
@@ -1654,6 +1677,27 @@ function ShotTransfer({ p, patch }) {
     reset();
   }
   const exporting = mode === "export";
+  const choosing = exporting && format !== "json";
+  function choices(list) {
+    return (
+      <div className="exportChecks">
+        {list.map((key) => (
+          <C
+            key={key}
+            disabled={busy}
+            checked={selected.includes(key)}
+            onChange={(e) =>
+              exclude((old) =>
+                e.target.checked ? old.filter((k) => k !== key) : [...old, key],
+              )
+            }
+          >
+            {fieldLabel(key, english)}
+          </C>
+        ))}
+      </div>
+    );
+  }
   return (
     <>
       <B
@@ -1680,7 +1724,9 @@ function ShotTransfer({ p, patch }) {
         }}
         cancelButtonProps={{ disabled: busy }}
         confirmLoading={busy}
-        okButtonProps={{ disabled: !exporting && !pending }}
+        okButtonProps={{
+          disabled: exporting ? choosing && !selected.length : !pending,
+        }}
         okText={exporting ? t("导出", "Export") : t("确认追加", "Append shots")}
         onOk={exporting ? save : append}
       >
@@ -1737,6 +1783,51 @@ function ShotTransfer({ p, patch }) {
                   ]}
                 />
               </div>
+              {choosing && (
+                <section className="exportFields">
+                  <div className="row">
+                    <strong>{t("导出字段", "Export fields")}</strong>
+                    <small>
+                      {selected.length} / {keys.length}
+                    </small>
+                    <div className="grow" />
+                    <C
+                      checked={selected.length === keys.length}
+                      indeterminate={
+                        selected.length > 0 && selected.length < keys.length
+                      }
+                      disabled={busy}
+                      onChange={(e) => exclude(e.target.checked ? [] : keys)}
+                    >
+                      {t("全选", "Select all")}
+                    </C>
+                  </div>
+                  <div className="exportFieldList">
+                    {choices(standardFields)}
+                    {!!p.cols.length && (
+                      <>
+                        <small>{tr("自定义列")}</small>
+                        {choices(keys.slice(standardFields.length))}
+                      </>
+                    )}
+                  </div>
+                  {!selected.length ? (
+                    <small role="alert">
+                      {t("请至少选择一个字段", "Select at least one field")}
+                    </small>
+                  ) : (
+                    !blank &&
+                    selected.includes("fullPrompt") && (
+                      <small>
+                        {t(
+                          "完整提示词保留全文，可能包含其他未勾选字段的内容。",
+                          "The full prompt may repeat details from unchecked fields.",
+                        )}
+                      </small>
+                    )
+                  )}
+                </section>
+              )}
               <span style={{ color: "var(--muted)" }}>
                 {blank ? (
                   {
@@ -1755,16 +1846,17 @@ function ShotTransfer({ p, patch }) {
                   }[format]
                 ) : (
                   <>
-                    {t(
-                      "导出全部镜头、画面、提示词和自定义列。",
-                      "Includes all shots, frames, prompts and custom columns.",
-                    )}{" "}
+                    {!choosing &&
+                      t(
+                        "导出全部镜头、画面、提示词和自定义列。",
+                        "Includes all shots, frames, prompts and custom columns.",
+                      )}{" "}
                     {format === "pdf"
                       ? t(
                           "PDF 内嵌分镜数据，可直接回导原文件。",
                           "PDF includes embedded shot data for re-import.",
                         )
-                      : format === "xlsx"
+                      : format === "xlsx" && selected.includes("prompt")
                         ? t(
                             "编辑「补充提示词」列即可修改提示词。",
                             "Edit the Additional prompt column to change prompts.",
@@ -2319,6 +2411,21 @@ function Sheet({
                     <Pic v={x.img} ratio={cfg.ratio} fit={cfg.fit} />
                     {has(x.img) && (
                       <button
+                        type="button"
+                        className="copyFrame"
+                        title={english ? "Copy image" : "复制图片"}
+                        aria-label={english ? "Copy image" : "复制图片"}
+                        onDoubleClick={stop}
+                        onClick={(e) => {
+                          stop(e);
+                          if (e.detail < 2) copyCardImage(x.img, false);
+                        }}
+                      >
+                        <Copy />
+                      </button>
+                    )}
+                    {has(x.img) && (
+                      <button
                         className="editFrame"
                         title={english ? "Edit reference image" : "编辑参考图"}
                         onClick={() => setEditingImage(x.id)}
@@ -2485,12 +2592,16 @@ async function cardPng(value) {
   }
 }
 
-async function copyCardImage(value) {
+async function copyCardImage(value, canDownload = true) {
   if (!navigator.clipboard?.write || !window.ClipboardItem) {
     message.warning(
-      english
-        ? "Image copying is unavailable. Double-click the image to download it."
-        : "当前浏览器不支持复制图片，请双击图片下载。",
+      !canDownload
+        ? english
+          ? "Image copying is unavailable in this browser."
+          : "当前浏览器不支持复制图片。"
+        : english
+          ? "Image copying is unavailable. Double-click the image to download it."
+          : "当前浏览器不支持复制图片，请双击图片下载。",
     );
     return;
   }
@@ -2502,9 +2613,13 @@ async function copyCardImage(value) {
     message.success(english ? "Image copied" : "图片已复制");
   } catch {
     message.error(
-      english
-        ? "Could not copy. Check clipboard access or double-click to download."
-        : "复制失败，请检查剪贴板权限或双击图片下载。",
+      !canDownload
+        ? english
+          ? "Could not copy. Check clipboard access."
+          : "复制失败，请检查剪贴板权限。"
+        : english
+          ? "Could not copy. Check clipboard access or double-click to download."
+          : "复制失败，请检查剪贴板权限或双击图片下载。",
     );
   }
 }

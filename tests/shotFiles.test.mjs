@@ -83,3 +83,55 @@ test("workbook rules live on a separate sheet with seconds validation on sheet o
     );
   }
 });
+
+import { selectFields } from "../src/exportFields.mjs";
+test("partial exports omit unselected image data, fields and private metadata", async () => {
+  const data = {
+    cols: ["音效", "备注"],
+    shots: [
+      {
+        code: "hidden1",
+        custom: true,
+        img: "hidden2",
+        text: "Hello",
+        prompt: "hidden3",
+        extras: [{ text: "hidden3" }],
+        fullPrompt: "hidden4",
+        c_音效: "bell",
+        c_备注: "hidden5",
+      },
+    ],
+  };
+  const subset = selectFields(data, ["text", "c_音效"]);
+  assert.deepEqual(subset.shots, [{ text: "Hello", c_音效: "bell" }]);
+  assert.deepEqual(subset.cols, ["音效"]);
+  assert.throws(() => selectFields(data, []));
+  const file = unzipSync(await workbook(subset, false, () => assert.fail()));
+  const xml = strFromU8(file["xl/worksheets/sheet1.xml"]);
+  assert.doesNotMatch(xml, /hidden[1-5]|备注|镜号|补充提示词/);
+  assert.match(xml, /bell/);
+  assert.equal(file["xl/drawings/drawing1.xml"], undefined);
+});
+test("image anchors and duration rules follow selected column positions", async () => {
+  const data = {
+    cols: [],
+    shots: [{ code: "01", img: "data:image/png;base64,iVBORw0KGgo=", sec: 6 }],
+  };
+  const images = unzipSync(
+    await workbook(selectFields(data, ["img"]), true, async () => ({
+      width: 160,
+      height: 90,
+    })),
+  );
+  assert.match(
+    strFromU8(images["xl/drawings/drawing1.xml"]),
+    /<xdr:col>0<\/xdr:col>/,
+  );
+  const blank = unzipSync(
+    await workbook(selectFields({ ...data, shots: [] }, ["sec"]), false),
+  );
+  assert.match(
+    strFromU8(blank["xl/worksheets/sheet1.xml"]),
+    /sqref="A2:A1048576"/,
+  );
+});

@@ -1,3 +1,4 @@
+import { exportFields, standardFields, fieldLabel } from "./exportFields.mjs";
 import { guideRows } from "./shotGuide.mjs";
 import { zipSync, unzipSync, strToU8, strFromU8 } from "fflate";
 const main = "http://schemas.openxmlformats.org/spreadsheetml/2006/main",
@@ -51,8 +52,29 @@ function relationships(items) {
 export async function workbook(data, en, photo) {
   const files = {},
     add = (key, text) => (files[key] = strToU8(text));
-  const labels = [...headers[+en], ...data.cols, "_loyo"];
-  const widths = [12, 31, 15, 14, 42, 36, 55, ...data.cols.map(() => 26), 15];
+  const keys = data.fields ?? exportFields(data.cols);
+  const base = keys.filter((k) => standardFields.includes(k));
+  const imageIndex = keys.indexOf("img");
+  const seconds = column(keys.indexOf("sec"));
+  const labels = [
+    ...keys.map((k) => fieldLabel(k, en)),
+    "_loyo:" + base.join(","),
+  ];
+  const widths = [
+    ...keys.map(
+      (k) =>
+        ({
+          code: 12,
+          img: 31,
+          scale: 15,
+          sec: 14,
+          text: 42,
+          prompt: 36,
+          fullPrompt: 55,
+        })[k] ?? 26,
+    ),
+    15,
+  ];
   const rows = [],
     anchors = [],
     media = [];
@@ -101,14 +123,13 @@ export async function workbook(data, en, photo) {
     const n = i + 2;
     row(
       [
-        x.code,
-        "",
-        en ? x.scaleLabel : x.scale,
-        x.sec,
-        x.text,
-        x.prompt,
-        x.fullPrompt,
-        ...data.cols.map((c) => x["c_" + c] || ""),
+        ...keys.map((k) =>
+          k === "img"
+            ? ""
+            : k === "scale" && en
+              ? (x.scaleLabel ?? x.scale)
+              : (x[k] ?? ""),
+        ),
         JSON.stringify({ code: x.code, custom: x.custom, extras: x.extras }),
       ],
       n,
@@ -134,7 +155,7 @@ export async function workbook(data, en, photo) {
     );
     media.push(["image", "../media/" + name]);
     anchors.push(
-      `<xdr:oneCellAnchor><xdr:from><xdr:col>1</xdr:col><xdr:colOff>47625</xdr:colOff><xdr:row>${n - 1}</xdr:row><xdr:rowOff>57150</xdr:rowOff></xdr:from><xdr:ext cx="${w * 9525}" cy="${h * 9525}"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="${id}" name="Frame ${id}"/><xdr:cNvPicPr/></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="rId${id}"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor>`,
+      `<xdr:oneCellAnchor><xdr:from><xdr:col>${imageIndex}</xdr:col><xdr:colOff>47625</xdr:colOff><xdr:row>${n - 1}</xdr:row><xdr:rowOff>57150</xdr:rowOff></xdr:from><xdr:ext cx="${w * 9525}" cy="${h * 9525}"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="${id}" name="Frame ${id}"/><xdr:cNvPicPr/></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="rId${id}"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor>`,
     );
   }
   if (!data.shots.length)
@@ -145,7 +166,7 @@ export async function workbook(data, en, photo) {
       );
   const blank = !data.shots.length;
   if (blank) {
-    const rules = guideRows(en, "xlsx")
+    const rules = guideRows(en, "xlsx", keys)
       .map(
         (row, i) =>
           `<row r="${i + 1}" ht="${i === 0 ? 32 : 72}" customHeight="1">${row.map((v, j) => `<c r="${column(j)}${i + 1}" s="${i === 0 ? 1 : 0}" t="inlineStr"><is><t>${escape(v)}</t></is></c>`).join("")}</row>`,
@@ -156,9 +177,10 @@ export async function workbook(data, en, photo) {
       `<worksheet xmlns="${main}"><cols><col min="1" max="1" width="32" customWidth="1"/><col min="2" max="2" width="72" customWidth="1"/><col min="3" max="3" width="36" customWidth="1"/></cols><sheetData>${rules}</sheetData></worksheet>`,
     );
   }
-  const validation = blank
-    ? `<dataValidations count="1"><dataValidation type="whole" operator="between" allowBlank="1" showErrorMessage="1" showInputMessage="1" prompt="${en ? "Whole seconds, 1–3600. Blank defaults to 4." : "填写 1–3600 的整数秒，留空默认 4 秒。"}" error="${en ? "Enter an integer from 1 to 3600." : "请输入 1–3600 的整数。"}" sqref="D2:D1048576"><formula1>1</formula1><formula2>3600</formula2></dataValidation></dataValidations>`
-    : "";
+  const validation =
+    blank && seconds
+      ? `<dataValidations count="1"><dataValidation type="whole" operator="between" allowBlank="1" showErrorMessage="1" showInputMessage="1" prompt="${en ? "Whole seconds, 1–3600. Blank defaults to 4." : "填写 1–3600 的整数秒，留空默认 4 秒。"}" error="${en ? "Enter an integer from 1 to 3600." : "请输入 1–3600 的整数。"}" sqref="${seconds}2:${seconds}1048576"><formula1>1</formula1><formula2>3600</formula2></dataValidation></dataValidations>`
+      : "";
   add("_rels/.rels", relationships([["officeDocument", "xl/workbook.xml"]]));
   add(
     "xl/workbook.xml",
@@ -263,17 +285,40 @@ export async function readWorkbook(bytes, readImage) {
     return { cells, img: pictures.get(Number(el.getAttribute("r"))) };
   });
   const labels = rows.shift()?.cells;
-  if (!labels || !headers.some((h) => h.every((v, i) => v === labels[i])))
+  const marker = labels?.at(-1) ?? "";
+  const modern = marker.startsWith("_loyo:");
+  const base = modern
+    ? marker.slice(6).split(",").filter(Boolean)
+    : standardFields;
+  if (
+    !labels ||
+    base.some((k) => !standardFields.includes(k)) ||
+    new Set(base).size !== base.length ||
+    (!modern && !headers.some((h) => h.every((v, i) => v === labels[i])))
+  )
     throw Error("XLSX headers");
-  const cols = labels.slice(7, labels.at(-1) === "_loyo" ? -1 : undefined);
+  const cols = labels.slice(
+    base.length,
+    modern || marker === "_loyo" ? -1 : undefined,
+  );
   const shots = [];
   if (Array.from(cols).some((c) => !c?.trim())) throw Error("XLSX column");
   for (const { cells, img } of rows) {
-    const [code = "", , scale = "", sec = "", text = "", prompt = ""] = cells;
-    if (!img && !cells.slice(0, 7 + cols.length).some(Boolean)) continue;
-    if (!img && cells[1]) throw Error("XLSX image");
+    const record = Object.fromEntries(
+      base.map((key, i) => [key, cells[i] ?? ""]),
+    );
+    const {
+      code = "",
+      scale = "",
+      sec = "",
+      text = "",
+      prompt = record.fullPrompt ?? "",
+    } = record;
+    if (!img && !cells.slice(0, base.length + cols.length).some(Boolean))
+      continue;
+    if (!img && record.img) throw Error("XLSX image");
     const meta =
-      labels.at(-1) === "_loyo"
+      modern || marker === "_loyo"
         ? JSON.parse(cells[labels.length - 1] || "{}")
         : {};
     shots.push({
@@ -288,7 +333,9 @@ export async function readWorkbook(bytes, readImage) {
         meta.extras?.map((e) => e.text).join(" ") === prompt
           ? meta.extras
           : undefined,
-      ...Object.fromEntries(cols.map((v, i) => ["c_" + v, cells[7 + i] || ""])),
+      ...Object.fromEntries(
+        cols.map((v, i) => ["c_" + v, cells[base.length + i] || ""]),
+      ),
     });
   }
   return { shots, cols };

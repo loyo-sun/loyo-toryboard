@@ -18,8 +18,8 @@ export function shotGuide(en, format) {
       t("画面", "Frame"),
       excel
         ? t(
-            "可选。将 PNG 或 JPEG 图片锚定在对应行的 B 列，勿填链接或公式。",
-            "Optional. Anchor a PNG or JPEG to column B of the shot row. No URLs or formulas.",
+            "可选。将 PNG 或 JPEG 图片锚定在对应行的画面列，勿填链接或公式。",
+            "Optional. Anchor a PNG or JPEG to the Frame column of the shot row. No URLs or formulas.",
           )
         : pdf
           ? t(
@@ -132,17 +132,32 @@ export function blankShotTemplate(data, en) {
     ],
   };
 }
-export function guideRows(en, format) {
+export function guideRows(en, format, keys) {
   const { fields, custom, instructions, rows } = shotGuide(en, format);
   return [
     en ? ["Field", "Output rules", "Example"] : ["字段", "输出规范", "示例"],
     [en ? "Getting started" : "填写方式", instructions, ""],
     [en ? "Shots" : "镜头顺序", rows, ""],
-    ...fields.map(([key, label, rule, value]) => [
-      label + " · " + key,
-      rule,
-      String(value),
-    ]),
-    [en ? "Custom columns" : "自定义列", custom, ""],
+    ...fields
+      .filter(([key]) => !keys || keys.includes(key))
+      .map(([key, label, rule, value]) => [
+        label + " · " + key,
+        rule,
+        String(value),
+      ]),
+    ...(keys?.includes("fullPrompt")
+      ? [
+          [
+            en ? "Full prompt" : "完整提示词",
+            en
+              ? "Computed on export. If selected alone, it imports as manual text."
+              : "导出时生成。未选补充提示词时，回导为手填文本。",
+            "",
+          ],
+        ]
+      : []),
+    ...(!keys || keys.some((k) => k.startsWith("c_"))
+      ? [[en ? "Custom columns" : "自定义列", custom, ""]]
+      : []),
   ];
 }
