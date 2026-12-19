@@ -1,3 +1,9 @@
+import {
+  boardPixels,
+  drawBoardImage,
+  encodeBoardImage,
+  compactBoardImage,
+} from "./boardImages.mjs";
 import { projectKeys, projectShortcut } from "./shortcuts.mjs";
 import { evalRatio, zoomCamera, maxCanvasZoom } from "./camera.mjs";
 import React, { useState as S, useEffect as E, useRef as R } from "react";
@@ -1900,81 +1906,47 @@ const shapes = ["方形", "圆形", "菱形", "梯形"],
 
 const photoCardWidth = 232;
 
-// Keep enough source pixels for the fully zoomed card at the current display density.
-async function pastePicture(input) {
+function boardSize(image) {
+  return boardPixels(
+    image.naturalWidth,
+    image.naturalHeight,
+    photoCardWidth,
+    maxCanvasZoom,
+    window.devicePixelRatio,
+  );
+}
+
+async function boardPicture(input) {
   const file =
     typeof input === "string" ? await (await fetch(input)).blob() : input;
   const url = URL.createObjectURL(file);
-  let result = file,
-    ratio;
   try {
     const image = await photo(url);
-    const { naturalWidth: w, naturalHeight: h } = image;
-    ratio = w + ":" + h;
-    const width = Math.ceil(
-      photoCardWidth *
-        maxCanvasZoom *
-        Math.max(1, window.devicePixelRatio || 1),
-    );
-    const height = Math.ceil((h * width) / w);
-    if (
-      w > width &&
-      height <= 16384 &&
-      width * height <= 32000000 &&
-      /^image\/(png|jpeg|webp|bmp)$/i.test(file.type)
-    ) {
-      const canvas = document.createElement("canvas");
-      try {
-        // Copying a frame from an animated image would lose the other frames.
-        const header = new TextDecoder("latin1").decode(
-          await file.slice(0, 65536).arrayBuffer(),
-        );
-        const animated =
-          (file.type === "image/png" && header.includes("acTL")) ||
-          (file.type === "image/webp" && header.includes("ANIM"));
-        if (!animated) {
-          canvas.width = width;
-          canvas.height = height;
-          const ctx = canvas.getContext("2d");
-          ctx.imageSmoothingEnabled = true;
-          ctx.imageSmoothingQuality = "high";
-          ctx.drawImage(image, 0, 0, width, height);
-          // Retain transparency and fine text in screenshots.
-          const type = /png|bmp/.test(file.type) ? "image/png" : file.type;
-          const small = await new Promise((resolve) =>
-            canvas.toBlob(resolve, type, 0.97),
-          );
-          if (small?.size && small.size < file.size) result = small;
-        }
-      } catch {
-        // Keep the original if the browser cannot encode this canvas.
-      } finally {
-        canvas.width = canvas.height = 0;
-      }
-    }
+    const result = await compactBoardImage(file, image, boardSize(image));
+    return {
+      img: await readImage(result),
+      ratio: image.naturalWidth + ":" + image.naturalHeight,
+    };
   } finally {
     URL.revokeObjectURL(url);
   }
-  return { img: await readImage(result), ratio };
 }
 
 async function cardPng(value) {
   const source = await photo(value);
+  const pixels = typeof value === "number" ? null : boardSize(source);
   const canvas =
-    typeof value === "number" ? source : document.createElement("canvas");
+    typeof value === "number"
+      ? source
+      : drawBoardImage(
+          source,
+          pixels || {
+            width: source.naturalWidth,
+            height: source.naturalHeight,
+          },
+        );
   try {
-    if (canvas !== source) {
-      canvas.width = source.naturalWidth;
-      canvas.height = source.naturalHeight;
-      canvas.getContext("2d").drawImage(source, 0, 0);
-    }
-    return await new Promise((resolve, reject) =>
-      canvas.toBlob(
-        (blob) =>
-          blob ? resolve(blob) : reject(new Error("PNG encoding failed")),
-        "image/png",
-      ),
-    );
+    return await encodeBoardImage(canvas, "image/png");
   } finally {
     canvas.width = canvas.height = 0;
   }
@@ -2262,7 +2234,23 @@ function Canvas({
   }
   const liveBoard = R(),
     pasteQueue = R(Promise.resolve());
-  liveBoard.current = { items, patch, reset };
+  liveBoard.current = { items, patch, reset, add };
+  function uploadBoardPicture() {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = "image/*";
+    input.onchange = () => {
+      const file = input.files?.[0];
+      if (!file) return;
+      pasteQueue.current = pasteQueue.current
+        .then(async () => {
+          const picture = await boardPicture(file);
+          if (ref.current) liveBoard.current.add(picture);
+        })
+        .catch(() => message.error(tr("图片读取失败")));
+    };
+    input.click();
+  }
   E(() => {
     function paste(e) {
       if (blocked || viewer || !ref.current || e.defaultPrevented) return;
@@ -2368,7 +2356,7 @@ function Canvas({
         .then(async () => {
           const ready = [];
           for (const source of [...files, ...uris])
-            ready.push(await pastePicture(source));
+            ready.push(await boardPicture(source));
           mount(ready);
         })
         .catch(() =>
@@ -2466,7 +2454,7 @@ function Canvas({
         if (k === "h") reset(1);
         if (k === "s" && !e.repeat) add();
 
-        if (k === "p") upload((img) => add({ img }));
+        if (k === "p") uploadBoardPicture();
       }
     }
     window.addEventListener("keydown", key);
@@ -2832,7 +2820,7 @@ function Canvas({
               <ChevronDown />
             </B>
           </Dropdown>
-          {btn(tr("图片 P"), ImagePlus, () => upload((img) => add({ img })))}
+          {btn(tr("图片 P"), ImagePlus, uploadBoardPicture)}
           <B
             type={mode === 2 ? "primary" : "text"}
             title={tr("链接 L")}
