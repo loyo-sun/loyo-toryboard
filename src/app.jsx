@@ -1958,6 +1958,52 @@ async function pastePicture(input) {
   return { img: await readImage(result), ratio };
 }
 
+async function cardPng(value) {
+  const source = await photo(value);
+  const canvas =
+    typeof value === "number" ? source : document.createElement("canvas");
+  try {
+    if (canvas !== source) {
+      canvas.width = source.naturalWidth;
+      canvas.height = source.naturalHeight;
+      canvas.getContext("2d").drawImage(source, 0, 0);
+    }
+    return await new Promise((resolve, reject) =>
+      canvas.toBlob(
+        (blob) =>
+          blob ? resolve(blob) : reject(new Error("PNG encoding failed")),
+        "image/png",
+      ),
+    );
+  } finally {
+    canvas.width = canvas.height = 0;
+  }
+}
+
+async function copyCardImage(value) {
+  if (!navigator.clipboard?.write || !window.ClipboardItem) {
+    message.warning(
+      english
+        ? "Image copying is unavailable. Double-click the image to download it."
+        : "当前浏览器不支持复制图片，请双击图片下载。",
+    );
+    return;
+  }
+  try {
+    // Start the clipboard write during the click, before image decoding completes.
+    const png = cardPng(value);
+    png.catch(() => {});
+    await navigator.clipboard.write([new ClipboardItem({ "image/png": png })]);
+    message.success(english ? "Image copied" : "图片已复制");
+  } catch {
+    message.error(
+      english
+        ? "Could not copy. Check clipboard access or double-click to download."
+        : "复制失败，请检查剪贴板权限或双击图片下载。",
+    );
+  }
+}
+
 function CardViewer({ card, close }) {
   const [url, Url] = S(""),
     [actual, Actual] = S(false),
@@ -3013,6 +3059,27 @@ function Canvas({
                         }}
                       />
                     ))}
+                  {image && !space && !from && (
+                    <button
+                      type="button"
+                      className="copyCardImage"
+                      title={english ? "Copy image" : "复制图片"}
+                      aria-label={english ? "Copy image" : "复制图片"}
+                      onPointerDown={(e) => {
+                        if (e.button === 0) {
+                          e.preventDefault();
+                          stop(e);
+                        }
+                      }}
+                      onDoubleClick={stop}
+                      onClick={(e) => {
+                        stop(e);
+                        if (e.detail < 2) copyCardImage(a.img);
+                      }}
+                    >
+                      <Copy size={16} aria-hidden="true" />
+                    </button>
+                  )}
                   {image && (
                     <Pic
                       v={a.img}

@@ -1989,3 +1989,35 @@ html:lang(en) .treeItem .ant-btn[aria-label^="Delete"]:hover {
     max-width: calc(100vw - 124px);
   }
 }
+
+.card.photo .copyCardImage {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--ink);
+  background: var(--panel);
+  box-shadow: 0 2px 8px #0002;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 120ms,
+    background 120ms;
+}
+.card.photo:hover .copyCardImage,
+.card.photo .copyCardImage:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+.card.photo .copyCardImage:is(:hover, :focus-visible) {
+  background: #ffce43;
+  color: #18191d;
+}
