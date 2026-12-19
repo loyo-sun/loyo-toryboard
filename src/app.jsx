@@ -449,6 +449,7 @@ function Main({ initial, style, Style }) {
     [tab, T] = S(() => lastPage(id)),
     [panel, Panel] = S(""),
     [draft, D] = S(),
+    [readingAsset, ReadingAsset] = S(false),
     [sel, L] = S([]),
     [view, V] = S({ cols: 4, text: true, meta: true }),
     [play, P] = S(-1),
@@ -609,6 +610,8 @@ function Main({ initial, style, Style }) {
     refresh((v) => v + 1);
   }
   function closeEditor() {
+    if (readingAsset)
+      return message.info(english ? "Adding images…" : "正在追加图片，请稍候");
     if (!draft || JSON.stringify(original.current) === JSON.stringify(draft)) {
       D(null);
       return;
@@ -1144,7 +1147,7 @@ function Main({ initial, style, Style }) {
             )}
             <div className="grow" />
             <B onClick={() => D(null)}>{tr("放弃修改")}</B>
-            <B type="primary" onClick={save}>
+            <B type="primary" loading={readingAsset} onClick={save}>
               {tr("保存")}
             </B>
           </div>
@@ -1216,13 +1219,25 @@ function Main({ initial, style, Style }) {
               )}
               {k === "assets" ? (
                 <>
+                  <div className="field">
+                    {tr("类型")}
+                    <Segmented
+                      block
+                      options={opts(types)}
+                      value={d.type}
+                      onChange={(type) => put({ type })}
+                    />
+                  </div>
                   <AssetPictures
+                    setDraft={D}
+                    setReading={ReadingAsset}
+                    reading={readingAsset}
                     key={d.id}
                     d={d}
                     put={put}
                     ratio={p.ratio || "16:9"}
                   />
-                  {choose(tr("类型"), "type", types)}
+
                   {input(tr("名称"), "name")}
                   {input(tr("描述"), "text", true)}
                 </>
@@ -2880,16 +2895,7 @@ function Canvas({
         return;
       const clip = e.clipboardData;
       if (!clip) return;
-      const files = Array.from(clip.items || [])
-        .filter((it) => it.kind === "file" && it.type.startsWith("image/"))
-        .map((it) => it.getAsFile())
-        .filter(Boolean);
-      if (!files.length)
-        files.push(
-          ...Array.from(clip.files || []).filter((f) =>
-            f.type.startsWith("image/"),
-          ),
-        );
+      const files = clipboardImages(clip);
       let plain = clip.getData("text/plain"),
         html = clip.getData("text/html"),
         uris = [];
@@ -5037,8 +5043,74 @@ function assetImages(d) {
   if (index >= 0) images.splice(index, 1);
   return [d.img, ...images];
 }
-function AssetPictures({ d, put, ratio }) {
+function clipboardImages(clip) {
+  const files = Array.from(clip.items || [])
+    .filter((it) => it.kind === "file" && it.type.startsWith("image/"))
+    .map((it) => it.getAsFile())
+    .filter(Boolean);
+  if (!files.length)
+    files.push(
+      ...Array.from(clip.files || []).filter((f) =>
+        f.type.startsWith("image/"),
+      ),
+    );
+  return files;
+}
+function AssetPictures({ d, put, ratio, setDraft, setReading, reading }) {
   const [editing, setEditing] = S(null);
+  const queue = R(Promise.resolve());
+  const pending = R(0);
+  const id = d.id;
+  E(
+    () => () => {
+      pending.current = 0;
+      setReading(false);
+    },
+    [setReading],
+  );
+  E(() => {
+    if (editing !== null) return;
+    function paste(event) {
+      if (event.defaultPrevented || !event.clipboardData) return;
+      const files = clipboardImages(event.clipboardData);
+      if (!files.length) return;
+      event.preventDefault();
+      event.stopPropagation();
+      ++pending.current;
+      setReading(true);
+      queue.current = queue.current
+        .then(async () => {
+          const added = [];
+          for (const file of files) {
+            if (!pending.current) return;
+            try {
+              const uri = await readImage(file);
+              const img = await photo(uri);
+              const best = await compactBoardImage(file, img, {
+                width: img.naturalWidth,
+                height: img.naturalHeight,
+              });
+              added.push(best === file ? uri : await readImage(best));
+            } catch {
+              message.error(tr("图片读取失败"));
+            }
+          }
+          if (!pending.current || !added.length) return;
+          setDraft((current) => {
+            if (current?.kind !== "assets" || current.id !== id) return current;
+            const images = [...assetImages(current), ...added];
+            return { ...current, img: images[0], images };
+          });
+        })
+        .finally(() => {
+          if (!pending.current) return;
+          pending.current -= 1;
+          if (!pending.current) setReading(false);
+        });
+    }
+    window.addEventListener("paste", paste, true);
+    return () => window.removeEventListener("paste", paste, true);
+  }, [editing, id, setDraft, setReading]);
   const images = assetImages(d);
   function update(next) {
     put({ img: next[0] ?? null, images: next });
@@ -5053,12 +5125,23 @@ function AssetPictures({ d, put, ratio }) {
         <div className="grow" />
         <B
           size="small"
+          disabled={reading}
           icon={<Plus />}
           onClick={() => upload((img) => update([...images, img]))}
         >
           {english ? "Add image" : "添加图片"}
         </B>
       </div>
+      <small>
+        {reading
+          ? english
+            ? "Adding images…"
+            : "正在追加图片…"
+          : english
+            ? "Paste to append images"
+            : "粘贴图片将追加到末尾"}{" "}
+        · {/Mac|iPad|iPhone/.test(navigator.platform) ? "⌘V" : "Ctrl+V"}
+      </small>
       {images.map((v, i) => (
         <div className="assetRow" key={i}>
           <div className="assetPreview">
@@ -5081,7 +5164,7 @@ function AssetPictures({ d, put, ratio }) {
             danger
             onClick={() => update(images.filter((_, j) => i !== j))}
           >
-            {tr("移除")}
+            {tr("删除")}
           </B>
         </div>
       ))}
