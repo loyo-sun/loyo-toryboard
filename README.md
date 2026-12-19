@@ -10,6 +10,8 @@
 </p>
 <p align="center"><strong><a href="https://loyotoryboard.vercel.app/">Open the live demo ↗</a></strong> · <a href="docs/guide.md">Keyboard shortcuts</a> · <a href="https://github.com/loyo-sun/loyo-toryboard/issues">Report an issue</a></p>
 
+![Coastal Train storyboard with eight shots and a 32-second runtime](docs/screenshots/storyboard.jpg)
+
 Your first visit opens the **Coastal Train** example on the canvas. Select the photo and turn it into a shot. Switch to **Storyboard** and press play to see how long each image stays on screen. Click **?** on the canvas to return to the guide.
 
 ## What you can do
@@ -21,6 +23,14 @@ Your first visit opens the **Coastal Train** example on the canvas. Select the p
 - **Take the work with you.** Export the entire canvas as JPG or a project as JSON with embedded images. Export the shared prompt library separately.
 
 Use this for planning short films, ads and AI video sequences before generation. Rendering video, multi-user editing and cloud sync are outside its scope. Projects live in the current browser profile and site origin. **Export before switching browsers, changing domains or clearing site data.**
+
+### Connect ideas on the canvas
+
+![Connected notes and a reference photo on the brainstorming canvas](docs/screenshots/canvas.jpg)
+
+### Prepare a prompt for each shot
+
+![Shot list showing framing, duration, linked assets and prompts](docs/screenshots/shots.jpg)
 
 ## Quick start
 

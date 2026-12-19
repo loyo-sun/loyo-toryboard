@@ -10,6 +10,8 @@
 </p>
 <p align="center"><strong><a href="https://loyotoryboard.vercel.app/">在线体验 ↗</a></strong> · <a href="docs/guide.md">快捷键</a> · <a href="https://github.com/loyo-sun/loyo-toryboard/issues">反馈问题</a></p>
 
+![「海岸列车」故事板，8 个镜头，总时长 32 秒](docs/screenshots/storyboard-zh.jpg)
+
 把零散的画面想法整理成能按时长播放的故事板，为每个镜头准备好可以直接复制的提示词。
 
 第一次打开会进入「海岸列车」示例画板。选中图片，点击「转为分镜」，再到故事板播放，感受每个镜头停留的时间。点击画板右上角的「？」可随时回到新手指南。
@@ -23,6 +25,14 @@
 - **项目迁移**　将整张画板导出为 JPG，或将项目和图片一起打包为 JSON。跨项目共用的提示词库可单独导入导出。
 
 适合短片、广告和 AI 视频的前期策划。暂不提供视频渲染、多人实时协作或云端同步。项目保存在当前浏览器和域名下，**更换浏览器、切换域名或清理站点数据前，请先导出项目和提示词库。**
+
+### 在画板上整理想法
+
+![头脑风暴画板中的便签、连接线和参考图](docs/screenshots/canvas-zh.jpg)
+
+### 为每个镜头准备提示词
+
+![分镜脚本中的景别、时长、关联资产和提示词](docs/screenshots/shots-zh.jpg)
 
 ## 快速开始
 
