@@ -1,6 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseAssets, assetTemplate } from "../src/assetImport.mjs";
+import {
+  parseAssets,
+  assetTemplate,
+  exportAssets,
+} from "../src/assetImport.mjs";
 test("both localized asset templates can be imported", async () => {
   for (const en of [true, false])
     for (const json of [true, false]) {
@@ -52,4 +56,52 @@ test("preserves picture order and validates each embedded image", async () => {
   assert.deepEqual(checked, images);
   assert.equal(asset.img, images[0]);
   assert.deepEqual(asset.images, images);
+});
+test("JSON exports portable images in cover order without project metadata", async () => {
+  const uri = "data:image/png;base64,YQ==",
+    cover = "data:image/png;base64,Yg==";
+  const source = [
+    {
+      id: "a",
+      name: "Kit",
+      type: "道具",
+      text: "long\ntext",
+      img: 0,
+      images: [uri, 0],
+    },
+    { type: "角色", name: "A", img: uri },
+    { name: "B", type: "场景" },
+  ];
+  const raw = await exportAssets(source, "json", false, async (v) =>
+    v === 0 ? cover : v,
+  );
+  const result = await parseAssets(raw, "json", [], true, async () => {});
+  assert.deepEqual(result[0].images, [cover, uri]);
+  assert.equal(result[0].img, cover);
+  assert.equal(result[0].text, source[0].text);
+  assert.deepEqual(result[1].images, [uri]);
+  assert.deepEqual(result[2].images, []);
+  assert.equal(JSON.parse(raw).assets[0].id, undefined);
+  assert.deepEqual(source[0].images, [uri, 0]);
+  await assert.rejects(
+    exportAssets(source, "json", false, async () => ""),
+    /Kit/,
+  );
+});
+test("CSV exports localized text, quotes and line breaks without fetching images", async () => {
+  for (const en of [true, false]) {
+    const a = {
+      type: "角色",
+      name: 'Jane, "JJ"',
+      text: "line 1\nline 2\nline 3\nline 4",
+      img: "unavailable",
+    };
+    const raw = await exportAssets([a], "csv", en);
+    const [b] = await parseAssets(raw, "csv", [], en);
+    assert.equal(b.type, a.type);
+    assert.equal(b.name, a.name);
+    assert.equal(b.text, a.text);
+    assert.deepEqual(b.images, []);
+    assert.ok(!raw.includes("unavailable"));
+  }
 });

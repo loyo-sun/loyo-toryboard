@@ -1,4 +1,9 @@
-import { assetTemplate, parseAssets } from "./assetImport.mjs";
+import {
+  assetImages,
+  exportAssets,
+  assetTemplate,
+  parseAssets,
+} from "./assetImport.mjs";
 import {
   exportFields,
   fieldLabel,
@@ -765,6 +770,7 @@ function Main({ initial, style, Style }) {
                 ),
             )
           : s,
+    visible = list.filter((x) => !q || x.name?.includes(q)),
     choices = s.map((x, i) => ({
       label: tr("镜头 ") + number(p, x, i) + "　" + x.text,
       value: x.id,
@@ -958,6 +964,9 @@ function Main({ initial, style, Style }) {
                 }}
               />
             )}
+            {tab === 3 && (
+              <AssetExport key={"export-" + p.id} p={p} visible={visible} />
+            )}
             {act && (
               <B type="primary" icon={<Plus />} onClick={act}>
                 {english
@@ -1022,100 +1031,96 @@ function Main({ initial, style, Style }) {
             }
             style={grid}
           >
-            {list
-              .filter((x) => !q || x.name?.includes(q))
-              .map((x, i) => {
-                let board = tab === 2,
-                  notes = tab === 4,
-                  images = !notes && !board ? assetImages(x) : [],
-                  j = notes ? index(x.sid) : i,
-                  kind = notes ? "notes" : board ? "shots" : "assets",
-                  click = () => open(kind, x);
+            {visible.map((x, i) => {
+              let board = tab === 2,
+                notes = tab === 4,
+                images = !notes && !board ? assetImages(x) : [],
+                j = notes ? index(x.sid) : i,
+                kind = notes ? "notes" : board ? "shots" : "assets",
+                click = () => open(kind, x);
 
-                return (
-                  <article
-                    key={x.id}
-                    {...(board ? { ...moving(i), ...drop(i) } : {})}
-                    onClick={click}
-                  >
-                    {!notes && (
-                      <div className="still">
-                        {board ? (
-                          <Pic ratio={p.ratio} v={x.img} />
-                        ) : typeof images[0] === "string" ? (
-                          <img
-                            className="assetCover"
-                            src={images[0]}
-                            alt={x.name || ""}
-                          />
-                        ) : (
-                          <Pic v={images[0]} />
-                        )}
-                        {images.length > 0 && <CopyFrame value={images[0]} />}
-                        {board && (
-                          <>
-                            <strong>{number(p, x, i)}</strong>
-                            {view.meta && <small>{time(x.sec)}</small>}
-                          </>
-                        )}
-                      </div>
-                    )}
-                    <section>
-                      <div className="row">
-                        {board ? (
-                          <>
-                            {view.meta && (
-                              <span className="chip">{tr(x.scale)}</span>
-                            )}
-                            <span className="no">
-                              {tr("镜头 ")}
-                              {number(p, x, i)}
-                            </span>
-                          </>
-                        ) : notes ? (
-                          <>
-                            <b>
-                              {j >= 0
-                                ? tr("镜头 ") + number(p, s[j], j)
-                                : tr("项目笔记")}
-                            </b>
-                            <span className="no">{x.date}</span>
-                          </>
-                        ) : (
-                          <>
-                            <b>{x.name}</b>
-                            <span className="chip">{tr(x.type)}</span>
-                            {images.length > 1 && (
-                              <span className="no">
-                                {images.length}
-                                {tr(" 张")}
-                              </span>
-                            )}
-                          </>
-                        )}
-                        <div className="grow" />
-                        {btn(tr("编辑"), Pencil, (e) => {
-                          e.stopPropagation();
-                          open(kind, x);
-                        })}
-                      </div>
-                      {notes ? (
-                        <Doc d={x} />
+              return (
+                <article
+                  key={x.id}
+                  {...(board ? { ...moving(i), ...drop(i) } : {})}
+                  onClick={click}
+                >
+                  {!notes && (
+                    <div className="still">
+                      {board ? (
+                        <Pic ratio={p.ratio} v={x.img} />
+                      ) : typeof images[0] === "string" ? (
+                        <img
+                          className="assetCover"
+                          src={images[0]}
+                          alt={x.name || ""}
+                        />
                       ) : (
-                        (!board || view.text) && (
-                          <p>{x.text || tr("未填写内容")}</p>
-                        )
+                        <Pic v={images[0]} />
                       )}
-                      {board && view.prompt && <aside>{full(p, x)}</aside>}
-                    </section>
-                  </article>
-                );
-              })}
+                      {images.length > 0 && <CopyFrame value={images[0]} />}
+                      {board && (
+                        <>
+                          <strong>{number(p, x, i)}</strong>
+                          {view.meta && <small>{time(x.sec)}</small>}
+                        </>
+                      )}
+                    </div>
+                  )}
+                  <section>
+                    <div className="row">
+                      {board ? (
+                        <>
+                          {view.meta && (
+                            <span className="chip">{tr(x.scale)}</span>
+                          )}
+                          <span className="no">
+                            {tr("镜头 ")}
+                            {number(p, x, i)}
+                          </span>
+                        </>
+                      ) : notes ? (
+                        <>
+                          <b>
+                            {j >= 0
+                              ? tr("镜头 ") + number(p, s[j], j)
+                              : tr("项目笔记")}
+                          </b>
+                          <span className="no">{x.date}</span>
+                        </>
+                      ) : (
+                        <>
+                          <b>{x.name}</b>
+                          <span className="chip">{tr(x.type)}</span>
+                          {images.length > 1 && (
+                            <span className="no">
+                              {images.length}
+                              {tr(" 张")}
+                            </span>
+                          )}
+                        </>
+                      )}
+                      <div className="grow" />
+                      {btn(tr("编辑"), Pencil, (e) => {
+                        e.stopPropagation();
+                        open(kind, x);
+                      })}
+                    </div>
+                    {notes ? (
+                      <Doc d={x} />
+                    ) : (
+                      (!board || view.text) && (
+                        <p>{x.text || tr("未填写内容")}</p>
+                      )
+                    )}
+                    {board && view.prompt && <aside>{full(p, x)}</aside>}
+                  </section>
+                </article>
+              );
+            })}
           </div>
         )}
-        {tab !== 0 &&
-          !list.filter((x) => !q || x.name?.includes(q)).length &&
-          empty}
+        {tab !== 0 && !visible.length && empty}
       </main>
       <Drawer
         rootClassName={k === "shots" ? "shotEdit" : ""}
@@ -1623,6 +1628,119 @@ async function importShots(data, p) {
         : "没有可导入的镜头，请先填写模板。",
     );
   return { shots: imported, cols, custom };
+}
+function AssetExport({ p, visible }) {
+  const t = (cn, en) => (english ? en : cn);
+  const [open, show] = S(false),
+    [format, setFormat] = S("json"),
+    [scope, setScope] = S("all"),
+    [busy, setBusy] = S(false),
+    [error, report] = S("");
+  const rows = scope === "all" ? p.assets : visible;
+  const title = t("导出资产", "Export assets");
+  async function save() {
+    if (!rows.length || busy) return;
+    setBusy(true);
+    report("");
+    try {
+      const text = await exportAssets(rows, format, english, embedPicture);
+      download(
+        new Blob([text], {
+          type:
+            format === "json" ? "application/json" : "text/csv;charset=utf-8",
+        }),
+        p.name + t("-资产", "-assets") + "." + format,
+      );
+      show(false);
+    } catch (err) {
+      report(err.message || t("导出失败", "Export failed"));
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <>
+      <B
+        disabled={!p.assets.length}
+        onClick={() => {
+          report("");
+          setScope(
+            visible.length && visible.length < p.assets.length
+              ? "visible"
+              : "all",
+          );
+          setFormat("json");
+          show(true);
+        }}
+      >
+        {title}
+      </B>
+      <Modal
+        open={open}
+        title={title}
+        onCancel={() => show(false)}
+        onOk={save}
+        okText={t("导出", "Export") + " (" + rows.length + ")"}
+        cancelText={tr("取消")}
+        confirmLoading={busy}
+        okButtonProps={{ disabled: !rows.length }}
+        cancelButtonProps={{ disabled: busy }}
+        closable={!busy}
+        keyboard={!busy}
+        maskClosable={!busy}
+      >
+        <div className="assetImport">
+          <div>{t("导出范围", "Scope")}</div>
+          <Segmented
+            block
+            disabled={busy}
+            value={scope}
+            options={[
+              {
+                label: t("全部资产", "All assets") + " · " + p.assets.length,
+                value: "all",
+              },
+              {
+                label: t("当前筛选", "Filtered") + " · " + visible.length,
+                value: "visible",
+                disabled: !visible.length || visible.length === p.assets.length,
+              },
+            ]}
+            onChange={(v) => {
+              report("");
+              setScope(v);
+            }}
+          />
+          <div>{t("文件格式", "Format")}</div>
+          <Segmented
+            block
+            disabled={busy}
+            value={format}
+            options={[
+              { label: "JSON", value: "json" },
+              { label: "CSV", value: "csv" },
+            ]}
+            onChange={(v) => {
+              report("");
+              setFormat(v);
+            }}
+          />
+          <p>
+            {format === "json"
+              ? t(
+                  "包含类型、名称、完整描述和全部图片，可通过「导入资产」在其他项目中复用。",
+                  "Includes types, names, full descriptions and all images. Use Import assets to reuse them in another project.",
+                )
+              : t(
+                  "仅导出类型、名称和完整描述，不含图片。",
+                  "Includes types, names and full descriptions only. Images are excluded.",
+                )}
+          </p>
+          {error && <div role="alert">{error}</div>}
+        </div>
+      </Modal>
+    </>
+  );
 }
 function AssetImport({ p, patch, resetFilters }) {
   const t = (cn, en) => (english ? en : cn);
@@ -5192,13 +5310,6 @@ function CopyFrame({ value }) {
     </button>
   );
 }
-function assetImages(d) {
-  const images = Array.isArray(d.images) ? d.images.filter(has) : [];
-  if (!has(d.img) || images[0] === d.img) return images;
-  const index = images.indexOf(d.img);
-  if (index >= 0) images.splice(index, 1);
-  return [d.img, ...images];
-}
 function clipboardImages(clip) {
   const files = Array.from(clip.items || [])
     .filter((it) => it.kind === "file" && it.type.startsWith("image/"))
@@ -5480,33 +5591,37 @@ async function mapPictures(o, fn) {
       note.text = note.text.replace(m[0], m[0].replace(m[1], await fn(m[1])));
   }
 }
+async function embedPicture(v) {
+  let uri = v;
+  if (typeof v === "number") uri = (await photo(v)).toDataURL("image/png");
+  else if (!/^data:image\//i.test(v)) {
+    if (!/^https?:/.test(v)) throw Error(tr("有图片不是本地数据"));
+    let r = await fetch(v, {
+      credentials: "omit",
+      referrerPolicy: "no-referrer",
+      signal: AbortSignal.timeout(12000),
+    });
+    if (!r.ok) throw Error(tr("无法读取图片"));
+    uri = await readImage(await r.blob());
+  }
+  if (!/^data:image\//i.test(uri)) throw Error(tr("无效图片"));
+  let img = await photo(uri);
+  if (/^data:image\/svg/i.test(uri)) {
+    let canvas = document.createElement("canvas");
+    canvas.width = img.naturalWidth;
+    canvas.height = img.naturalHeight;
+    canvas.getContext("2d").drawImage(img, 0, 0);
+    uri = canvas.toDataURL();
+  }
+  return uri;
+}
 async function bundle(p) {
   let copy = structuredClone(p),
     pictures = {},
     lookup = new Map();
   await mapPictures(copy, async (v) => {
     if (lookup.has(v)) return lookup.get(v);
-    let uri = v;
-    if (typeof v === "number") uri = (await photo(v)).toDataURL("image/png");
-    else if (!/^data:image\//i.test(v)) {
-      if (!/^https?:/.test(v)) throw Error(tr("有图片不是本地数据"));
-      let r = await fetch(v, {
-        credentials: "omit",
-        referrerPolicy: "no-referrer",
-        signal: AbortSignal.timeout(12000),
-      });
-      if (!r.ok) throw Error(tr("无法读取图片"));
-      uri = await readImage(await r.blob());
-    }
-    if (!/^data:image\//i.test(uri)) throw Error(tr("无效图片"));
-    let img = await photo(uri);
-    if (/^data:image\/svg/i.test(uri)) {
-      let canvas = document.createElement("canvas");
-      canvas.width = img.naturalWidth;
-      canvas.height = img.naturalHeight;
-      canvas.getContext("2d").drawImage(img, 0, 0);
-      uri = canvas.toDataURL();
-    }
+    const uri = await embedPicture(v);
     let key = "pic-" + lookup.size;
     pictures[key] = uri;
     lookup.set(v, key);

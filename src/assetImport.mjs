@@ -140,3 +140,66 @@ export async function parseAssets(source, format, existing, en, decode) {
   }
   return result;
 }
+
+export async function exportAssets(rows, format, en, embed) {
+  if (format === "csv") {
+    const cell = (value) => {
+      let text = String(value ?? "");
+      if (/^\s*[=+@-]/.test(text)) text = "'" + text;
+      return '"' + text.replaceAll('"', '""') + '"';
+    };
+    return (
+      "\uFEFF" +
+      (en ? "Type,Name,Description" : "类型,名称,描述") +
+      "\r\n" +
+      rows
+        .map(({ type, name, text }) =>
+          [en ? (names[types.indexOf(type)] ?? type) : type, name, text]
+            .map(cell)
+            .join(","),
+        )
+        .join("\r\n") +
+      "\r\n"
+    );
+  }
+  const assets = [];
+  for (const row of rows) {
+    const images = [];
+    for (const v of assetImages(row)) {
+      try {
+        const uri = await embed(v);
+        if (!/^data:image\/[a-z0-9.+-]+;base64,/i.test(uri)) throw Error();
+        images.push(uri);
+      } catch {
+        throw Error(
+          en
+            ? "Cannot embed image " +
+                (images.length + 1) +
+                " for " +
+                row.name +
+                ". Check the image or export CSV."
+            : "「" +
+                row.name +
+                "」第 " +
+                (images.length + 1) +
+                " 张图片无法嵌入，请检查图片或改用 CSV。",
+        );
+      }
+    }
+    assets.push({
+      type: row.type,
+      name: row.name,
+      text: row.text ?? "",
+      images,
+    });
+  }
+  return JSON.stringify({ assets }, null, 2);
+}
+export function assetImages(d) {
+  const has = (v) => v !== null && v !== undefined && v !== "";
+  const images = Array.isArray(d.images) ? d.images.filter(has) : [];
+  if (!has(d.img) || images[0] === d.img) return images;
+  const index = images.indexOf(d.img);
+  if (index >= 0) images.splice(index, 1);
+  return [d.img, ...images];
+}
