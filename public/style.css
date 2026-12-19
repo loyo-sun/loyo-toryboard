@@ -1293,20 +1293,147 @@ body,
   background: var(--hover);
 }
 .docEdit {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 18px;
+  position: relative;
+  max-width: 760px;
+  margin: 0 auto;
+  color: var(--ink);
 }
-.docEdit > div {
+.notePage {
+  outline: none;
+  min-height: calc(100dvh - 180px);
+  padding: 12px 4px 90px;
+  font-size: 16px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  font-variant-ligatures: none;
+}
+.notePage :is(h1, h2, h3, h4) {
+  line-height: 1.4;
+  margin: 1em 0 0.35em;
+  font-weight: 700;
+}
+.notePage h1 {
+  font-size: 32px;
+  margin-top: 0;
+  letter-spacing: -0.6px;
+}
+.notePage h2 {
+  font-size: 24px;
+}
+.notePage h3 {
+  font-size: 20px;
+}
+.notePage h4 {
+  font-size: 17px;
+}
+.notePage p {
+  margin: 0.35em 0;
+}
+.notePage ul,
+.notePage ol {
+  margin: 0.35em 0;
+  padding-left: 1.6em;
+}
+.notePage li > p {
+  margin: 0;
+}
+.notePage ul[data-type="taskList"] {
+  padding: 0;
+  list-style: none;
+}
+.notePage li[data-type="taskItem"] {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+}
+.notePage li[data-type="taskItem"] > div {
+  flex: 1;
   min-width: 0;
 }
-.docEdit .md {
-  border-left: 1px solid var(--line);
-  padding: 6px 18px;
+.notePage label {
+  display: inline-flex;
+  align-items: center;
+  height: 1.8em;
 }
-.docEdit textarea {
-  line-height: 1.85;
-  font: 15px/1.85 monospace;
+.notePage input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+  accent-color: #e7ae19;
+  margin: 0;
+}
+.notePage li[data-checked="true"] > div > p {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+.notePage img {
+  max-width: 100%;
+  border-radius: 6px;
+}
+.notePage blockquote {
+  border-left: 3px solid #efbd36;
+  padding-left: 16px;
+  margin-left: 0;
+}
+.notePage pre,
+.notePage code {
+  background: var(--soft);
+  border-radius: 6px;
+  padding: 3px;
+}
+.notePage pre {
+  overflow-x: auto;
+  padding: 12px;
+}
+.notePage h1:first-child:has(> br:only-child)::before,
+.notePage h1:first-child + p:last-child:has(> br:only-child)::before {
+  float: left;
+  height: 0;
+  pointer-events: none;
+  color: var(--muted);
+  opacity: 0.6;
+  content: var(--note-title);
+}
+.notePage h1:first-child + p:last-child:has(> br:only-child)::before {
+  content: var(--note-body);
+}
+.noteSuggestions {
+  position: absolute;
+  z-index: 5;
+  max-height: 200px;
+  overflow: auto;
+  background: var(--panel);
+  border-radius: 12px;
+  padding: 5px;
+  width: min(300px, 100%);
+  box-shadow: 0 6px 26px #0002;
+  border: 1px solid var(--line);
+}
+.noteSuggestions button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 12px;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 8px;
+}
+.noteSuggestions small {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--muted);
+}
+.noteSuggestions strong {
+  flex-shrink: 0;
+}
+.noteSuggestions button:is(:hover, [aria-selected="true"]) {
+  background: var(--soft);
 }
 .md h1 {
   font-size: 25px;
@@ -1465,13 +1592,6 @@ aside,
   }
 }
 @media (max-width: 710px) {
-  .docEdit {
-    grid-template-columns: 1fr;
-  }
-  .docEdit .md {
-    border: 0;
-    border-top: 1px solid var(--line);
-  }
   .inside .bar {
     padding-left: 53px;
   }

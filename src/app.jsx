@@ -1,3 +1,4 @@
+import { NoteEditor } from "./NoteEditor.jsx";
 import {
   boardPixels,
   drawBoardImage,
@@ -1042,7 +1043,7 @@ function Main({ initial, style, Style }) {
         open={!!draft}
         size={
           k === "notes"
-            ? "min(1050px,100vw)"
+            ? "min(820px,100vw)"
             : k === "shots"
               ? "max(50vw,min(100vw,440px))"
               : 480
@@ -4374,26 +4375,13 @@ function Note({ d, put, p }) {
     })),
   ];
   return (
-    <div className="docEdit">
-      <div>
-        <I
-          variant="borderless"
-          style={{ fontSize: 24, fontWeight: 700 }}
-          placeholder={tr("笔记标题")}
-          value={d.title}
-          onChange={(e) => put({ title: e.target.value })}
-        />
-        <Smart
-          value={d.text}
-          onChange={(text) => put({ text })}
-          mentions={mentions}
-          lines={16}
-          plain
-          placeholder={tr("输入 Markdown，使用 @ 引用角色或镜头")}
-        />
-      </div>
-      <Doc d={d} />
-    </div>
+    <NoteEditor
+      note={d}
+      onChange={put}
+      mentions={mentions}
+      titleLabel={tr("笔记标题")}
+      bodyLabel={tr("输入 Markdown，使用 @ 引用角色或镜头")}
+    />
   );
 }
 

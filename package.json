@@ -12,7 +12,13 @@
     "react-dom": "19.3.1",
     "antd": "6.7.0",
     "lucide-react": "0.468.0",
-    "react-markdown": "10.1.0"
+    "react-markdown": "10.1.0",
+    "@tiptap/core": "3.32.2",
+    "@tiptap/starter-kit": "3.32.2",
+    "@tiptap/markdown": "3.32.2",
+    "@tiptap/extension-image": "3.32.2",
+    "@tiptap/extension-list": "3.32.2",
+    "@tiptap/pm": "3.32.2"
   },
   "version": "1.0.0",
   "license": "MIT",
