@@ -2213,12 +2213,6 @@ function Canvas({
     op = R(),
     x = items.find((y) => ids.includes(y.id)),
     source = items.find((y) => y.id === from);
-  const connected = new Set();
-  for (const [a, b] of links) {
-    if (ids.includes(a) || from === a) connected.add(b);
-    if (ids.includes(b) || from === b) connected.add(a);
-  }
-  if (source && hover && hover !== from) connected.add(hover);
   let reset = (m = 0) => {
       M(m);
       U([]);
@@ -2908,15 +2902,7 @@ function Canvas({
                 start &&
                 end && (
                   <path
-                    className={
-                      "wire" +
-                      (ids.includes(a) ||
-                      ids.includes(b) ||
-                      from === a ||
-                      from === b
-                        ? " lit"
-                        : "")
-                    }
+                    className="wire"
                     onPointerDown={(e) => {
                       if (e.button === 0 && !space) e.stopPropagation();
                     }}
@@ -2959,7 +2945,7 @@ function Canvas({
                     (image ? "photo" : "shape" + [0, 2, 3, 4][a.shape || 0]) +
                     (active || a.id === from
                       ? " active"
-                      : connected.has(a.id)
+                      : source && hover === a.id
                         ? " linked"
                         : "")
                   }
