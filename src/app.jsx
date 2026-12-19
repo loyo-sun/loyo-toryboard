@@ -1,3 +1,4 @@
+import { projectKeys, projectShortcut } from "./shortcuts.mjs";
 import { evalRatio, zoomCamera, maxCanvasZoom } from "./camera.mjs";
 import React, { useState as S, useEffect as E, useRef as R } from "react";
 import { createRoot } from "react-dom/client";
@@ -766,6 +767,7 @@ function Main({ initial, style, Style }) {
     <>
       {saveContext}{" "}
       <ProjectMenu
+        editing={!!draft || play >= 0}
         showGuide={() => {
           const prior = all.find(
             (item) =>
@@ -4538,6 +4540,7 @@ async function exportProject(p) {
   }
 }
 function ProjectMenu({
+  editing,
   showGuide,
   p,
   all,
@@ -4562,27 +4565,76 @@ function ProjectMenu({
     },
     divider = { type: "divider" },
     styles = ["自动", "明亮", "黑暗"];
+  E(() => {
+    function projects(e) {
+      const key = projectShortcut(e);
+      if (!key) return;
+      if (
+        editing ||
+        panel ||
+        document.querySelector('.ant-modal-wrap:not([style*="display: none"])')
+      ) {
+        message.info(
+          english
+            ? "Close the current panel or presentation first."
+            : "请先关闭当前面板或退出演示",
+        );
+        return;
+      }
+      action({ key });
+    }
+    window.addEventListener("keydown", projects, true);
+    return () => window.removeEventListener("keydown", projects, true);
+  });
+  const mac = /mac/i.test(navigator.platform);
+  function shortcutLabel(name, letter) {
+    const alternate = ["N", "T"].includes(letter)
+      ? (mac ? "⌘⌥" : "Ctrl + Alt + ") + letter
+      : undefined;
+    return (
+      <span
+        className="row"
+        title={
+          alternate && (english ? "Alternative: " : "备用快捷键 ") + alternate
+        }
+      >
+        {tr(name)}
+        <span className="grow" />
+        <kbd>
+          {mac ? "⌘" : "Ctrl + "}
+          {letter}
+        </kbd>
+      </span>
+    );
+  }
   let items = [
     { key: "title", disabled: true, label: <strong>{p.name}</strong> },
     divider,
-    { label: tr("新建项目"), key: "new", icon: <FilePlus2 /> },
-    { label: tr("打开项目"), key: "load", icon: <FolderOpen /> },
-    { label: tr("导出项目"), key: "export", icon: <Download /> },
-    { label: tr("提示词库"), key: "library", icon: <BookOpen /> },
+    {
+      label: shortcutLabel("新建项目", projectKeys.new),
+      key: "new",
+      icon: <FilePlus2 />,
+    },
+    {
+      label: shortcutLabel("打开项目", projectKeys.load),
+      key: "load",
+      icon: <FolderOpen />,
+    },
+    {
+      label: shortcutLabel("导出项目", projectKeys.export),
+      key: "export",
+      icon: <Download />,
+    },
+    {
+      label: shortcutLabel("提示词库", projectKeys.library),
+      key: "library",
+      icon: <BookOpen />,
+    },
     divider,
     ...tabs.map((t, i) => ({
       key: String(i),
       icon: React.createElement(icons[i]),
-      label: (
-        <span className="row">
-          {tr(t)}
-          <span className="grow" />
-          <kbd>
-            {/mac/i.test(navigator.platform) ? "⌘" : "Ctrl + "}
-            {i + 1}
-          </kbd>
-        </span>
-      ),
+      label: shortcutLabel(t, i + 1),
     })),
     divider,
     {

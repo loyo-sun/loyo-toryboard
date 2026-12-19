@@ -12,6 +12,10 @@ Click **?** on the canvas to open the example project. Select the photo, convert
 
 | Key | English | 中文 |
 | --- | --- | --- |
+| Ctrl / ⌘ + N | New project | 新建项目 |
+| Ctrl / ⌘ + O | Open project | 打开项目 |
+| Ctrl / ⌘ + S | Export project JSON | 导出项目 JSON |
+| Ctrl / ⌘ + T | Prompt library | 提示词库 |
 | V / H | Select / pan | 选择 / 平移 |
 | Space + drag | Temporarily pan | 临时平移 |
 | S / P | Add a note / image | 便签 / 图片 |
@@ -21,9 +25,9 @@ Click **?** on the canvas to open the example project. Select the photo, convert
 | Ctrl or ⌘ + Z / Shift + Z with the same modifier | Undo / redo | 撤销 / 重做 |
 | Ctrl or ⌘ + 1–5 | Canvas, shots, storyboard, assets, notes | 画板、分镜、故事板、资产、笔记 |
 
-Use two fingers to pan and pinch to zoom. If your browser reserves a shortcut, use the top-left menu.
+Use two fingers to pan and pinch to zoom. If the browser intercepts N or T, add Alt (Option on Mac) or use the top-left menu.
 
-双指滑动平移，捏合缩放。浏览器占用快捷键时可用左上角菜单切换。
+双指滑动平移，捏合缩放。若浏览器占用 N 或 T 组合键，可同时按住 Alt（Mac 上为 Option），或使用左上角菜单。
 
 ## Moving between devices or domains
 
