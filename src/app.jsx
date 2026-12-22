@@ -1,4 +1,13 @@
 import {
+  promptFields,
+  defaultFields,
+  promptSlots,
+  shotIndex,
+  renamePromptColumn,
+  matches,
+  linkCard,
+} from "./modeTools.mjs";
+import {
   assetImages,
   exportAssets,
   assetTemplate,
@@ -440,6 +449,107 @@ function lastPage(id) {
   const tab = localStorage.getItem("framecut.page." + id);
   return /^[0-4]$/.test(tab) ? Number(tab) : 0;
 }
+function ModeSearch({ tab, q, change, count, step, current }) {
+  const [opened, setOpen] = S(false);
+  const input = R();
+  const title = (english ? "Search " : "搜索") + tr(tabs[tab]);
+  const focus = () => {
+    setOpen(true);
+    requestAnimationFrame(() => input.current?.focus({ cursor: "all" }));
+  };
+  E(() => {
+    function key(e) {
+      if (
+        (e.ctrlKey || e.metaKey) &&
+        !e.altKey &&
+        !e.shiftKey &&
+        e.key.toLowerCase() === "f" &&
+        !document.querySelector(
+          '.ant-drawer-open,.show,.ant-modal-wrap:not([style*="display: none"]),.ant-dropdown:not(.ant-dropdown-hidden)',
+        )
+      ) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        focus();
+      }
+    }
+    window.addEventListener("keydown", key, true);
+    return () => window.removeEventListener("keydown", key, true);
+  }, []);
+  const close = () => {
+    change("");
+    setOpen(false);
+  };
+  return (
+    <div
+      className={"modeSearch" + (tab === 0 ? " boardSearch" : "")}
+      onPointerDown={(e) => e.stopPropagation()}
+    >
+      {opened || q ? (
+        <div className="row findBox">
+          <I
+            ref={input}
+            prefix={<Search size={15} />}
+            aria-label={title}
+            placeholder={title}
+            value={q}
+            allowClear
+            onChange={(e) => change(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.nativeEvent.isComposing) return;
+              if (e.key === "Escape") {
+                e.stopPropagation();
+                close();
+              }
+              if (e.key === "Enter" && step) {
+                e.preventDefault();
+                step(e.shiftKey ? -1 : 1);
+              }
+            }}
+          />
+          {q.trim() && (
+            <span className="no">
+              {step && count ? current + 1 + "/" : ""}
+              {count}
+            </span>
+          )}
+          {step && count > 1 && (
+            <>
+              <B
+                size="small"
+                type="text"
+                icon={<ChevronLeft />}
+                aria-label={english ? "Previous result" : "上一条"}
+                onClick={() => step(-1)}
+              />
+              <B
+                size="small"
+                type="text"
+                icon={<ChevronRight />}
+                aria-label={english ? "Next result" : "下一条"}
+                onClick={() => step(1)}
+              />
+            </>
+          )}
+          <B
+            type="text"
+            size="small"
+            icon={<X />}
+            aria-label={english ? "Close search" : "关闭搜索"}
+            onClick={close}
+          />
+        </div>
+      ) : (
+        <B
+          icon={<Search size={16} />}
+          title={title + " (⌘/Ctrl F)"}
+          aria-label={title}
+          onClick={focus}
+        />
+      )}
+    </div>
+  );
+}
 function Main({ initial, style, Style }) {
   const timelines = R(new Map()),
     original = R(null),
@@ -688,11 +798,7 @@ function Main({ initial, style, Style }) {
         );
     }
     if (sourceCard && !old)
-      delta.items = p.items.map((a) =>
-        a.id === sourceCard
-          ? { ...a, targets: [...(a.targets || []), { kind, id: x.id }] }
-          : a,
-      );
+      delta.items = linkCard(p.items, sourceCard, kind, x.id);
     patch(delta);
     D(null);
     message.success(
@@ -770,7 +876,29 @@ function Main({ initial, style, Style }) {
                 ),
             )
           : s,
-    visible = list.filter((x) => !q || x.name?.includes(q)),
+    visible =
+      !q.trim() || tab === 0
+        ? list
+        : list.filter((x) => {
+            if (tab === 3) return matches(q, [x.name, tr(x.type), x.text]);
+            if (tab === 4)
+              return matches(q, [
+                x.title,
+                x.text?.replace(/!\[[^\]]*\]\([^)]*\)/g, ""),
+                x.date,
+                x.sid && index(x.sid) >= 0
+                  ? tr("镜头 ") + number(p, s[index(x.sid)], index(x.sid))
+                  : tr("项目笔记"),
+              ]);
+            return matches(q, [
+              tr("镜头 ") + number(p, x, shotIndex(p, x)),
+              tr(x.scale),
+              x.sec + tr(" 秒"),
+              x.text,
+              full(p, x),
+              ...p.cols.map((c) => x["c_" + c]),
+            ]);
+          }),
     choices = s.map((x, i) => ({
       label: tr("镜头 ") + number(p, x, i) + "　" + x.text,
       value: x.id,
@@ -798,6 +926,13 @@ function Main({ initial, style, Style }) {
     ro.observe(document.documentElement);
     return () => ro.disconnect();
   }, [tab]);
+  E(() => {
+    if (tab === 1 && q.trim() && sel.length) {
+      const ids = new Set(visible.map((row) => row.id));
+      const remaining = sel.filter((id) => ids.has(id));
+      if (remaining.length !== sel.length) L(remaining);
+    }
+  }, [tab, q, visible, sel]);
   let grid = { "--cols": view.cols };
   // Keep the controls at fixed widths. Only description and prompt share spare room.
   const widths =
@@ -876,6 +1011,17 @@ function Main({ initial, style, Style }) {
         {tab !== 0 && (
           <div className="bar">
             <h1>{tr(tabs[tab])}</h1>
+            <ModeSearch
+              key={tab}
+              tab={tab}
+              q={q}
+              count={visible.length}
+              change={(value) => {
+                Q(value);
+                L([]);
+                window.scrollTo(0, 0);
+              }}
+            />
             {[1, 2].includes(tab) && (
               <span className="stats">
                 {s.length}
@@ -920,14 +1066,20 @@ function Main({ initial, style, Style }) {
               </Popover>
             )}
             {tab === 2 && (
-              <B icon={<Play />} disabled={!s.length} onClick={() => P(0)}>
+              <B
+                icon={<Play />}
+                disabled={!visible.length}
+                onClick={() => P(0)}
+              >
                 {tr("放映模式")}
               </B>
             )}
             {tab === 1 && (
               <>
                 <ShotTransfer key={p.id} p={p} patch={patch} />
-                <SheetOptions {...{ p, patch, sel, L, batch, Batch }} />
+                <SheetOptions
+                  {...{ p, patch, sel, L, batch, Batch, visible }}
+                />
               </>
             )}
             {tab === 3 && (
@@ -986,6 +1138,8 @@ function Main({ initial, style, Style }) {
         )}
         {tab === 0 ? (
           <Canvas
+            q={q}
+            setQuery={Q}
             key={p.id + ":" + epoch}
             {...{
               p,
@@ -1001,6 +1155,8 @@ function Main({ initial, style, Style }) {
           />
         ) : tab === 1 ? (
           <Sheet
+            visible={visible}
+            clearSearch={() => Q("")}
             widths={widths}
             {...{
               s,
@@ -1021,6 +1177,9 @@ function Main({ initial, style, Style }) {
             className={
               "grid t" +
               tab +
+              (tab === 2 && evalRatio(p.ratio || "16:9") <= 1
+                ? " sideBoard"
+                : "") +
               (tab === 3
                 ? " masonry"
                 : tab === 4
@@ -1031,7 +1190,8 @@ function Main({ initial, style, Style }) {
             }
             style={grid}
           >
-            {visible.map((x, i) => {
+            {visible.map((x, position) => {
+              const i = tab === 2 ? shotIndex(p, x) : position;
               let board = tab === 2,
                 notes = tab === 4,
                 images = !notes && !board ? assetImages(x) : [],
@@ -1183,6 +1343,49 @@ function Main({ initial, style, Style }) {
           </div>
         }
       >
+        {d.sourceCard && (
+          <div className="existingLink">
+            <b>
+              {k === "shots"
+                ? english
+                  ? "Link existing shot"
+                  : "关联已有分镜"
+                : english
+                  ? "Link existing asset"
+                  : "关联已有资产"}
+            </b>
+            <Select
+              showSearch
+              optionFilterProp="label"
+              style={{ width: "100%" }}
+              placeholder={
+                english
+                  ? "Search and link to this card"
+                  : "搜索并关联到当前卡片"
+              }
+              options={p[k].map((obj, i) => ({
+                value: obj.id,
+                label:
+                  k === "shots"
+                    ? tr("镜头 ") + number(p, obj, i) + " · " + obj.text
+                    : tr(obj.type) + " · " + obj.name,
+                disabled: p.items
+                  .find((card) => card.id === d.sourceCard)
+                  ?.targets?.some((v) => v.kind === k && v.id === obj.id),
+              }))}
+              onChange={(target) => {
+                patch({ items: linkCard(p.items, d.sourceCard, k, target) });
+                D(null);
+                message.success(english ? "Linked to card" : "已关联到卡片");
+              }}
+            />
+            <small>
+              {english
+                ? "Selecting an item links it without creating a copy or changing its content."
+                : "选择后直接关联，不会新建或更改已有内容。"}
+            </small>
+          </div>
+        )}
         {k === "projects" ? (
           <>
             {input(tr("项目名称"), "name")}
@@ -1302,7 +1505,7 @@ function Main({ initial, style, Style }) {
           )
         )}
       </Drawer>
-      {play >= 0 && <Show {...{ s, play, P, p }} />}
+      {play >= 0 && visible[play] && <Show s={visible} {...{ play, P, p }} />}
     </>
   );
 }
@@ -1336,7 +1539,8 @@ function Show({ s, play, P, p }) {
     <div className="show">
       <div className="row">
         {tr("镜头 ")}
-        {number(p, x, play)} / {s.length}　 {tr(x.scale)} · {x.sec}
+        {number(p, x, shotIndex(p, x))} / {p.shots.length}　 {tr(x.scale)} ·{" "}
+        {x.sec}
         {tr(" 秒")}
         <div className="grow" />
         {btn(tr("退出"), X, () => P(-1))}
@@ -1598,7 +1802,7 @@ async function importShots(data, p) {
             v &&
             Number.isInteger(v.i) &&
             v.i >= 0 &&
-            v.i <= 7 &&
+            v.i <= 8 &&
             Number.isInteger(v.at) &&
             v.at >= 0 &&
             typeof v.text === "string",
@@ -2204,7 +2408,91 @@ function ShotTransfer({ p, patch }) {
   );
 }
 
-function SheetOptions({ p, patch, sel, L, batch, Batch }) {
+function PromptSettings({ p, patch, close }) {
+  const t = (zh, en) => (english ? en : zh);
+  const [enabled, toggle] = S(p.cfg?.autoPrompt !== false);
+  const [fields, setFields] = S(p.cfg?.promptFields ?? defaultFields);
+  const options = promptFields.map(([value, zh, en]) => ({
+    value,
+    label: t(zh, en),
+  }));
+  const cols = p.cols.map((c) => ({ value: "c_" + c, label: c }));
+  const preview = p.shots[0];
+  const cfg = { ...p.cfg, autoPrompt: enabled, promptFields: fields };
+  function checks(items) {
+    return (
+      <div className="fieldChecks">
+        {items.map(({ value, label }) => (
+          <C
+            key={value}
+            disabled={!enabled}
+            checked={fields.includes(value)}
+            onChange={(e) =>
+              setFields(
+                e.target.checked
+                  ? [...fields, value]
+                  : fields.filter((k) => k !== value),
+              )
+            }
+          >
+            {label}
+          </C>
+        ))}
+      </div>
+    );
+  }
+  return (
+    <Modal
+      open
+      title={t("提示词配置", "Prompt settings")}
+      onCancel={close}
+      okText={tr("保存")}
+      cancelText={tr("取消")}
+      onOk={() => {
+        patch({ cfg });
+        close();
+      }}
+    >
+      <div className="promptSettings">
+        <div className="row">
+          <b>{t("自动生成提示词", "Auto-generate prompts")}</b>
+          <Switch checked={enabled} onChange={toggle} />
+          <span className="grow" />
+          <B
+            type="link"
+            onClick={() => {
+              toggle(true);
+              setFields(defaultFields);
+            }}
+          >
+            {t("恢复默认", "Restore defaults")}
+          </B>
+        </div>
+        {checks(options)}
+        {cols.length > 0 && (
+          <>
+            <b>{tr("自定义列")}</b>
+            {checks(cols)}
+          </>
+        )}
+        <small>
+          {t(
+            "配置应用于本项目全部分镜，手动补充的提示词始终保留。",
+            "Applies to all shots in this project. Manual prompts are preserved.",
+          )}
+        </small>
+        {preview && (
+          <>
+            <b>{t("首镜预览", "First shot preview")}</b>
+            <aside>{full({ ...p, cfg }, preview) || "—"}</aside>
+          </>
+        )}
+      </div>
+    </Modal>
+  );
+}
+function SheetOptions({ p, patch, sel, L, batch, Batch, visible }) {
+  const [configure, Configure] = S(false);
   let [name, Name] = S(""),
     [old, Old] = S(""),
     cfg = {
@@ -2220,6 +2508,7 @@ function SheetOptions({ p, patch, sel, L, batch, Batch }) {
     if (to != null && (!c || p.cols.some((x) => x === c && x !== from)))
       return message.warning(tr("请输入不重复的列名"));
     patch({
+      cfg: renamePromptColumn(p.cfg, from, c),
       cols: !from
         ? [...p.cols, c]
         : c
@@ -2239,6 +2528,9 @@ function SheetOptions({ p, patch, sel, L, batch, Batch }) {
   }
   return (
     <>
+      {configure && (
+        <PromptSettings p={p} patch={patch} close={() => Configure(false)} />
+      )}
       <Popover
         trigger="click"
         content={
@@ -2302,7 +2594,7 @@ function SheetOptions({ p, patch, sel, L, batch, Batch }) {
             L(
               key === "2"
                 ? []
-                : p.shots
+                : visible
                     .filter((x) => key === "0" || !sel.includes(x.id))
                     .map((x) => x.id),
             ),
@@ -2357,6 +2649,11 @@ function SheetOptions({ p, patch, sel, L, batch, Batch }) {
             children:
               key === "autoPrompt"
                 ? [
+                    {
+                      key: "configure",
+                      label: english ? "Configure fields" : "提示词配置",
+                      onClick: () => Configure(true),
+                    },
                     {
                       key: "autoPromptSwitch",
                       label: (
@@ -2486,6 +2783,8 @@ function CustomColumnHeaders({ cols, patch }) {
 }
 
 function Sheet({
+  visible,
+  clearSearch,
   widths,
   s,
   p,
@@ -2526,6 +2825,7 @@ function Sheet({
     let a = shot(),
       b = s.slice();
     b.splice(i, 0, a);
+    clearSearch();
     change(b);
     L([]);
     focus([a.id]);
@@ -2643,190 +2943,195 @@ function Sheet({
           </tr>
         </thead>
         <tbody>
-          {s.map((x, i) => (
-            <Dropdown
-              key={x.id}
-              trigger={["contextMenu"]}
-              menu={ctx(x)}
-              onOpenChange={(v) => {
-                if (v && !sel.includes(x.id)) L([x.id]);
-              }}
-            >
-              <tr
-                onClickCapture={(e) => {
-                  if (
-                    batch &&
-                    !e.target.closest("button,.ant-checkbox-wrapper")
-                  ) {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    L(
-                      sel.includes(x.id)
-                        ? sel.filter((y) => y !== x.id)
-                        : [...sel, x.id],
-                    );
-                  }
-                }}
-                onDoubleClick={(e) => {
-                  if (
-                    !batch &&
-                    !e.target.closest(
-                      "button,.ant-checkbox-wrapper,.ant-select",
-                    )
-                  )
-                    open("shots", x);
-                }}
-                className={[
-                  sel.includes(x.id) ? "selected" : "",
-                  pos === i
-                    ? "before"
-                    : pos === s.length && i === s.length - 1
-                      ? "after"
-                      : "",
-                  flash.includes(x.id) ? "flash" : "",
-                ].join(" ")}
-                onDragOver={(e) => {
-                  if (drag.current) {
-                    e.preventDefault();
-                    Pos(over(e, i));
-                  }
-                }}
-                onDrop={(e) => {
-                  e.preventDefault();
-                  if (drag.current) {
-                    move(
-                      drag.current,
-                      s
-                        .slice(0, over(e, i))
-                        .filter((y) => !drag.current.includes(y.id)).length,
-                    );
-                    Pos(-1);
-                    drag.current = null;
-                  }
+          {visible.map((x) => {
+            const i = shotIndex(p, x);
+            return (
+              <Dropdown
+                key={x.id}
+                trigger={["contextMenu"]}
+                menu={ctx(x)}
+                onOpenChange={(v) => {
+                  if (v && !sel.includes(x.id)) L([x.id]);
                 }}
               >
-                <td>
-                  <div className="rowOps">
-                    {btn(tr("编辑分镜"), Pencil, () => open("shots", x))}
-                    <button
-                      className="handle"
-                      title={tr("拖动排序")}
-                      draggable
-                      onDragStart={(e) => {
-                        drag.current = sel.includes(x.id) ? sel : [x.id];
-                        e.dataTransfer.setData("text/plain", x.id);
-                        e.dataTransfer.effectAllowed = "move";
-                        e.dataTransfer.setDragImage(
-                          e.currentTarget.closest("tr"),
-                          40,
-                          36,
-                        );
-                      }}
-                      onDragEnd={() => {
-                        Pos(-1);
-                        drag.current = null;
-                      }}
-                    >
-                      <Menu />
-                    </button>
-                    {btn(tr("删除分镜"), Trash2, () => del([x.id]))}
-                  </div>
-                </td>
-                <td className="pick">
-                  {sel.length < 2 &&
-                    [0, 1].map((j) => (
+                <tr
+                  onClickCapture={(e) => {
+                    if (
+                      batch &&
+                      !e.target.closest("button,.ant-checkbox-wrapper")
+                    ) {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      L(
+                        sel.includes(x.id)
+                          ? sel.filter((y) => y !== x.id)
+                          : [...sel, x.id],
+                      );
+                    }
+                  }}
+                  onDoubleClick={(e) => {
+                    if (
+                      !batch &&
+                      !e.target.closest(
+                        "button,.ant-checkbox-wrapper,.ant-select",
+                      )
+                    )
+                      open("shots", x);
+                  }}
+                  className={[
+                    sel.includes(x.id) ? "selected" : "",
+                    pos === i
+                      ? "before"
+                      : pos === s.length && i === s.length - 1
+                        ? "after"
+                        : "",
+                    flash.includes(x.id) ? "flash" : "",
+                  ].join(" ")}
+                  onDragOver={(e) => {
+                    if (drag.current) {
+                      e.preventDefault();
+                      Pos(over(e, i));
+                    }
+                  }}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    if (drag.current) {
+                      move(
+                        drag.current,
+                        s
+                          .slice(0, over(e, i))
+                          .filter((y) => !drag.current.includes(y.id)).length,
+                      );
+                      Pos(-1);
+                      drag.current = null;
+                    }
+                  }}
+                >
+                  <td>
+                    <div className="rowOps">
+                      {btn(tr("编辑分镜"), Pencil, () => open("shots", x))}
                       <button
-                        key={j}
-                        className={"adder a" + j}
-                        title={j ? tr("向下插入") : tr("向上插入")}
-                        onClick={() => insert(i + j)}
+                        className="handle"
+                        title={tr("拖动排序")}
+                        draggable
+                        onDragStart={(e) => {
+                          drag.current = sel.includes(x.id) ? sel : [x.id];
+                          e.dataTransfer.setData("text/plain", x.id);
+                          e.dataTransfer.effectAllowed = "move";
+                          e.dataTransfer.setDragImage(
+                            e.currentTarget.closest("tr"),
+                            40,
+                            36,
+                          );
+                        }}
+                        onDragEnd={() => {
+                          Pos(-1);
+                          drag.current = null;
+                        }}
+                      >
+                        <Menu />
+                      </button>
+                      {btn(tr("删除分镜"), Trash2, () => del([x.id]))}
+                    </div>
+                  </td>
+                  <td className="pick">
+                    {sel.length < 2 &&
+                      [0, 1].map((j) => (
+                        <button
+                          key={j}
+                          className={"adder a" + j}
+                          title={j ? tr("向下插入") : tr("向上插入")}
+                          onClick={() => insert(i + j)}
+                        >
+                          <Plus />
+                        </button>
+                      ))}
+                    <C
+                      checked={sel.includes(x.id)}
+                      onChange={(e) =>
+                        L(
+                          e.target.checked
+                            ? [...sel, x.id]
+                            : sel.filter((y) => y !== x.id),
+                        )
+                      }
+                    />
+                  </td>
+                  <td>
+                    {cfg.custom ? (
+                      <I
+                        variant="borderless"
+                        style={{ width: 80 }}
+                        placeholder={num(i)}
+                        value={x.code || ""}
+                        onChange={(e) => edit(x, { code: e.target.value })}
+                      />
+                    ) : (
+                      num(i)
+                    )}
+                  </td>
+                  <td>
+                    <div className="cellpic">
+                      <Pic v={x.img} ratio={cfg.ratio} fit={cfg.fit} />
+                      {has(x.img) && <CopyFrame value={x.img} />}
+                      {has(x.img) && (
+                        <button
+                          className="editFrame"
+                          title={
+                            english ? "Edit reference image" : "编辑参考图"
+                          }
+                          onClick={() => setEditingImage(x.id)}
+                        >
+                          <Pencil />
+                        </button>
+                      )}
+                      <button
+                        title={tr("添加或替换画面")}
+                        onClick={() => upload((img) => edit(x, { img }))}
                       >
                         <Plus />
                       </button>
-                    ))}
-                  <C
-                    checked={sel.includes(x.id)}
-                    onChange={(e) =>
-                      L(
-                        e.target.checked
-                          ? [...sel, x.id]
-                          : sel.filter((y) => y !== x.id),
-                      )
-                    }
-                  />
-                </td>
-                <td>
-                  {cfg.custom ? (
-                    <I
+                    </div>
+                  </td>
+                  <td>
+                    <Select
                       variant="borderless"
-                      style={{ width: 80 }}
-                      placeholder={num(i)}
-                      value={x.code || ""}
-                      onChange={(e) => edit(x, { code: e.target.value })}
-                    />
-                  ) : (
-                    num(i)
-                  )}
-                </td>
-                <td>
-                  <div className="cellpic">
-                    <Pic v={x.img} ratio={cfg.ratio} fit={cfg.fit} />
-                    {has(x.img) && <CopyFrame value={x.img} />}
-                    {has(x.img) && (
-                      <button
-                        className="editFrame"
-                        title={english ? "Edit reference image" : "编辑参考图"}
-                        onClick={() => setEditingImage(x.id)}
-                      >
-                        <Pencil />
-                      </button>
-                    )}
-                    <button
-                      title={tr("添加或替换画面")}
-                      onClick={() => upload((img) => edit(x, { img }))}
-                    >
-                      <Plus />
-                    </button>
-                  </div>
-                </td>
-                <td>
-                  <Select
-                    variant="borderless"
-                    value={x.scale}
-                    options={scaleOptions}
-                    onChange={(scale) => edit(x, { scale })}
-                  />
-                </td>
-                <td>
-                  <InputNumber
-                    min={1}
-                    precision={0}
-                    max={3600}
-                    variant="borderless"
-                    value={x.sec}
-                    onChange={(sec) => edit(x, { sec: sec || 1 })}
-                  />
-                </td>
-                <td className="words">
-                  <Scene compact p={p} x={x} update={(v) => edit(x, v)} />
-                </td>
-                <td className="words">
-                  <Prompt compact p={p} x={x} update={(v) => edit(x, v)} />
-                </td>
-                {[...p.cols.map((z) => "c_" + z)].map((f) => (
-                  <td className="words" key={f}>
-                    <I.TextArea
-                      variant="borderless"
-                      placeholder={tr("输入内容")}
-                      autoSize
-                      value={x[f] || ""}
-                      onChange={(e) => edit(x, { [f]: e.target.value })}
+                      value={x.scale}
+                      options={scaleOptions}
+                      onChange={(scale) => edit(x, { scale })}
                     />
                   </td>
-                ))}
-              </tr>
-            </Dropdown>
-          ))}
+                  <td>
+                    <InputNumber
+                      min={1}
+                      precision={0}
+                      max={3600}
+                      variant="borderless"
+                      value={x.sec}
+                      onChange={(sec) => edit(x, { sec: sec || 1 })}
+                    />
+                  </td>
+                  <td className="words">
+                    <Scene compact p={p} x={x} update={(v) => edit(x, v)} />
+                  </td>
+                  <td className="words">
+                    <Prompt compact p={p} x={x} update={(v) => edit(x, v)} />
+                  </td>
+                  {[...p.cols.map((z) => "c_" + z)].map((f) => (
+                    <td className="words" key={f}>
+                      <I.TextArea
+                        variant="borderless"
+                        placeholder={tr("输入内容")}
+                        autoSize
+                        value={x[f] || ""}
+                        onChange={(e) => edit(x, { [f]: e.target.value })}
+                      />
+                    </td>
+                  ))}
+                </tr>
+              </Dropdown>
+            );
+          })}
         </tbody>
       </table>
       {!!sel.length && (
@@ -3114,6 +3419,8 @@ function guideCamera() {
 }
 
 function Canvas({
+  q,
+  setQuery,
   open,
   p,
   patch,
@@ -3158,6 +3465,40 @@ function Canvas({
     op = R(),
     x = items.find((y) => ids.includes(y.id)),
     source = items.find((y) => y.id === from);
+  const [hit, setHit] = S(0);
+  const hits = q.trim()
+    ? items.filter(
+        (card) =>
+          !card.points &&
+          matches(q, [
+            card.text,
+            ...(card.targets || []).map(({ kind, id }) => {
+              if (kind !== "shots" && kind !== "assets") return "";
+              const entry = p[kind].find((item) => item.id === id);
+              return entry
+                ? kind === "assets"
+                  ? entry.name
+                  : tr("镜头 ") +
+                    number(p, entry, shotIndex(p, entry)) +
+                    " " +
+                    entry.text
+                : "";
+            }),
+          ]),
+      )
+    : [];
+  const activeHit = hits[hit] || hits[0];
+  E(() => {
+    if (!activeHit || !ref.current) return;
+    const [w, h] = dims[activeHit.id] || [232, 100];
+    const view = ref.current.getBoundingClientRect();
+    cam(([, , scale]) => [
+      view.width / 2 - (activeHit.x + w / 2) * scale,
+      view.height / 2 -
+        (activeHit.y + Math.min(h / 2, view.height / (3 * scale))) * scale,
+      scale,
+    ]);
+  }, [q, activeHit?.id]);
   let reset = (m = 0) => {
       M(m);
       U([]);
@@ -3739,6 +4080,22 @@ function Canvas({
     Icon = shapeIcons[shape];
   return (
     <>
+      <ModeSearch
+        tab={0}
+        q={q}
+        change={(v) => {
+          setHit(0);
+          setQuery(v);
+        }}
+        count={hits.length}
+        current={Math.max(0, hits.indexOf(activeHit))}
+        step={(delta) => {
+          if (hits.length)
+            setHit(
+              (hits.indexOf(activeHit) + delta + hits.length) % hits.length,
+            );
+        }}
+      />
       {viewer && <CardViewer card={viewer} close={() => Viewer(null)} />}
       <div
         tabIndex={-1}
@@ -3910,6 +4267,7 @@ function Canvas({
                   key={a.id}
                   className={
                     "card " +
+                    (a === activeHit ? "searchHit " : "") +
                     (a.guideCard ? "guideNote " : "") +
                     (image ? "photo" : "shape" + [0, 2, 3, 4][a.shape || 0]) +
                     (active || a.id === from
@@ -3983,7 +4341,7 @@ function Canvas({
                               : tr("资产 · ") + item.name;
                         return (
                           <button
-                            key={id}
+                            key={kind + id}
                             title={tr("打开") + label}
                             onClick={() => open(kind, item)}
                           >
@@ -4152,7 +4510,7 @@ function Canvas({
                   onClick={() =>
                     newAsset({
                       sourceCard: x.id,
-                      name: x.text.split("\n")[0],
+                      name: (x.text || "").split("\n")[0],
                       text: x.text,
                       img: x.img,
                     })
@@ -5094,18 +5452,6 @@ function Scene({ p, x, update, compact }) {
     </div>
   );
 }
-function segments(p, x) {
-  return [
-    p.name,
-    p.brief || "",
-    p.cfg?.ratio || p.ratio || "16:9",
-    tr(x.scale),
-    x.sec + tr(" 秒"),
-    x.text.trim(),
-    // Keep slot 6 for manual additions anchored to the former asset segment.
-    "",
-  ];
-}
 function extras(x) {
   return (
     x.extras ??
@@ -5114,10 +5460,19 @@ function extras(x) {
 }
 function pieces(p, x) {
   if (p.cfg?.autoPrompt === false)
-    return [...extras(x)].sort((a, b) => a.i - b.i || a.at - b.at);
+    return [...extras(x)].sort(
+      (a, b) => (a.i === 8 ? -1 : a.i) - (b.i === 8 ? -1 : b.i) || a.at - b.at,
+    );
   let out = [],
     ex = extras(x);
-  [...segments(p, x), ""].forEach((v, i) => {
+  promptSlots(
+    p,
+    x,
+    number(p, x, shotIndex(p, x)),
+    tr(x.scale),
+    x.sec + tr(" 秒"),
+    english,
+  ).forEach(([i, v]) => {
     let start = 0,
       group = ex.filter((a) => a.i === i).sort((a, b) => a.at - b.at);
     if (!v && !group.length) return;

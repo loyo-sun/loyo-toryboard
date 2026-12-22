@@ -2457,3 +2457,115 @@ main.scriptPage {
 .assetSample > div {
   padding: 5px 0;
 }
+.promptSettings,
+.existingLink {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  margin: 12px 0 20px;
+}
+.existingLink {
+  padding: 14px;
+  background: var(--soft);
+  border-radius: 12px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.promptSettings aside {
+  max-height: 180px;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.fieldChecks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+.promptSettings small,
+.existingLink small {
+  color: var(--muted, #808894);
+}
+.sideBoard {
+  grid-template-columns: repeat(
+    min(var(--cols), var(--sideLimit, 5)),
+    minmax(0, 1fr)
+  );
+  align-items: start;
+}
+@media (max-width: 1850px) {
+  .sideBoard {
+    --sideLimit: 4;
+  }
+}
+@media (max-width: 1480px) {
+  .sideBoard {
+    --sideLimit: 3;
+  }
+}
+@media (max-width: 1100px) {
+  .sideBoard {
+    --sideLimit: 2;
+  }
+}
+@media (max-width: 740px) {
+  .sideBoard {
+    --sideLimit: 1;
+  }
+}
+.sideBoard article {
+  display: grid;
+  grid-template-columns: minmax(0, 42%) minmax(0, 1fr);
+  align-items: start;
+  gap: 8px;
+}
+.sideBoard section {
+  min-width: 0;
+  padding: 0 5px;
+}
+.sideBoard section .row {
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.sideBoard .still img {
+  transform: none;
+  object-fit: contain !important;
+}
+.modeSearch {
+  max-width: 100%;
+  flex: none;
+}
+.modeSearch .findBox {
+  gap: 4px;
+  max-width: calc(100vw - 88px);
+}
+.modeSearch .findBox .ant-input-affix-wrapper {
+  width: 180px;
+  min-width: 82px;
+  flex-shrink: 1;
+}
+.modeSearch .findBox button.ant-btn {
+  padding: 4px;
+  height: 26px;
+  width: 26px;
+}
+.boardSearch {
+  position: fixed;
+  top: 84px;
+  left: 20px;
+  z-index: 11;
+}
+.boardSearch > .ant-btn,
+.boardSearch .findBox {
+  background: var(--panel);
+  box-shadow: 0 3px 15px #19264114;
+  border-radius: 10px;
+}
+.boardSearch .findBox {
+  padding: 6px;
+  max-width: calc(100vw - 40px);
+}
+.card.searchHit {
+  outline: 3px solid #faad14;
+  outline-offset: 5px;
+}
