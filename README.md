@@ -34,15 +34,13 @@ Use this for planning short films, ads and AI video sequences before generation.
 
 ### Optional shot image generation
 
-1. Install Node.js 22+ and Codex CLI with a ChatGPT account that supports image generation. Run `node public/loyo-codex.mjs` from the repository or download the [connector](public/loyo-codex.mjs) from **AI settings**. Sign in if prompted. Keep the terminal open. Add `--check` to test the CLI session without generating an image.
-2. Choose **AI settings → Connect and authorize**. Allow local network access if prompted. Check the site address before approving on the local page. Authorization expires after eight hours and can be revoked from the same tab.
-3. In Shots, mention assets with `@`, check the full prompt, then click **Generate** in the frame. The connector sends the prompt, aspect ratio and mentioned assets (metadata and images) to Codex. Generation uses account quota. A successful result replaces the frame. Undo restores the previous frame.
-
-The connector listens on the loopback interface at port 17642. It accepts the two published origins and the development server on port 5173. Stop it with Ctrl+C. For a different CLI location, set `LOYO_CODEX_BIN`. The request limit is 48 MiB including encoded images. Generation runs one shot at a time. Other editing tools work offline.
+1. In **AI settings**, enter a trusted OpenAI Images compatible base URL (for example `https://api.openai.com/v1`), API key and model name. Save settings. The endpoint must support browser CORS.
+2. Mention assets with `@` and click **Generate** on a shot. The browser sends the prompt, aspect ratio and mentioned asset details directly to the provider. Shots with reference images use `/images/edits` and multipart `image[]`. Other shots use `/images/generations`. The result replaces the shot image and can be undone.
+3. URL and model are stored locally. The key stays in tab session storage and is excluded from project exports. Browser scripts on this origin can access it. Use a limited key on a trusted device and clear settings after use. Provider fees may apply.
 
 ## Quick start
 
-Use a desktop browser and Node.js 22+ with npm. No database, API key, Docker or external AI service is required.
+Use a desktop browser and Node.js 22+ with npm. Editing requires no database, Docker or API key. Only image generation requires an API key.
 
 ```sh
 git clone https://github.com/loyo-sun/loyo-toryboard.git

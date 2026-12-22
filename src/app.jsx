@@ -1,4 +1,4 @@
-import { AISettings, GenerateButton, useImages } from "./CodexImages.jsx";
+import { AISettings, GenerateButton, useImages } from "./ShotGeneration.jsx";
 import { Sparkles } from "lucide-react";
 import {
   shotChoices,
