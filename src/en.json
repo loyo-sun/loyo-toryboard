@@ -60,8 +60,6 @@
   "删除此列及列内内容？": "Delete this column and its contents?",
   "自定义列名": "Column name",
   "添加": "Add",
-  "退出批量": "Exit batch mode",
-  "批量模式": "Batch mode",
   "全选": "Select all",
   "反选": "Invert selection",
   "取消选择": "Deselect",

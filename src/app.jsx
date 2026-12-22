@@ -575,7 +575,6 @@ function Main({ initial, style, Style }) {
     [sid, N] = S(""),
     [q, Q] = S(""),
     [saved, H] = S(true),
-    [batch, Batch] = S(false),
     drag = R();
   let [layout, Layout] = S("瀑布"),
     [menu, MenuOpen] = S(false);
@@ -683,7 +682,6 @@ function Main({ initial, style, Style }) {
       go(key);
       T(t);
       MenuOpen(false);
-      Batch(false);
       L([]);
       Q("");
       F("全部");
@@ -723,7 +721,6 @@ function Main({ initial, style, Style }) {
     );
     L([]);
     N("");
-    Batch(false);
     MenuOpen(false);
     refresh((v) => v + 1);
   }
@@ -1115,9 +1112,7 @@ function Main({ initial, style, Style }) {
             {tab === 1 && (
               <>
                 <ShotTransfer key={p.id} p={p} patch={patch} />
-                <SheetOptions
-                  {...{ p, patch, sel, L, batch, Batch, visible }}
-                />
+                <SheetOptions {...{ p, patch, sel, L, visible }} />
               </>
             )}
             {tab === 3 && (
@@ -1206,8 +1201,6 @@ function Main({ initial, style, Style }) {
               sel,
               L,
               remove,
-              batch,
-              Batch,
             }}
           />
         ) : (
@@ -2589,7 +2582,7 @@ function PromptSettings({ p, patch, close }) {
     </Modal>
   );
 }
-function SheetOptions({ p, patch, sel, L, batch, Batch, visible }) {
+function SheetOptions({ p, patch, sel, L, visible }) {
   const [configure, Configure] = S(false);
   let [name, Name] = S(""),
     [old, Old] = S(""),
@@ -2672,15 +2665,6 @@ function SheetOptions({ p, patch, sel, L, batch, Batch, visible }) {
       >
         <B icon={<Plus />}>{tr("自定义列")}</B>
       </Popover>
-      <B
-        type={batch ? "primary" : "default"}
-        onClick={() => {
-          Batch(!batch);
-          L([]);
-        }}
-      >
-        {batch ? tr("退出批量") : tr("批量模式")}
-      </B>
       <Dropdown
         trigger={["click"]}
         menu={{
@@ -2893,8 +2877,6 @@ function Sheet({
   sel,
   L,
   remove,
-  batch,
-  Batch,
 }) {
   const [editingImage, setEditingImage] = S(null);
   const imageShot = s.find((x) => x.id === editingImage);
@@ -2998,7 +2980,6 @@ function Sheet({
       ref={wrap}
       className={
         "sheet " +
-        (batch ? "multi " : "") +
         (cfg.font === "大" ? "large " : "") +
         (cfg.align === "居中" ? "center" : cfg.align === "居左上" ? "top" : "")
       }
@@ -3053,23 +3034,8 @@ function Sheet({
                 }}
               >
                 <tr
-                  onClickCapture={(e) => {
-                    if (
-                      batch &&
-                      !e.target.closest("button,.ant-checkbox-wrapper")
-                    ) {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      L(
-                        sel.includes(x.id)
-                          ? sel.filter((y) => y !== x.id)
-                          : [...sel, x.id],
-                      );
-                    }
-                  }}
                   onDoubleClick={(e) => {
                     if (
-                      !batch &&
                       !e.target.closest(
                         "button,.ant-checkbox-wrapper,.ant-select",
                       )

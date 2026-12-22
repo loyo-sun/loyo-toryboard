@@ -959,12 +959,6 @@ tr.selected {
   }
 }
 
-.multi tbody tr {
-  cursor: pointer;
-}
-.multi tbody td:not(:first-child):not(.pick) > * {
-  pointer-events: none;
-}
 .shotEdit .ant-drawer-body {
   padding: 16px 24px;
 }
@@ -1171,9 +1165,6 @@ body,
 }
 .rowOps:hover .ant-btn {
   opacity: 1;
-}
-.multi .rowOps .ant-btn {
-  visibility: hidden;
 }
 .scene,
 .promptBlock {
