@@ -176,7 +176,7 @@ export function AISettings({ english, close }) {
         </p>
         {!connected && (
           <>
-            <a href="./loyo-codex.mjs?v=2" download="loyo-codex-v2.mjs">
+            <a href="./loyo-codex.mjs" download="loyo-codex.mjs">
               <Download size={15} />{" "}
               {t("下载本机连接服务", "Download local connector")}
             </a>
@@ -186,7 +186,7 @@ export function AISettings({ english, close }) {
                 "Requires Node.js 22+ and Codex CLI. Run in Terminal, sign in with ChatGPT if prompted and keep the terminal open.",
               )}
             </p>
-            <code>node ~/Downloads/loyo-codex-v2.mjs</code>
+            <code>node ~/Downloads/loyo-codex.mjs</code>
             <small>
               {t(
                 "授权仅在当前标签页有效，最长 8 小时。若出现问题，可在命令末尾加 --check 检查连接。",
