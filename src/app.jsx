@@ -1,3 +1,5 @@
+import { AISettings, GenerateButton, useImages } from "./CodexImages.jsx";
+import { Sparkles } from "lucide-react";
 import {
   shotChoices,
   promptFields,
@@ -990,8 +992,32 @@ function Main({ initial, style, Style }) {
           }),
         ]
       : null;
+  const ai = useImages({
+    en: english,
+    p,
+    all,
+    set,
+    draft,
+    D,
+    patch,
+    save,
+    timelines,
+    full,
+    matchAssets,
+    embedPicture,
+    photo,
+  });
   return (
     <>
+      {(panel === "ai" || ai.settings) && (
+        <AISettings
+          english={english}
+          close={() => {
+            if (panel === "ai") Panel("");
+            ai.show(false);
+          }}
+        />
+      )}
       {saveContext}{" "}
       <ProjectMenu
         editing={!!draft || play >= 0}
@@ -1188,6 +1214,7 @@ function Main({ initial, style, Style }) {
           />
         ) : tab === 1 ? (
           <Sheet
+            ai={ai}
             visible={visible}
             clearSearch={() => Q("")}
             widths={widths}
@@ -1501,6 +1528,9 @@ function Main({ initial, style, Style }) {
                         <Pic v={d.img} fit="适应" />
                       </div>
                       <div className="shotRefInfo">
+                        {!shotPicker && (
+                          <GenerateButton shot={d} ai={ai} drawer />
+                        )}
                         <div className="row">
                           {has(d.img) && (
                             <B type="link" icon={<Pencil />} onClick={edit}>
@@ -2865,6 +2895,7 @@ function CustomColumnHeaders({ cols, patch }) {
 }
 
 function Sheet({
+  ai,
   visible,
   clearSearch,
   widths,
@@ -3137,6 +3168,7 @@ function Sheet({
                   <td>
                     <div className="cellpic">
                       <Pic v={x.img} ratio={cfg.ratio} fit={cfg.fit} />
+                      <GenerateButton shot={x} ai={ai} />
                       {has(x.img) && <CopyFrame value={x.img} />}
                       {has(x.img) && (
                         <button
@@ -6282,6 +6314,11 @@ function ProjectMenu({
         label: tr(s),
         icon: s === style ? <Check /> : null,
       })),
+    },
+    {
+      key: "ai",
+      label: english ? "AI settings" : "AI 设置",
+      icon: <Sparkles />,
     },
     { key: "cfg", label: tr("项目设置"), icon: <Settings /> },
     {

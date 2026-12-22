@@ -2560,3 +2560,60 @@ main.scriptPage {
   outline: 3px solid #faad14;
   outline-offset: 5px;
 }
+.loyoAi {
+  display: grid;
+  gap: 14px;
+  margin: 16px 0 6px;
+  overflow-wrap: anywhere;
+}
+.loyoAi p {
+  margin: 0;
+  line-height: 1.6;
+}
+.loyoAi code {
+  background: var(--soft);
+  padding: 10px;
+  border-radius: 8px;
+  user-select: all;
+}
+.loyoAi [role="alert"] {
+  color: #dc4848;
+}
+.loyoAi a {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.sheet .cellpic button.generateFrame {
+  top: auto;
+  bottom: 5px;
+  transform: translateX(-50%);
+  width: max-content;
+  height: 26px;
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  background: var(--accent, #ffdb76);
+  color: #27241c;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 16px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.sheet .cellpic button.generateFrame.running {
+  opacity: 1;
+}
+.sheet .cellpic .generateFrame svg {
+  width: 14px;
+  height: 14px;
+}
+.sheet .cellpic:has(.pic > svg) button:not(.generateFrame) {
+  top: 35%;
+}
+@media (hover: none) {
+  .sheet .cellpic button.generateFrame {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
