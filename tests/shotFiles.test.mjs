@@ -135,3 +135,40 @@ test("image anchors and duration rules follow selected column positions", async 
     /sqref="A2:A1048576"/,
   );
 });
+
+test("Excel fits each frame to its column and grows rows for mixed ratios", async () => {
+  const img = "data:image/png;base64,iVBORw0KGgo=";
+  const shots = [
+    { code: "A-010203", img },
+    { code: "02", img },
+    { code: "03", img },
+  ];
+  const sizes = [
+    [1600, 900],
+    [900, 1600],
+    [200, 1400],
+  ];
+  const file = unzipSync(
+    await workbook({ cols: [], shots }, false, async () => {
+      const [width, height] = sizes.shift();
+      return { width, height };
+    }),
+  );
+  const sheet = strFromU8(file["xl/worksheets/sheet1.xml"]);
+  assert.match(sheet, /min="1" max="1" width="11"/);
+  assert.match(sheet, /min="2" max="2" width="48"/);
+  const rows = [...sheet.matchAll(/<row r="(\d+)" ht="(\d+)"/g)].map((m) =>
+    Number(m[2]),
+  );
+  assert(rows.every((h) => h <= 408));
+  assert(rows[1] < rows[2]);
+  const a = strFromU8(file["xl/drawings/drawing1.xml"]);
+  const frames = [...a.matchAll(/<xdr:ext cx="(\d+)" cy="(\d+)"/g)];
+  assert.equal(frames.length, 3);
+  for (const [i, ratio] of [9 / 16, 16 / 9, 7].entries()) {
+    assert.equal(+frames[i][1] / 9525, 332);
+    assert.equal(+frames[i][2] / 9525, Math.round(332 * ratio));
+  }
+  assert.match(sheet, /<mergeCell ref="B3:B4"/);
+  assert.match(sheet, /<mergeCell ref="B5:B9"/);
+});

@@ -1,3 +1,4 @@
+import { framesFor, fitFrame, compactWidth, units } from "./shotLayout.mjs";
 import { exportFields, standardFields, fieldLabel } from "./exportFields.mjs";
 import { guideRows } from "./shotGuide.mjs";
 import { zipSync, unzipSync, strToU8, strFromU8 } from "fflate";
@@ -60,47 +61,56 @@ export async function workbook(data, en, photo) {
     ...keys.map((k) => fieldLabel(k, en)),
     "_loyo:" + base.join(","),
   ];
+  const frames = await framesFor(data.shots, keys, photo);
+  const compact = new Set(["code", "scale", "sec"]);
   const widths = [
-    ...keys.map(
-      (k) =>
-        ({
-          code: 12,
-          img: 31,
-          scale: 15,
-          sec: 14,
-          text: 42,
-          prompt: 36,
-          fullPrompt: 55,
-        })[k] ?? 26,
-    ),
+    ...keys.map((k) => {
+      if (k === "img") return frames.portrait ? 32 : 48;
+      if (compact.has(k)) {
+        const [min, max] = {
+          code: [6, 18],
+          scale: [7, 20],
+          sec: [en ? 10 : 12, 12],
+        }[k];
+        return compactWidth(k, data.shots, en, units, min, max, 3);
+      }
+      return { text: 44, prompt: 38, fullPrompt: 56 }[k] ?? 30;
+    }),
     15,
   ];
   const rows = [],
     anchors = [],
-    media = [];
-  function row(cells, n) {
-    let height =
+    media = [],
+    merges = [];
+  function row(cells, n, frame = null) {
+    const textHeight = Math.max(
+      ...cells.slice(0, -1).map(
+        (v, i) =>
+          String(v)
+            .split("\n")
+            .reduce(
+              (sum, line) =>
+                sum + Math.max(1, Math.ceil(units(line) / (widths[i] - 2))),
+              0,
+            ) *
+            18 +
+          8,
+      ),
+    );
+    const height =
       n === 1
         ? 30
-        : Math.min(
-            408,
-            Math.max(
-              98,
-              ...cells.slice(0, -1).map(
-                (v, i) =>
-                  String(v)
-                    .split("\n")
-                    .reduce(
-                      (sum, line) =>
-                        sum +
-                        Math.max(1, Math.ceil((2 * line.length) / widths[i])),
-                      0,
-                    ) * 17,
-              ),
-            ),
+        : Math.max(
+            data.shots.length ? 32 : 82,
+            textHeight,
+            frame ? Math.ceil((frame.height + 4) * 0.75) : 0,
           );
+    // A single Excel row cannot exceed 409 pt. Merge continuation rows
+    // so even very tall references and long descriptions remain one shot.
+    const span = Math.ceil(height / 408);
+    const part = Math.ceil(height / span);
     rows.push(
-      `<row r="${n}" ht="${height}" customHeight="1">` +
+      `<row r="${n}" ht="${part}" customHeight="1">` +
         cells
           .map((v, i) => {
             if (String(v).length > 32767)
@@ -109,7 +119,7 @@ export async function workbook(data, en, photo) {
                   ? "Cell exceeds Excel's 32,767 character limit. Try JSON."
                   : "单元格超过 Excel 的 32767 字符上限，请使用 JSON。",
               );
-            const attrs = `r="${column(i)}${n}" s="${n === 1 ? 1 : 0}"`;
+            const attrs = `r="${column(i)}${n}" s="${n === 1 ? 1 : compact.has(keys[i]) ? 2 : 0}"`;
             return typeof v === "number"
               ? `<c ${attrs}><v>${v}</v></c>`
               : `<c ${attrs} t="inlineStr"><is><t xml:space="preserve">${escape(v)}</t></is></c>`;
@@ -117,11 +127,31 @@ export async function workbook(data, en, photo) {
           .join("") +
         "</row>",
     );
+    if (span > 1) {
+      keys.forEach((_, i) =>
+        merges.push(
+          '<mergeCell ref="' +
+            column(i) +
+            n +
+            ":" +
+            column(i) +
+            (n + span - 1) +
+            '"/>',
+        ),
+      );
+      for (let i = 1; i < span; i++)
+        rows.push(
+          '<row r="' + (n + i) + '" ht="' + part + '" customHeight="1"/>',
+        );
+    }
+    return part * span;
   }
   row(labels, 1);
-  for (const [i, x] of data.shots.entries()) {
-    const n = i + 2;
-    row(
+  for (const x of data.shots) {
+    const n = rows.length + 1;
+    const image = await frames.get(x);
+    const frame = image ? fitFrame(image, widths[imageIndex] * 7 - 4) : null;
+    const points = row(
       [
         ...keys.map((k) =>
           k === "img"
@@ -133,12 +163,11 @@ export async function workbook(data, en, photo) {
         JSON.stringify({ code: x.code, custom: x.custom, extras: x.extras }),
       ],
       n,
+      frame,
     );
-    if (!x.img) continue;
-    const image = await photo(x.img);
-    const scale = Math.min(200 / image.width, 116 / image.height),
-      w = Math.round(image.width * scale),
-      h = Math.round(image.height * scale);
+    if (!frame) continue;
+    const { width: w, height: h } = frame;
+    const top = points > 408 ? 2 : Math.round((points / 0.75 - h) / 2);
     let uri = x.img;
     if (!/^data:image\/(png|jpeg);base64,/i.test(uri)) {
       const c = document.createElement("canvas");
@@ -155,7 +184,7 @@ export async function workbook(data, en, photo) {
     );
     media.push(["image", "../media/" + name]);
     anchors.push(
-      `<xdr:oneCellAnchor><xdr:from><xdr:col>${imageIndex}</xdr:col><xdr:colOff>47625</xdr:colOff><xdr:row>${n - 1}</xdr:row><xdr:rowOff>57150</xdr:rowOff></xdr:from><xdr:ext cx="${w * 9525}" cy="${h * 9525}"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="${id}" name="Frame ${id}"/><xdr:cNvPicPr/></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="rId${id}"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor>`,
+      `<xdr:oneCellAnchor><xdr:from><xdr:col>${imageIndex}</xdr:col><xdr:colOff>19050</xdr:colOff><xdr:row>${n - 1}</xdr:row><xdr:rowOff>${top * 9525}</xdr:rowOff></xdr:from><xdr:ext cx="${w * 9525}" cy="${h * 9525}"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="${id}" name="Frame ${id}"/><xdr:cNvPicPr/></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="rId${id}"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor>`,
     );
   }
   if (!data.shots.length)
@@ -196,11 +225,11 @@ export async function workbook(data, en, photo) {
   );
   add(
     "xl/styles.xml",
-    `<styleSheet xmlns="${main}"><fonts count="2"><font><sz val="11"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF242834"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`,
+    `<styleSheet xmlns="${main}"><fonts count="2"><font><sz val="11"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF242834"/></patternFill></fill></fills><borders count="2"><border/><border><left style="thin"><color rgb="FFD6DAE1"/></left><right style="thin"><color rgb="FFD6DAE1"/></right><top style="thin"><color rgb="FFD6DAE1"/></top><bottom style="thin"><color rgb="FFD6DAE1"/></bottom></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="1" applyBorder="1" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf><xf numFmtId="0" fontId="1" fillId="2" borderId="1" applyBorder="1" xfId="0" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" applyBorder="1" xfId="0" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`,
   );
   add(
     "xl/worksheets/sheet1.xml",
-    `<worksheet xmlns="${main}" xmlns:r="${rel}"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" state="frozen"/></sheetView></sheetViews><cols>${widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1" hidden="${i === widths.length - 1 ? 1 : 0}"/>`).join("")}</cols><sheetData>${rows.join("")}</sheetData>${validation}<pageSetup orientation="landscape" fitToWidth="1" fitToHeight="0"/>${media.length ? '<drawing r:id="rId1"/>' : ""}</worksheet>`,
+    `<worksheet xmlns="${main}" xmlns:r="${rel}"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" state="frozen"/></sheetView></sheetViews><cols>${widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1" hidden="${i === widths.length - 1 ? 1 : 0}"/>`).join("")}</cols><sheetData>${rows.join("")}</sheetData>${merges.length ? '<mergeCells count="' + merges.length + '">' + merges.join("") + "</mergeCells>" : ""}${validation}<pageSetup orientation="landscape" fitToWidth="1" fitToHeight="0"/>${media.length ? '<drawing r:id="rId1"/>' : ""}</worksheet>`,
   );
   if (media.length) {
     add(

@@ -1,3 +1,4 @@
+import { framesFor, fitFrame, compactWidth, scaleText } from "./shotLayout.mjs";
 import { exportFields, fieldLabel } from "./exportFields.mjs";
 import { guideRows } from "./shotGuide.mjs";
 import {
@@ -43,7 +44,7 @@ export async function shotPdf(data, en, photo) {
     g.font =
       (bold ? "600 " : "") +
       size +
-      'px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
+      'px -apple-system, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Heiti TC", "Songti SC", sans-serif';
   }
   function label(text, x, y, max, color = "#232631") {
     g.fillStyle = color;
@@ -56,7 +57,7 @@ export async function shotPdf(data, en, photo) {
         width = 0;
       for (const ch of line) {
         const add = g.measureText(ch).width;
-        if (width + add > max && row) {
+        if (width + add > max && row && !"，。！？、；：）】".includes(ch)) {
           lines.push(row);
           width = 0;
           row = "";
@@ -69,37 +70,50 @@ export async function shotPdf(data, en, photo) {
     return lines;
   }
   const keys = data.fields ?? exportFields(data.cols);
-  // Group related text fields to keep long notes readable on a landscape page.
-  const groups = [
-    ["code"],
-    ["img"],
-    ["scale", "sec"],
-    ["text", ...data.cols.map((c) => "c_" + c)],
-    ["prompt", "fullPrompt"],
-  ]
-    .map((group) => group.filter((k) => keys.includes(k)))
-    .filter((group) => group.length);
-  const headings = groups.map((group) => {
-    const labels = group
-      .filter((k) => !k.startsWith("c_"))
-      .map((k) => fieldLabel(k, en));
-    if (group.some((k) => k.startsWith("c_")))
-      labels.push(en ? "Custom fields" : "自定义列");
-    return labels.join(" / ");
-  });
-  const weights = groups.map(
-    ([key]) =>
-      ({
-        code: 80,
-        img: 244,
-        scale: 145,
-        sec: 115,
-        prompt: 360,
-        fullPrompt: 360,
-      })[key] ?? 300,
+  const frames = await framesFor(data.shots, keys, photo);
+  // Keep standard fields distinct. Group numerous custom fields on paper.
+  const custom = keys.filter((k) => k.startsWith("c_"));
+  const groups = keys.filter((k) => !k.startsWith("c_")).map((k) => [k]);
+  if (custom.length > 2) groups.push(custom);
+  else groups.push(...custom.map((k) => [k]));
+  const headings = groups.map((group) =>
+    group.length > 1
+      ? en
+        ? "Custom fields"
+        : "自定义列"
+      : fieldLabel(group[0], en),
   );
+  const compact = new Set(["code", "scale", "sec"]);
+  font(15, true);
+  const widths = groups.map(([k]) => {
+    if (k === "img") return frames.portrait ? 188 : 292;
+    if (!compact.has(k)) return 0;
+    const [min, max] = {
+      code: [52, 108],
+      scale: [en ? 66 : 56, en ? 124 : 88],
+      sec: [en ? 78 : 88, 92],
+    }[k];
+    return compactWidth(
+      k,
+      data.shots,
+      en,
+      (v) => g.measureText(v).width,
+      min,
+      max,
+      18,
+    );
+  });
+  const weights = groups.map(([k], i) =>
+    widths[i] ? 0 : k === "fullPrompt" ? 1.35 : k === "text" ? 1.2 : 1,
+  );
+  const fixed = widths.reduce((a, b) => a + b, 0);
   const total = weights.reduce((a, b) => a + b, 0);
-  const widths = weights.map((w) => (1119 * w) / total);
+  if (total)
+    weights.forEach((weight, i) => {
+      widths[i] += (weight * (1119 - fixed)) / total;
+    });
+  const tableWidth = widths.reduce((a, b) => a + b, 0);
+  const origin = (1191 - tableWidth) / 2;
   let y,
     page = 0;
   function start() {
@@ -117,11 +131,14 @@ export async function shotPdf(data, en, photo) {
       150,
     );
     g.fillStyle = "#262933";
-    g.fillRect(36, 78, 1119, 39);
+    g.fillRect(origin, 78, tableWidth, 39);
     font(14, true);
-    let x = 36;
+    let x = origin;
     headings.forEach((h, i) => {
-      label(h, x + 12, 103, widths[i] - 20, "#fff");
+      const center = compact.has(groups[i][0]) || groups[i][0] === "img";
+      g.textAlign = center ? "center" : "left";
+      label(h, x + (center ? widths[i] / 2 : 8), 103, widths[i] - 12, "#fff");
+      g.textAlign = "left";
       x += widths[i];
     });
     y = 117;
@@ -141,52 +158,59 @@ export async function shotPdf(data, en, photo) {
     font(15);
     const columns = groups.map((group, i) =>
       group.flatMap((k) => {
-        const v =
-          k === "img"
-            ? ""
-            : k === "scale" && en
-              ? (x?.scaleLabel ?? x?.scale)
-              : k === "sec" && x
-                ? x.sec + " s"
-                : x?.[k];
-        const prefix =
-          k.startsWith("c_") ||
-          (group.length > 1 && ["prompt", "fullPrompt"].includes(k))
-            ? fieldLabel(k, en) + "  "
-            : "";
-        return wrap(prefix + (v ?? ""), widths[i] - 28);
+        const v = k === "img" ? "" : k === "scale" ? scaleText(x, en) : x?.[k];
+        const prefix = group.length > 1 ? fieldLabel(k, en) + "  " : "";
+        return wrap(prefix + (v ?? ""), widths[i] - 16);
       }),
     );
-    const image = x?.img ? await photo(x.img) : null;
+    const image = await frames.get(x);
+    const frame = image
+      ? fitFrame(image, widths[groups.findIndex(([k]) => k === "img")] - 4)
+      : null;
+    const minHeight = frame ? Math.min(673, frame.height + 4) : x ? 46 : 134;
     let remaining = Math.max(...columns.map((a) => a.length));
     while (remaining > 0) {
       if (
-        y + 134 > 790 ||
-        (remaining <= 29 && y + remaining * 22 + 24 > 790 && y > 117)
+        y > 117 &&
+        y + Math.max(minHeight, Math.min(remaining, 29) * 22 + 24) > 790
       ) {
         await end();
         start();
       }
       const count = Math.min(remaining, Math.floor((790 - y - 24) / 22));
-      const height = Math.max(134, count * 22 + 24);
-      let left = 36;
+      const height = Math.max(minHeight, count * 22 + 24);
+      let left = origin;
       for (const [i, col] of columns.entries()) {
         g.strokeStyle = "#d6dae1";
         g.strokeRect(left, y, widths[i], height);
-        font(15, i === 0);
-        col
-          .splice(0, count)
-          .forEach((v, j) =>
-            label(v, left + 12, y + 26 + j * 22, widths[i] - 22),
+        const key = groups[i][0],
+          center = compact.has(key);
+        font(15, key === "code");
+        const lines = col.splice(0, count);
+        if (key === "code" && !lines.length && x)
+          lines.push(String(x.code ?? ""));
+        g.textAlign = center ? "center" : "left";
+        const baseline = center ? height / 2 + 5 - (lines.length - 1) * 11 : 26;
+        lines.forEach((v, j) =>
+          label(
+            v,
+            left + (center ? widths[i] / 2 : 8),
+            y + baseline + j * 22,
+            widths[i] - 14,
+          ),
+        );
+        g.textAlign = "left";
+        if (key === "img" && frame) {
+          const scale = Math.min(1, (height - 4) / frame.height);
+          const w = frame.width * scale,
+            h = frame.height * scale;
+          g.drawImage(
+            image,
+            left + (widths[i] - w) / 2,
+            y + (height - h) / 2,
+            w,
+            h,
           );
-        if (groups[i][0] === "img" && image) {
-          const factor = Math.min(
-              (widths[i] - 24) / image.width,
-              116 / image.height,
-            ),
-            w = image.width * factor,
-            h = image.height * factor;
-          g.drawImage(image, left + (widths[i] - w) / 2, y + 9, w, h);
         }
         left += widths[i];
       }
