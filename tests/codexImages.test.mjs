@@ -48,13 +48,13 @@ test("localhost authorization requires explicit confirmation and is origin-bound
   });
   await new Promise((r) => server.listen(0, "127.0.0.1", r));
   t.after(() => server.close());
-  function post(path, origin = site) {
+  function post(path, origin = site, method = "POST") {
     return new Promise((ok, fail) => {
       const req = request(
         {
           host: "127.0.0.1",
           port: server.address().port,
-          method: "POST",
+          method,
           path: "/" + path,
           headers: {
             host: "127.0.0.1:17642",
@@ -65,14 +65,33 @@ test("localhost authorization requires explicit confirmation and is origin-bound
         (res) => {
           let raw = "";
           res.on("data", (b) => (raw += b));
-          res.on("end", () => ok({ code: res.statusCode, raw }));
+          res.on("end", () =>
+            ok({
+              code: res.statusCode,
+              raw,
+              allow: res.headers["access-control-allow-origin"],
+            }),
+          );
         },
       );
       req.on("error", fail);
-      req.end(JSON.stringify(data));
+      req.end(method === "OPTIONS" ? undefined : JSON.stringify(data));
     });
   }
   assert.equal((await post("pair", "https://untrusted.invalid")).code, 403);
+  const alias = "https://lyfj.vercel.app";
+  for (const origin of [site, alias]) {
+    const preflight = await post("pair", origin, "OPTIONS");
+    assert.equal(preflight.code, 204);
+    assert.equal(preflight.allow, origin);
+  }
+  assert.equal((await post("pair", alias + ".invalid", "OPTIONS")).code, 403);
+  const { nonce: challenge } = JSON.parse((await post("pair", alias)).raw);
+  assert.equal((await post("status", alias)).code, 401);
+  assert.equal((await post(challenge, local)).code, 200);
+  assert.equal((await post("status", alias)).code, 200);
+  assert.equal((await post("status", site)).code, 401);
+  assert.equal((await post("disconnect", alias)).code, 200);
   const { nonce } = JSON.parse((await post("pair")).raw);
   assert.equal((await post("generate")).code, 401);
   assert.equal((await post(nonce)).code, 403);

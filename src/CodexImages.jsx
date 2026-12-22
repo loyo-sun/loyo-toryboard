@@ -40,8 +40,8 @@ const errors = {
     "Check the prompt, ratio and reference formats.",
   ],
   OFFLINE: [
-    "连接失败，请启动本机服务并允许浏览器访问本地网络。",
-    "Start the connector and allow local network access.",
+    "无法连接。请允许本站访问本地网络。若旧服务仍在运行，请按 Ctrl+C 停止，下载新版并按上方命令启动。",
+    "Allow local network access. Stop any old connector with Ctrl+C, download the latest version and run the command above.",
   ],
   EMPTY: ["当前分镜提示词为空。", "The shot prompt is empty."],
   REF: [
@@ -68,7 +68,7 @@ async function post(path, auth, body, signal) {
     credentials: "omit",
     redirect: "error",
     referrerPolicy: "no-referrer",
-    signal: signal || AbortSignal.timeout(6000),
+    signal: signal || AbortSignal.timeout(path === "pair" ? 90000 : 6000),
   });
   const data = await response.json();
   if (!response.ok) throw Error(data.error || "OFFLINE");
@@ -100,14 +100,15 @@ export function AISettings({ english, close }) {
     const auth = Array.from(crypto.getRandomValues(new Uint8Array(32)), (v) =>
       v.toString(16).padStart(2, "0"),
     ).join("");
-    const popup = window.open("about:blank", "_blank");
-    if (popup) popup.opener = null;
+    setUrl("");
     try {
       const { nonce } = await post("pair", auth);
       if (!/^[a-f0-9]{64}$/.test(nonce)) throw Error("PAIR");
       const link = address + nonce;
       setUrl(link);
-      if (popup) popup.location.replace(link);
+      if (!active.current) return;
+      if (navigator.userActivation?.isActive)
+        window.open(link, "_blank", "noopener,noreferrer");
       const limit = Date.now() + 120000;
       while (active.current && Date.now() < limit) {
         await new Promise((resolve) => setTimeout(resolve, 900));
@@ -124,7 +125,6 @@ export function AISettings({ english, close }) {
       }
       throw Error("PAIR");
     } catch (e) {
-      popup?.close();
       if (active.current) {
         setState("idle");
         report(describe(e, english));
@@ -176,7 +176,7 @@ export function AISettings({ english, close }) {
         </p>
         {!connected && (
           <>
-            <a href="./loyo-codex.mjs" download="loyo-codex.mjs">
+            <a href="./loyo-codex.mjs?v=2" download="loyo-codex-v2.mjs">
               <Download size={15} />{" "}
               {t("下载本机连接服务", "Download local connector")}
             </a>
@@ -186,16 +186,27 @@ export function AISettings({ english, close }) {
                 "Requires Node.js 22+ and Codex CLI. Run in Terminal, sign in with ChatGPT if prompted and keep the terminal open.",
               )}
             </p>
-            <code>node ~/Downloads/loyo-codex.mjs</code>
+            <code>node ~/Downloads/loyo-codex-v2.mjs</code>
             <small>
               {t(
                 "授权仅在当前标签页有效，最长 8 小时。若出现问题，可在命令末尾加 --check 检查连接。",
                 "Authorization lasts up to 8 hours in this tab. Append --check to test the connection.",
               )}
             </small>
+            {state === "waiting" && !url && (
+              <p>
+                {t(
+                  "请在浏览器中允许本站访问本地网络。",
+                  "Allow local network access in your browser.",
+                )}
+              </p>
+            )}
             {state === "waiting" && url && (
               <a target="_blank" rel="noreferrer" href={url}>
-                {t("打开本机授权确认页", "Open local approval page")}
+                {t(
+                  "打开本机授权确认页（2 分钟内确认）",
+                  "Open local approval page within 2 minutes",
+                )}
               </a>
             )}
           </>

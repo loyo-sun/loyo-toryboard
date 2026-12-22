@@ -18,6 +18,7 @@ const host = "127.0.0.1:17642",
   base = "http://" + host;
 const origins = new Set([
   "https://loyotoryboard.vercel.app",
+  "https://lyfj.vercel.app",
   "https://fenjing.loyosun.chatgpt.site",
   "http://127.0.0.1:5173",
   "http://localhost:5173",
