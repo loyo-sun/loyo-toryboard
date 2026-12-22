@@ -1,4 +1,5 @@
 import {
+  shotChoices,
   promptFields,
   defaultFields,
   promptSlots,
@@ -44,6 +45,7 @@ import React, { useState as S, useEffect as E, useRef as R } from "react";
 import { createRoot } from "react-dom/client";
 import {
   Button as B,
+  AutoComplete,
   Input as I,
   InputNumber,
   ConfigProvider,
@@ -763,8 +765,22 @@ function Main({ initial, style, Style }) {
       },
     });
   }
+  function linkExisting(target) {
+    patch({ items: linkCard(p.items, draft.sourceCard, draft.kind, target) });
+    D(null);
+    message.success(english ? "Linked to card" : "已关联到卡片");
+  }
   function save() {
     let { kind, sourceCard, ...x } = draft;
+    if (shotPicker?.exact.length) {
+      if (shotPicker.exact.length !== 1)
+        return message.warning(
+          english
+            ? "Select a matching shot."
+            : "有多个同号分镜，请从列表选择。",
+        );
+      return linkExisting(shotPicker.exact[0].shot.id);
+    }
     if (kind === "projects") {
       if (!x.name?.trim()) return message.warning(tr("请输入项目名称"));
       let old = all.some((y) => x.id === y.id);
@@ -785,9 +801,23 @@ function Main({ initial, style, Style }) {
       return message.warning(tr("此名称已被占用，请换一个名称以便 @ 引用"));
     let b = p[kind],
       old = b.some((y) => y.id === x.id);
+    if (
+      kind === "shots" &&
+      !old &&
+      (shotPicker || p.cfg?.custom) &&
+      !x.code?.trim()
+    ) {
+      const next = shotPicker?.suggested ?? shotChoices(s, true, "").suggested;
+      if (next !== num(s.length)) x.code = next;
+    }
+    if (shotPicker && x.code) x.code = x.code.trim();
     let delta = {
       [kind]: old ? b.map((y) => (y.id === x.id ? x : y)) : [...b, x],
     };
+    if (shotPicker && !p.cfg?.custom && x.code) {
+      if (x.code === num(s.length)) delete x.code;
+      else delta.cfg = { ...p.cfg, custom: true };
+    }
     if (kind === "assets" && old) {
       let prev = b.find((y) => y.id === x.id);
       if (prev.name !== x.name)
@@ -822,6 +852,14 @@ function Main({ initial, style, Style }) {
   }
   let d = draft || {},
     k = d.kind,
+    shotPicker =
+      k === "shots" && d.sourceCard
+        ? shotChoices(s, p.cfg?.custom, d.code || "")
+        : null,
+    isLinked = (target) =>
+      p.items
+        .find((card) => card.id === d.sourceCard)
+        ?.targets?.some((v) => v.kind === k && v.id === target),
     put = (v) => D({ ...d, ...v }),
     input = (l, f, m = false) =>
       field(
@@ -1338,22 +1376,83 @@ function Main({ initial, style, Style }) {
             <div className="grow" />
             <B onClick={() => D(null)}>{tr("放弃修改")}</B>
             <B type="primary" loading={readingAsset} onClick={save}>
-              {tr("保存")}
+              {shotPicker
+                ? shotPicker.exact.length
+                  ? english
+                    ? "Link"
+                    : "关联"
+                  : english
+                    ? "Add"
+                    : "新增"
+                : tr("保存")}
             </B>
           </div>
         }
       >
-        {d.sourceCard && (
+        {shotPicker && (
           <div className="existingLink">
-            <b>
-              {k === "shots"
+            <b>{tr("镜号")}</b>
+            <AutoComplete
+              aria-label={tr("镜号")}
+              style={{ width: "100%" }}
+              allowClear
+              value={d.code || ""}
+              placeholder={
+                english
+                  ? "Enter a shot number to link or add"
+                  : "输入镜号，关联或新增分镜"
+              }
+              defaultActiveFirstOption
+              filterOption={false}
+              options={[
+                ...(shotPicker.create
+                  ? [
+                      {
+                        value: "new",
+                        label:
+                          (english ? "＋ Add shot " : "＋ 新增分镜 ") +
+                          shotPicker.create,
+                      },
+                    ]
+                  : []),
+                ...shotPicker.rows.map(({ shot, code }) => ({
+                  value: "shot:" + shot.id,
+                  label:
+                    code +
+                    " · " +
+                    (shot.text || tr("未填写内容")) +
+                    (isLinked(shot.id)
+                      ? english
+                        ? " (linked)"
+                        : "（已关联）"
+                      : ""),
+                  disabled: !!isLinked(shot.id),
+                })),
+              ]}
+              onChange={(value, option) => {
+                if (!option?.value) put({ code: value || "" });
+              }}
+              onSelect={(value) => {
+                if (value === "new") put({ code: shotPicker.create });
+                else linkExisting(value.slice(5));
+              }}
+            />
+            <small>
+              {shotPicker.create &&
+              !p.cfg?.custom &&
+              shotPicker.create !== num(s.length)
                 ? english
-                  ? "Link existing shot"
-                  : "关联已有分镜"
+                  ? "Adding this number enables custom shot numbers for this project."
+                  : "新增此镜号将启用项目的自定义镜号。"
                 : english
-                  ? "Link existing asset"
-                  : "关联已有资产"}
-            </b>
+                  ? "Select an existing shot to link it, or add a new shot using this card."
+                  : "选择已有镜号直接关联，选择新增后可继续编辑分镜。"}
+            </small>
+          </div>
+        )}
+        {d.sourceCard && k === "assets" && (
+          <div className="existingLink">
+            <b>{english ? "Link existing asset" : "关联已有资产"}</b>
             <Select
               showSearch
               optionFilterProp="label"
@@ -1363,21 +1462,12 @@ function Main({ initial, style, Style }) {
                   ? "Search and link to this card"
                   : "搜索并关联到当前卡片"
               }
-              options={p[k].map((obj, i) => ({
+              options={a.map((obj) => ({
                 value: obj.id,
-                label:
-                  k === "shots"
-                    ? tr("镜头 ") + number(p, obj, i) + " · " + obj.text
-                    : tr(obj.type) + " · " + obj.name,
-                disabled: p.items
-                  .find((card) => card.id === d.sourceCard)
-                  ?.targets?.some((v) => v.kind === k && v.id === obj.id),
+                label: tr(obj.type) + " · " + obj.name,
+                disabled: isLinked(obj.id),
               }))}
-              onChange={(target) => {
-                patch({ items: linkCard(p.items, d.sourceCard, k, target) });
-                D(null);
-                message.success(english ? "Linked to card" : "已关联到卡片");
-              }}
+              onChange={linkExisting}
             />
             <small>
               {english
@@ -1476,7 +1566,7 @@ function Main({ initial, style, Style }) {
                 </>
               ) : (
                 <>
-                  {p.cfg?.custom && input(tr("镜号"), "code")}
+                  {!shotPicker && p.cfg?.custom && input(tr("镜号"), "code")}
                   <div className="row">
                     {choose(tr("景别"), "scale", scaleChoices(p.shots))}
                     {field(
@@ -1493,7 +1583,15 @@ function Main({ initial, style, Style }) {
                   <Scene p={p} x={d} update={put} />
                   <div className="field">
                     {tr("提示词")}
-                    <Prompt p={p} x={d} update={put} />
+                    <Prompt
+                      p={
+                        shotPicker && d.code
+                          ? { ...p, cfg: { ...p.cfg, custom: true } }
+                          : p
+                      }
+                      x={d}
+                      update={put}
+                    />
                   </div>
 
                   {p.cols.map((c) => (

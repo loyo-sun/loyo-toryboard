@@ -61,3 +61,37 @@ export function linkCard(items, source, kind, id) {
       : { ...card, targets: [...(card.targets || []), { kind, id }] },
   );
 }
+
+// Numeric input matches padded labels, while alphanumeric codes keep their zeros.
+export function shotChoices(shots, custom, query) {
+  const key = (v) =>
+    String(v)
+      .trim()
+      .toLowerCase()
+      .replace(/^0+(?=\d+$)/, "");
+  const term = key(query);
+  const rows = shots.map((shot, index) => {
+    const code = String(
+      (custom && shot.code) || String(index + 1).padStart(2, "0"),
+    );
+    return { shot, code, key: key(code) };
+  });
+  const taken = new Set(rows.map((r) => r.key));
+  let next = shots.length + 1;
+  while (taken.has(String(next))) next++;
+  const suggested = String(next).padStart(2, "0");
+  const exact = term ? rows.filter((r) => r.key === term) : [];
+  const partial = rows.filter(
+    (r) =>
+      !term ||
+      (r.key !== term &&
+        (r.key.includes(term) ||
+          r.code.toLowerCase().includes(query.trim().toLowerCase()))),
+  );
+  return {
+    exact,
+    rows: [...exact, ...partial],
+    suggested,
+    create: exact.length ? null : query.trim() || suggested,
+  };
+}

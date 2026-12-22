@@ -4,6 +4,7 @@ import {
   promptSlots,
   renamePromptColumn,
   shotIndex,
+  shotChoices,
   linkCard,
   matches,
 } from "../src/modeTools.mjs";
@@ -66,4 +67,24 @@ test("linking cards is additive, scoped and idempotent", () => {
 test("search can span fields, ignoring case and excess whitespace", () => {
   assert(matches("  hello  雨 ", ["Hello", "雨夜"]));
   assert(!matches("hello 天", ["HELLO", "雨夜"]));
+});
+test("the shot picker prioritizes exact numeric matches and hides Add", () => {
+  const shots = Array.from({ length: 12 }, (_, i) => ({ id: i + 1 }));
+  const matches = shotChoices(shots, false, " 1 ");
+  assert.deepEqual(
+    matches.rows.map((r) => r.code),
+    ["01", "10", "11", "12"],
+  );
+  assert.equal(matches.create, null);
+  assert.equal(shotChoices(shots, false, "002").exact[0].shot.id, 2);
+  assert.equal(shotChoices(shots, false, "99").create, "99");
+});
+test("picker handles empty projects, custom codes and occupied suggestions", () => {
+  assert.equal(shotChoices([], false, "").create, "01");
+  const rows = [{ code: "03" }, { code: "A-02" }];
+  assert.equal(shotChoices(rows, true, "").suggested, "04");
+  assert.equal(shotChoices(rows, true, "a-02").create, null);
+  assert.equal(shotChoices(rows, true, "a-2").create, "a-2");
+  assert.equal(shotChoices(rows, false, "2").exact[0].code, "02");
+  assert.equal(shotChoices(rows, true, "3").exact.length, 1);
 });
