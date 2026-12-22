@@ -1235,9 +1235,6 @@ function Main({ initial, style, Style }) {
             className={
               "grid t" +
               tab +
-              (tab === 2 && evalRatio(p.ratio || "16:9") <= 1
-                ? " sideBoard"
-                : "") +
               (tab === 3
                 ? " masonry"
                 : tab === 4
@@ -1656,6 +1653,8 @@ function Show({ s, play, P, p }) {
       window.removeEventListener("keydown", key);
     };
   }, [play, run]);
+  const ratio = p.ratio || "16:9";
+  const frameRatio = evalRatio(ratio);
   return (
     <div className="show">
       <div className="row">
@@ -1667,13 +1666,12 @@ function Show({ s, play, P, p }) {
         {btn(tr("退出"), X, () => P(-1))}
       </div>
       <div
-        style={{
-          width: "min(94vw," + evalRatio(p.ratio || "16:9") * 68 + "dvh)",
-        }}
+        className={frameRatio <= 1 ? "showStage alongside" : "showStage"}
+        style={{ "--frameRatio": frameRatio }}
       >
-        <Pic ratio={p.ratio} fit="适应" v={x.img} />
+        <Pic ratio={ratio} fit="适应" v={x.img} />
+        <h3 key={x.id}>{x.text}</h3>
       </div>
-      <h3>{x.text}</h3>
       <div className="row">
         {btn(tr("上一个"), ChevronLeft, () => step(-1))}
         {btn(run ? tr("暂停") : tr("播放"), run ? Pause : Play, () => {

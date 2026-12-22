@@ -385,19 +385,48 @@ tr.selected {
   width: 96%;
   margin-bottom: 12px;
 }
-.show .pic {
-  width: min(95vw, 132vh);
-}
+
 .show button {
   color: white !important;
 }
 .show button:hover {
   background: #ffffff20 !important;
 }
-.show h3 {
+.showStage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: 94vw;
+  margin-bottom: 12px;
+  min-height: 0;
+}
+.showStage .pic {
+  width: min(100%, calc((76dvh - 68px) * var(--frameRatio)));
+  flex: none;
+}
+.showStage h3 {
+  margin: 0;
   max-width: 90%;
-  max-height: 8vh;
+  max-height: 12dvh;
   overflow: auto;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  text-align: center;
+  line-height: 1.65;
+}
+.showStage.alongside {
+  flex-direction: row;
+  justify-content: center;
+  gap: 4vw;
+}
+.showStage.alongside .pic {
+  width: min(52vw, calc((100dvh - 112px) * var(--frameRatio)));
+}
+.showStage.alongside h3 {
+  width: min(38vw, 480px);
+  max-height: calc(100dvh - 112px);
+  text-align: left;
 }
 .canvas {
   position: relative;
@@ -872,9 +901,7 @@ tr.selected {
 .shotPic .row {
   justify-content: center;
 }
-.show .pic {
-  width: 100%;
-}
+
 .t4.list {
   display: flex;
   flex-direction: column;
@@ -2476,51 +2503,6 @@ main.scriptPage {
 .promptSettings small,
 .existingLink small {
   color: var(--muted, #808894);
-}
-.sideBoard {
-  grid-template-columns: repeat(
-    min(var(--cols), var(--sideLimit, 5)),
-    minmax(0, 1fr)
-  );
-  align-items: start;
-}
-@media (max-width: 1850px) {
-  .sideBoard {
-    --sideLimit: 4;
-  }
-}
-@media (max-width: 1480px) {
-  .sideBoard {
-    --sideLimit: 3;
-  }
-}
-@media (max-width: 1100px) {
-  .sideBoard {
-    --sideLimit: 2;
-  }
-}
-@media (max-width: 740px) {
-  .sideBoard {
-    --sideLimit: 1;
-  }
-}
-.sideBoard article {
-  display: grid;
-  grid-template-columns: minmax(0, 42%) minmax(0, 1fr);
-  align-items: start;
-  gap: 8px;
-}
-.sideBoard section {
-  min-width: 0;
-  padding: 0 5px;
-}
-.sideBoard section .row {
-  flex-wrap: wrap;
-  gap: 5px;
-}
-.sideBoard .still img {
-  transform: none;
-  object-fit: contain !important;
 }
 .modeSearch {
   max-width: 100%;
