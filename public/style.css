@@ -467,12 +467,17 @@ tr.selected {
   display: block;
   padding: 0 8px;
 }
+.showBlock.showDescription {
+  font-size: clamp(16px, 1.4vw, 22px);
+  font-weight: 700;
+}
 .showBlock h3 {
   margin: 0;
   color: inherit;
-  font-size: clamp(16px, 1.4vw, 22px);
+  font: inherit;
 }
 .showBlock [role="button"],
+.showBlock textarea.ant-input,
 .showBlock > div {
   padding: 4px 8px;
   border-radius: 6px;
@@ -488,8 +493,15 @@ tr.selected {
 .showBlock textarea.ant-input {
   background: #1d2027;
   color: white;
+  display: block;
   font: inherit;
-  line-height: 1.6;
+  text-align: inherit;
+  letter-spacing: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  border: 0;
+  outline: 1px solid #ffffff40;
+  outline-offset: -1px;
   user-select: text;
 }
 .canvas {

@@ -1669,14 +1669,14 @@ function ShowText({ label, value, save, pause, heading }) {
     setEditing(true);
   };
   return (
-    <div className="showBlock">
+    <div className={heading ? "showBlock showDescription" : "showBlock"}>
       {!heading && <small>{label}</small>}
       {editing ? (
         <I.TextArea
           autoFocus
           aria-label={label}
           defaultValue={value}
-          autoSize={{ minRows: 2, maxRows: 6 }}
+          autoSize
           onKeyDown={(e) => {
             e.stopPropagation();
             if (e.nativeEvent.isComposing) return;
