@@ -1120,6 +1120,7 @@ function Main({ initial, style, Style }) {
                         {label}
                       </C>
                     ))}
+                    <ShowFields p={p} patch={patch} />
                   </div>
                 }
               >
@@ -1623,22 +1624,126 @@ function Main({ initial, style, Style }) {
           )
         )}
       </Drawer>
-      {play >= 0 && visible[play] && <Show s={visible} {...{ play, P, p }} />}
+      {play >= 0 && (
+        <Show key={p.id} s={visible} {...{ play, P, p, patch, edit }} />
+      )}
     </>
   );
 }
-function Show({ s, play, P, p }) {
+const defaultShowFields = ["code", "scale", "sec", "text"];
+function ShowFields({ p, patch }) {
+  const fields = p.showFields ?? defaultShowFields;
+  return (
+    <div className="showFields">
+      <b>{english ? "Presentation fields" : "放映显示内容"}</b>
+      {exportFields(p.cols)
+        .filter((k) => k !== "img")
+        .map((k) => (
+          <C
+            key={k}
+            checked={fields.includes(k)}
+            onChange={(e) =>
+              patch({
+                showFields: e.target.checked
+                  ? [...fields, k]
+                  : fields.filter((v) => v !== k),
+              })
+            }
+          >
+            {k === "sec"
+              ? english
+                ? "Duration"
+                : "时长"
+              : fieldLabel(k, english)}
+          </C>
+        ))}
+    </div>
+  );
+}
+function ShowText({ label, value, save, pause, heading }) {
+  const [editing, setEditing] = S(false);
+  const hint = english ? "Click to edit" : "点击编辑";
+  const Tag = heading ? "h3" : "div";
+  const begin = () => {
+    pause();
+    setEditing(true);
+  };
+  return (
+    <div className="showBlock">
+      {!heading && <small>{label}</small>}
+      {editing ? (
+        <I.TextArea
+          autoFocus
+          aria-label={label}
+          defaultValue={value}
+          autoSize={{ minRows: 2, maxRows: 6 }}
+          onKeyDown={(e) => {
+            e.stopPropagation();
+            if (e.nativeEvent.isComposing) return;
+            if (e.key === "Escape") {
+              e.preventDefault();
+              e.currentTarget.value = value;
+              e.currentTarget.blur();
+            }
+            if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+              e.preventDefault();
+              e.currentTarget.blur();
+            }
+          }}
+          onBlur={(e) => {
+            setEditing(false);
+            if (e.target.value !== value) save(e.target.value);
+          }}
+        />
+      ) : (
+        <Tag
+          {...(save
+            ? {
+                tabIndex: 0,
+                role: "button",
+                title: hint,
+                onClick: begin,
+                onKeyDown: (e) => {
+                  if (["Enter", " "].includes(e.key)) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    begin();
+                  }
+                },
+              }
+            : {})}
+        >
+          {value || (save ? hint : "—")}
+        </Tag>
+      )}
+    </div>
+  );
+}
+function Show({ s, play, P, p, patch, edit }) {
+  // Keep the original filtered sequence even when an edit removes a search match.
+  const [ids] = S(() => s.map((row) => row.id));
+  const [options, setOptions] = S(false);
+  const fields = p.showFields ?? defaultShowFields;
+  const captions = exportFields(p.cols).filter(
+    (k) => !["code", "scale", "sec", "img"].includes(k) && fields.includes(k),
+  );
+  const pause = () => A(false);
   let [run, A] = S(true),
-    x = s[play],
-    step = (i) => P(Math.max(0, Math.min(s.length - 1, play + i)));
+    x = p.shots.find((row) => row.id === ids[play]),
+    step = (i) => P(Math.max(0, Math.min(ids.length - 1, play + i)));
   E(() => {
     let t =
         run &&
         setTimeout(
-          () => (play === s.length - 1 ? A(false) : step(1)),
+          () => (play === ids.length - 1 ? A(false) : step(1)),
           x.sec * 1000,
         ),
       key = (e) => {
+        if (
+          options ||
+          e.target.closest?.("textarea,input,[contenteditable=true]")
+        )
+          return;
         if (e.key === "Escape") P(-1);
         if (e.key === "ArrowLeft") step(-1);
         if (e.key === "ArrowRight") step(1);
@@ -1652,30 +1757,104 @@ function Show({ s, play, P, p }) {
       clearTimeout(t);
       window.removeEventListener("keydown", key);
     };
-  }, [play, run]);
+  }, [play, run, options]);
   const ratio = p.ratio || "16:9";
   const frameRatio = evalRatio(ratio);
   return (
     <div className="show">
       <div className="row">
-        {tr("镜头 ")}
-        {number(p, x, shotIndex(p, x))} / {p.shots.length}　 {tr(x.scale)} ·{" "}
-        {x.sec}
-        {tr(" 秒")}
+        {[
+          fields.includes("code") &&
+            tr("镜头 ") +
+              number(p, x, shotIndex(p, x)) +
+              " / " +
+              p.shots.length,
+          fields.includes("scale") && tr(x.scale),
+          fields.includes("sec") && x.sec + tr(" 秒"),
+        ]
+          .filter(Boolean)
+          .join(" · ")}
         <div className="grow" />
+        <Popover
+          trigger="click"
+          open={options}
+          onOpenChange={(open) => {
+            if (open) pause();
+            setOptions(open);
+          }}
+          content={<ShowFields p={p} patch={patch} />}
+        >
+          <B
+            type="text"
+            icon={<SlidersHorizontal />}
+            title={tr("显示设置")}
+            aria-label={tr("显示设置")}
+          />
+        </Popover>
         {btn(tr("退出"), X, () => P(-1))}
       </div>
       <div
         className={frameRatio <= 1 ? "showStage alongside" : "showStage"}
         style={{ "--frameRatio": frameRatio }}
+        data-captions={Math.min(2, captions.length)}
       >
         <Pic ratio={ratio} fit="适应" v={x.img} />
-        <h3 key={x.id}>{x.text}</h3>
+        {captions.length > 0 && (
+          <div className="showCaptions" key={x.id}>
+            {captions.map((k) => {
+              const label = fieldLabel(k, english);
+              if (k === "prompt") {
+                const parts = extras(x);
+                return (
+                  parts.length ? parts : [{ id: "new", i: 7, at: 0, text: "" }]
+                ).map((part, index) => (
+                  <ShowText
+                    key={k + part.id}
+                    label={label + (parts.length > 1 ? " " + (index + 1) : "")}
+                    value={part.text}
+                    pause={pause}
+                    save={(text) =>
+                      edit(x, {
+                        prompt: "",
+                        extras: (parts.length
+                          ? parts.map((e, i) =>
+                              i === index ? { ...e, text } : e,
+                            )
+                          : [{ ...part, id: uid(), text }]
+                        ).filter((e) => e.text),
+                      })
+                    }
+                  />
+                ));
+              }
+              return (
+                <ShowText
+                  key={k}
+                  label={label}
+                  heading={k === "text"}
+                  value={k === "fullPrompt" ? full(p, x) : (x[k] ?? "")}
+                  pause={pause}
+                  save={
+                    k === "fullPrompt"
+                      ? null
+                      : (text) =>
+                          edit(
+                            x,
+                            k === "text"
+                              ? { text, refs: matchAssets(p, text) }
+                              : { [k]: text },
+                          )
+                  }
+                />
+              );
+            })}
+          </div>
+        )}
       </div>
       <div className="row">
         {btn(tr("上一个"), ChevronLeft, () => step(-1))}
         {btn(run ? tr("暂停") : tr("播放"), run ? Pause : Play, () => {
-          if (!run && play === s.length - 1) P(0);
+          if (!run && play === ids.length - 1) P(0);
           A(!run);
         })}
         {btn(tr("下一个"), ChevronRight, () => step(1))}
@@ -2628,6 +2807,13 @@ function SheetOptions({ p, patch, sel, L, visible }) {
       return message.warning(tr("请输入不重复的列名"));
     patch({
       cfg: renamePromptColumn(p.cfg, from, c),
+      ...(from && p.showFields
+        ? {
+            showFields: p.showFields.flatMap((k) =>
+              k !== "c_" + from ? [k] : c ? ["c_" + c] : [],
+            ),
+          }
+        : {}),
       cols: !from
         ? [...p.cols, c]
         : c

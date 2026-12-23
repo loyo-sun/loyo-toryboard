@@ -405,10 +405,10 @@ tr.selected {
   width: min(100%, calc((76dvh - 68px) * var(--frameRatio)));
   flex: none;
 }
-.showStage h3 {
+.showCaptions {
   margin: 0;
-  max-width: 90%;
-  max-height: 12dvh;
+  width: min(90%, 980px);
+  max-height: 16dvh;
   overflow: auto;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
@@ -423,10 +423,74 @@ tr.selected {
 .showStage.alongside .pic {
   width: min(52vw, calc((100dvh - 112px) * var(--frameRatio)));
 }
-.showStage.alongside h3 {
+.showStage.alongside .showCaptions {
   width: min(38vw, 480px);
   max-height: calc(100dvh - 112px);
   text-align: left;
+}
+
+.showFields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  width: min(310px, 75vw);
+  max-height: 38dvh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.showFields b {
+  grid-column: 1/-1;
+}
+.settings:has(.showFields) {
+  max-height: 75dvh;
+  overflow: auto;
+}
+.settings .showFields {
+  border-top: 1px solid #8884;
+  padding-top: 12px;
+}
+.showStage[data-captions="0"] .pic {
+  width: min(94vw, calc((100dvh - 112px) * var(--frameRatio)));
+}
+.showStage:not(.alongside)[data-captions="2"] .pic {
+  width: min(100%, calc((60dvh - 68px) * var(--frameRatio)));
+}
+.showStage:not(.alongside)[data-captions="2"] .showCaptions {
+  max-height: 30dvh;
+  text-align: left;
+}
+.showBlock + .showBlock {
+  margin-top: 12px;
+}
+.showBlock small {
+  color: #b9bec9;
+  display: block;
+  padding: 0 8px;
+}
+.showBlock h3 {
+  margin: 0;
+  color: inherit;
+  font-size: clamp(16px, 1.4vw, 22px);
+}
+.showBlock [role="button"],
+.showBlock > div {
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+.showBlock [role="button"] {
+  cursor: text;
+}
+.showBlock [role="button"]:is(:hover, :focus-visible) {
+  background: #ffffff18;
+  outline: 1px solid #ffffff40;
+  outline-offset: -1px;
+}
+.showBlock textarea.ant-input {
+  background: #1d2027;
+  color: white;
+  font: inherit;
+  line-height: 1.6;
+  user-select: text;
 }
 .canvas {
   position: relative;
