@@ -1,3 +1,4 @@
+<p align="center"><img src="public/icon.svg" width="84" height="84" alt="LOYO Storyboard"></p>
 <h1 align="center">乐悦分镜 · LOYO Storyboard</h1>
 <p align="center"><strong>AI 视频产前工具｜头脑风暴｜分镜脚本｜资源管理｜提示词管理</strong></p>
 <p align="center"><a href="README.md">English</a> · 简体中文</p>
@@ -8,23 +9,23 @@
   <img alt="Node.js 22+" src="https://img.shields.io/badge/Node.js-22%2B-43853d">
   <img alt="GitHub release asset downloads" src="https://img.shields.io/github/downloads/loyo-sun/loyo-toryboard/total?label=release%20downloads">
 </p>
-<p align="center"><strong><a href="https://loyotoryboard.vercel.app/">在线体验 ↗</a></strong> · <a href="docs/guide.md">快捷键</a> · <a href="https://github.com/loyo-sun/loyo-toryboard/issues">反馈问题</a></p>
+<p align="center"><strong><a href="https://lyfj.vercel.app/">打开乐悦分镜 ↗</a></strong> · <a href="https://loyo.work/">我的主页</a> · <a href="#常用快捷键">快捷键</a> · <a href="https://github.com/loyo-sun/loyo-toryboard/issues">反馈问题</a></p>
 
 ![「海岸列车」故事板，8 个镜头，总时长 32 秒](docs/screenshots/storyboard-zh.jpg)
 
-把零散的画面想法整理成能按时长播放的故事板，为每个镜头准备好可以直接复制的提示词。
+**第一次使用**　打开[乐悦分镜](https://lyfj.vercel.app/)，在左上角的黄色场记板菜单中选择「故事板」。点击「海岸列车」任意卡片左下角的 ▶，从这一镜开始看。点击画面内容、景别或时长即可暂停修改，修改会同步到分镜脚本。体验示例无需 API Key。
 
-第一次打开会进入「海岸列车」示例画板。选中图片，点击「转为分镜」，再到故事板播放，感受每个镜头停留的时间。
+## 从构思到放映
 
-## 核心功能
+- **头脑风暴**　把图片或纯文本粘贴到画板上，用曲线连接便签。将卡片转为分镜或资产，也能关联已有条目。
+- **分镜脚本**　按镜头整理画面、景别、时长和自定义列。选择哪些字段参与自动生成提示词，或关闭自动生成。输入 `/` 可检索五级提示词库中的动作、效果和节奏。
+- **资产**　为角色、场景和道具保存多张参考图。在画面内容中输入 `@` 引用资产，生成镜头画面时可一并使用。
+- **故事板**　用网格卡片查看全片，拖动调整顺序。放映时横幅采用上图下文，竖幅和正方形采用左图右文。可按项目选择显示字段，也可隐藏全部文字。
+- **制作笔记**　在单栏 Markdown 编辑器里记录修改意见，用 `@` 关联角色或镜头，在列表和瀑布流之间切换。
 
-- **画板构思**　粘贴图片和纯文字，用曲线连接卡片，将想法直接转为分镜或资产。
-- **资产复用**　为角色、场景和道具保存多张参考图，在画面内容中输入 `@` 引用资产。
-- **提示词编排**　根据景别、时长、画幅和画面内容生成提示词，在任意位置补充描述，输入 `/` 检索五级提示词库。
-- **节奏预演**　调整分镜顺序，按镜头时长播放故事板，用 Markdown 笔记记录修改过程。
-- **项目迁移**　将整张画板导出为 JPG，或将项目和图片一起打包为 JSON。跨项目共用的提示词库可单独导入导出。
+适合短片、广告和 AI 视频的前期策划。当前不提供视频渲染、多人实时协作或云端同步。
 
-适合短片、广告和 AI 视频的前期策划。暂不提供视频渲染、多人实时协作或云端同步。项目保存在当前浏览器和域名下，**更换浏览器、切换域名或清理站点数据前，请先导出项目和提示词库。**
+**换浏览器、换域名或清除站点数据前，请分别导出项目和提示词库。** 项目保存在当前浏览器和站点下，访问另一个域名时不会自动带过去。
 
 ### 在画板上整理想法
 
@@ -34,13 +35,36 @@
 
 ![分镜脚本中的景别、时长、关联资产和提示词](docs/screenshots/shots-zh.jpg)
 
-### 可选功能 · 生成镜头画面
+## 导出与交接
+
+| 用途 | 格式 | 使用说明 |
+| --- | --- | --- |
+| 迁移整个项目 | JSON | 内嵌图片，在「打开项目」中导入 |
+| 与 AI 或其他工具交换分镜 | JSON | 先导出空模板，按模板规范填写。导入时追加到现有镜头之后 |
+| 审阅、打印或交给团队编辑 | PDF、Excel | 可选导出字段，画面按比例缩放。只有本工具导出的原始 PDF 可回导，批注不会导入 |
+| 复用角色与场景 | JSON、CSV | 多图资产请选 JSON，导入页可下载模板 |
+| 迁移跨项目提示词库 | JSON | 从「提示词库」单独导出和导入 |
+| 分享整张画板 | JPG | 包含当前视口以外的画板内容 |
+
+## 常用快捷键
+
+| 操作 | Windows / Linux | macOS |
+| --- | --- | --- |
+| 新建项目 | `Ctrl + Alt + N` | `⌘ + ⌥ + N` |
+| 打开项目 | `Ctrl + Alt + O` | `⌘ + ⌥ + O` |
+| 导出项目 | `Ctrl + Alt + S` | `⌘ + ⌥ + S` |
+| 提示词库 | `Ctrl + Alt + T` | `⌘ + ⌥ + T` |
+| 切换五个工作区 | `Ctrl + 1–5` | `⌘ + 1–5` |
+
+如果浏览器或系统占用了组合键，可通过左上角的项目菜单操作。
+
+## 可选功能 · 生成镜头画面
 
 1. 在「偏好设置 → 图片生成设置」中填写可信的 OpenAI Images 兼容接口 URL（如 `https://api.openai.com/v1`）、API Key 和模型名称，保存配置。服务需支持浏览器跨域请求。
 2. 在分镜中用 `@` 引用资产，点击「生成画面」。浏览器直接向服务商发送提示词、画幅和引用资产信息。有参考图时通过 `/images/edits` 上传 `image[]`，无图时调用 `/images/generations`。成功后替换画面，可撤销。
 3. URL 和模型名保存在本地。密钥只保存在当前标签页会话中，不随项目导出。同源网页脚本可以读取密钥，请使用可信设备和限额密钥，用完可清除配置。服务商可能收取费用。
 
-## 快速开始
+## 本地开发快速开始
 
 准备桌面浏览器、Node.js 22 或更高版本和 npm。本地编辑无需数据库、Docker 或 API 密钥，仅生图需要 API 密钥。
 
@@ -71,7 +95,7 @@ npm run dev
 | 风格 | 自动跟随系统 | 否 | 偏好设置 → 风格 |
 | 项目画幅 | 16:9 | 否 | 项目设置 |
 | 启动页面 | 首次进入画板，之后恢复各项目上次页面 | 否 | 切换工作区 |
-| 提示词库 | 空 | 否 | 菜单 → 提示词库 |
+| 提示词库 | 内置动作、效果、节奏 | 否 | 菜单 → 提示词库 |
 | 构建目录 | dist/ | 是，已配置 | scripts/build.mjs 和 vercel.json |
 
 无需配置环境变量。详见[操作、迁移与部署指南](docs/guide.md)。
@@ -101,4 +125,4 @@ npm run build
 
 采用 [MIT 协议](LICENSE)，允许商用、修改和再分发，复制或分发软件的重要部分时请保留版权和许可声明。第三方依赖遵循各自的协议。
 
-感谢 [React](https://react.dev/)、[Ant Design](https://ant.design/)、[Lucide](https://lucide.dev/)、[react-markdown](https://github.com/remarkjs/react-markdown) 和 [esbuild](https://esbuild.github.io/)。欢迎通过 [GitHub Issues](https://github.com/loyo-sun/loyo-toryboard/issues) 提交建议。
+感谢 [React](https://react.dev/)、[Ant Design](https://ant.design/)、[Lucide](https://lucide.dev/)、[Tiptap](https://tiptap.dev/)、[pdf-lib](https://pdf-lib.js.org/) 和 [esbuild](https://esbuild.github.io/)。欢迎通过 [GitHub Issues](https://github.com/loyo-sun/loyo-toryboard/issues) 提交建议。
