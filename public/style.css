@@ -218,6 +218,17 @@ article:hover {
   object-fit: cover;
   transform: scale(1.018);
 }
+.still .playFromShot.ant-btn {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  background: #0c0e15ab;
+  color: white;
+}
+.still .playFromShot.ant-btn:is(:hover, :focus-visible) {
+  background: #ffcf49;
+  color: #1c1e24;
+}
 .still strong,
 .still small {
   position: absolute;
