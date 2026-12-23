@@ -2718,3 +2718,53 @@ main.scriptPage {
     pointer-events: auto;
   }
 }
+.aboutBrand {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  font-size: 23px;
+  line-height: 1.4;
+}
+.aboutBrand small {
+  display: block;
+  margin-top: 3px;
+  font-size: 13px;
+  font-weight: 400;
+  opacity: 0.72;
+}
+.aboutIntro {
+  margin: 18px 0;
+  line-height: 1.8;
+}
+.aboutLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.aboutLinks a.ant-btn {
+  flex: 1;
+  height: 40px;
+}
+.aboutKeys {
+  margin-top: 20px;
+  border-top: 1px solid #8883;
+  padding-top: 14px;
+}
+.aboutKeys summary {
+  cursor: pointer;
+  font-weight: 500;
+}
+.aboutStorage {
+  font-size: 13px;
+  opacity: 0.78;
+  margin: 12px 0 0;
+}
+.focus.ant-btn:not(.canvasHelp) {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  box-shadow: none;
+}
+.focus.ant-btn:not(.canvasHelp):hover img {
+  filter: brightness(1.06);
+}

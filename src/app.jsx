@@ -1,5 +1,5 @@
 import { AISettings, GenerateButton, useImages } from "./ShotGeneration.jsx";
-import { Sparkles } from "lucide-react";
+import { Sparkles, Github, Globe, ArrowUpRight } from "lucide-react";
 import {
   shotChoices,
   promptFields,
@@ -192,10 +192,12 @@ const uid = () => crypto.randomUUID(),
 const oldIntro = [
   "01  从左上角菜单开始\n打开 ☰ 新建、打开或导出项目。提示词库、语言和项目设置也在这里。\n\n双指滑动平移，捏合缩放。也可以按住空格拖动画板。",
   "01  Start with the ☰ menu\nCreate, open or export a project. Find prompts, language and settings here.\n\nSlide two fingers to pan, pinch to zoom or hold Space and drag.",
+  "01  菜单与帮助\n点击左上角 ☰ 新建、打开或导出项目。点击右上角 ？ 随时回到新手指南。\n双指滑动平移，捏合缩放。也可以按住空格拖动画板。",
+  "01  Menu and help\nUse ☰ at top left to create, open or export a project. Click ? at top right to return to this guide.\nSlide two fingers to pan, pinch to zoom or hold Space and drag.",
 ];
 const guideIntro = {
-  zh: "01  菜单与帮助\n点击左上角 ☰ 新建、打开或导出项目。点击右上角 ？ 随时回到新手指南。\n双指滑动平移，捏合缩放。也可以按住空格拖动画板。",
-  en: "01  Menu and help\nUse ☰ at top left to create, open or export a project. Click ? at top right to return to this guide.\nSlide two fingers to pan, pinch to zoom or hold Space and drag.",
+  zh: "01  菜单与帮助\n点击左上角的黄色场记板图标 新建、打开或导出项目。点击右上角 ？ 随时回到新手指南。\n双指滑动平移，捏合缩放。也可以按住空格拖动画板。",
+  en: "01  Menu and help\nClick the yellow clapperboard at top left to create, open or export a project. Click ? at top right to return to this guide.\nSlide two fingers to pan, pinch to zoom or hold Space and drag.",
 };
 function demo() {
   let p = project(
@@ -6690,7 +6692,15 @@ function ProjectMenu({
           className="focus"
           title={tr("项目菜单")}
           aria-label={tr("项目菜单")}
-          icon={<Menu />}
+          icon={
+            <img
+              src="./icon.svg"
+              width="36"
+              height="36"
+              draggable={false}
+              alt=""
+            />
+          }
         />
       </Dropdown>
       {tab === 0 && (
@@ -6743,18 +6753,55 @@ function ProjectMenu({
       </Modal>
       <Modal
         open={panel === "about"}
-        title={tr("关于乐悦分镜")}
+        title={
+          <div className="aboutBrand">
+            <img src="./icon.svg" alt="" width="60" height="60" />
+            <div>
+              {english ? "LOYO Storyboard" : "乐悦分镜"}
+              <small>
+                {english ? "AI video pre-production" : "AI 视频产前工具"}
+              </small>
+            </div>
+          </div>
+        }
         onCancel={close}
         footer={null}
       >
-        <p>{tr("AI 视频产前工具｜头脑风暴｜分镜脚本｜资源管理｜提示词管理")}</p>
-        <p>
+        <p className="aboutIntro">
           {english
-            ? "Switch workspaces with ⌘ or Ctrl + 1–5. Scroll the mouse wheel to zoom or use Command (Ctrl on Windows) with + or −. Slide two fingers to pan and pinch to zoom. You can also hold Space and drag. Press Backspace or Delete to remove cards. Drag a connector to empty space to create a note."
-            : "使用 ⌘ 或 Ctrl 加数字 1 至 5 切换工作区。鼠标滚轮缩放画板，Mac 可用 ⌘ 加号或减号缩放。触摸板双指滑动平移画布，双指捏合或张开放大缩小。也可按住空格拖动画布，按退格键或 Delete 删除选中卡片。将连接点拖到空白处新建便签。"}
+            ? "Sketch ideas on the canvas, turn them into shots and rehearse the sequence. Keep assets and prompts close as you refine each frame."
+            : "从画板上的灵感开始，把想法转成分镜，关联角色与场景，整理提示词，再用故事板放映检查节奏。"}
         </p>
-        <p>{tr("独立提示词库可用 / 调出。画面内容和笔记支持 @ 引用。")}</p>
-        <p>
+        <div className="aboutLinks">
+          <B
+            href="https://github.com/loyo-sun/loyo-toryboard"
+            target="_blank"
+            rel="noopener noreferrer"
+            icon={<Github size={17} />}
+          >
+            GitHub <ArrowUpRight size={14} />
+          </B>
+          <B
+            href="https://loyo.work/"
+            target="_blank"
+            rel="noopener noreferrer"
+            icon={<Globe size={17} />}
+          >
+            loyo.work <ArrowUpRight size={14} />
+          </B>
+        </div>
+        <details className="aboutKeys">
+          <summary>
+            {english ? "Keyboard shortcuts and gestures" : "快捷键与手势"}
+          </summary>
+          <p>
+            {english
+              ? "Switch workspaces with ⌘ or Ctrl + 1–5. Scroll the mouse wheel to zoom or use Command (Ctrl on Windows) with + or −. Slide two fingers to pan and pinch to zoom. You can also hold Space and drag. Press Backspace or Delete to remove cards. Drag a connector to empty space to create a note."
+              : "使用 ⌘ 或 Ctrl 加数字 1 至 5 切换工作区。鼠标滚轮缩放画板，Mac 可用 ⌘ 加号或减号缩放。触摸板双指滑动平移画布，双指捏合或张开放大缩小。也可按住空格拖动画布，按退格键或 Delete 删除选中卡片。将连接点拖到空白处新建便签。"}
+          </p>
+          <p>{tr("独立提示词库可用 / 调出。画面内容和笔记支持 @ 引用。")}</p>
+        </details>
+        <p className="aboutStorage">
           {saved
             ? tr("数据保存在当前浏览器，请导出 JSON 备份。")
             : tr("当前数据未保存，请立即导出。")}
