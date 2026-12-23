@@ -194,10 +194,12 @@ const oldIntro = [
   "01  Start with the ☰ menu\nCreate, open or export a project. Find prompts, language and settings here.\n\nSlide two fingers to pan, pinch to zoom or hold Space and drag.",
   "01  菜单与帮助\n点击左上角 ☰ 新建、打开或导出项目。点击右上角 ？ 随时回到新手指南。\n双指滑动平移，捏合缩放。也可以按住空格拖动画板。",
   "01  Menu and help\nUse ☰ at top left to create, open or export a project. Click ? at top right to return to this guide.\nSlide two fingers to pan, pinch to zoom or hold Space and drag.",
+  "01  菜单与帮助\n点击左上角的黄色场记板图标 新建、打开或导出项目。点击右上角 ？ 随时回到新手指南。\n双指滑动平移，捏合缩放。也可以按住空格拖动画板。",
+  "01  Menu and help\nClick the yellow clapperboard at top left to create, open or export a project. Click ? at top right to return to this guide.\nSlide two fingers to pan, pinch to zoom or hold Space and drag.",
 ];
 const guideIntro = {
-  zh: "01  菜单与帮助\n点击左上角的黄色场记板图标 新建、打开或导出项目。点击右上角 ？ 随时回到新手指南。\n双指滑动平移，捏合缩放。也可以按住空格拖动画板。",
-  en: "01  Menu and help\nClick the yellow clapperboard at top left to create, open or export a project. Click ? at top right to return to this guide.\nSlide two fingers to pan, pinch to zoom or hold Space and drag.",
+  zh: "01  项目菜单\n点击左上角的黄色场记板，新建、打开或导出项目。在偏好设置中调整语言、风格和 AI。\n双指滑动平移，捏合缩放。也可按住空格拖动画板。",
+  en: "01  Project menu\nClick the yellow clapperboard to create, open or export a project. Choose Preferences for language, theme and AI.\nSlide two fingers to pan, pinch to zoom or hold Space and drag.",
 };
 function demo() {
   let p = project(
@@ -1023,21 +1025,6 @@ function Main({ initial, style, Style }) {
       {saveContext}{" "}
       <ProjectMenu
         editing={!!draft || play >= 0}
-        showGuide={() => {
-          const prior = all.find(
-            (item) =>
-              item.guideLanguage === language &&
-              item.items.some((card) => card.guideCard),
-          );
-          const example = prior ? { ...prior, camera: guideCamera() } : demo();
-          set(
-            prior
-              ? all.map((item) => (item === prior ? example : item))
-              : [example, ...all],
-          );
-          nav(0, example.id);
-          refresh((v) => v + 1);
-        }}
         {...{
           p,
           all,
@@ -4944,7 +4931,6 @@ import {
   Redo2,
   SunMoon,
   Info,
-  CircleHelp,
   FilePlus2,
   LockKeyhole,
   BookOpen,
@@ -6510,7 +6496,6 @@ async function exportProject(p) {
 }
 function ProjectMenu({
   editing,
-  showGuide,
   p,
   all,
   set,
@@ -6557,20 +6542,20 @@ function ProjectMenu({
   });
   const mac = /mac/i.test(navigator.platform);
   function shortcutLabel(name, letter) {
-    const alternate = ["N", "T"].includes(letter)
-      ? (mac ? "⌘⌥" : "Ctrl + Alt + ") + letter
-      : undefined;
+    const modifier =
+      typeof letter === "number"
+        ? mac
+          ? "⌘"
+          : "Ctrl + "
+        : mac
+          ? "⌘⌥"
+          : "Ctrl + Alt + ";
     return (
-      <span
-        className="row"
-        title={
-          alternate && (english ? "Alternative: " : "备用快捷键 ") + alternate
-        }
-      >
+      <span className="row">
         {tr(name)}
         <span className="grow" />
         <kbd>
-          {mac ? "⌘" : "Ctrl + "}
+          {modifier}
           {letter}
         </kbd>
       </span>
@@ -6607,44 +6592,16 @@ function ProjectMenu({
     })),
     divider,
     {
-      label: tr("语言"),
-      key: "language",
-      icon: <Languages />,
-      children: ["zh", "en"].map((code, i) => ({
-        key: "locale-" + code,
-        label: tr(i ? "英文" : "中文"),
-        icon: code === language ? <Check /> : null,
-      })),
-    },
-    {
-      label: tr("风格"),
-      key: "style",
-      icon: <SunMoon />,
-      children: styles.map((s) => ({
-        key: s,
-        label: tr(s),
-        icon: s === style ? <Check /> : null,
-      })),
-    },
-    {
-      key: "ai",
-      label: english ? "AI settings" : "AI 设置",
-      icon: <Sparkles />,
+      key: "preferences",
+      label: english ? "Preferences" : "偏好设置",
+      icon: <SlidersHorizontal />,
     },
     { key: "cfg", label: tr("项目设置"), icon: <Settings /> },
-    {
-      key: "guide",
-      label: english ? "Quick start" : "新手指南",
-      icon: <BookOpen />,
-    },
     { key: "about", label: tr("关于"), icon: <Info /> },
   ];
   function action({ key }) {
     MenuOpen(false);
-    if (key.startsWith("locale-")) setLanguage(key.slice(7));
-    else if (styles.includes(key)) Style(key);
-    else if (key === "guide") showGuide();
-    else if (key === "new") beginProject();
+    if (key === "new") beginProject();
     else if (key === "cfg") open("projects", p);
     else if (key === "export")
       exportProject(p).then((ok) => {
@@ -6703,14 +6660,51 @@ function ProjectMenu({
           }
         />
       </Dropdown>
-      {tab === 0 && (
-        <B
-          className="focus canvasHelp"
-          title={english ? "Help · Quick start" : "帮助 · 新手指南"}
-          aria-label={english ? "Help · Quick start" : "帮助 · 新手指南"}
-          icon={<CircleHelp />}
-          onClick={showGuide}
-        />
+      {panel === "preferences" && (
+        <Modal
+          title={english ? "Preferences" : "偏好设置"}
+          open
+          onCancel={close}
+          footer={null}
+          width={440}
+        >
+          <div className="projectPreferences">
+            <div>
+              <span>
+                <Languages size={17} />
+                {tr("语言")}
+              </span>
+              <Segmented
+                value={language}
+                options={[
+                  { label: "中文", value: "zh" },
+                  { label: "English", value: "en" },
+                ]}
+                onChange={setLanguage}
+              />
+            </div>
+            <div>
+              <span>
+                <SunMoon size={17} />
+                {tr("风格")}
+              </span>
+              <Segmented
+                value={style}
+                options={opts(styles)}
+                onChange={Style}
+              />
+            </div>
+            <div>
+              <span>
+                <Sparkles size={17} />
+                AI
+              </span>
+              <B onClick={() => Panel("ai")}>
+                {english ? "Image settings" : "图片生成设置"}
+              </B>
+            </div>
+          </div>
+        </Modal>
       )}
       {panel === "library" && <Library close={close} />}
       <Modal
@@ -6787,20 +6781,9 @@ function ProjectMenu({
             rel="noopener noreferrer"
             icon={<Globe size={17} />}
           >
-            loyo.work <ArrowUpRight size={14} />
+            {english ? "My homepage" : "我的主页"} <ArrowUpRight size={14} />
           </B>
         </div>
-        <details className="aboutKeys">
-          <summary>
-            {english ? "Keyboard shortcuts and gestures" : "快捷键与手势"}
-          </summary>
-          <p>
-            {english
-              ? "Switch workspaces with ⌘ or Ctrl + 1–5. Scroll the mouse wheel to zoom or use Command (Ctrl on Windows) with + or −. Slide two fingers to pan and pinch to zoom. You can also hold Space and drag. Press Backspace or Delete to remove cards. Drag a connector to empty space to create a note."
-              : "使用 ⌘ 或 Ctrl 加数字 1 至 5 切换工作区。鼠标滚轮缩放画板，Mac 可用 ⌘ 加号或减号缩放。触摸板双指滑动平移画布，双指捏合或张开放大缩小。也可按住空格拖动画布，按退格键或 Delete 删除选中卡片。将连接点拖到空白处新建便签。"}
-          </p>
-          <p>{tr("独立提示词库可用 / 调出。画面内容和笔记支持 @ 引用。")}</p>
-        </details>
         <p className="aboutStorage">
           {saved
             ? tr("数据保存在当前浏览器，请导出 JSON 备份。")

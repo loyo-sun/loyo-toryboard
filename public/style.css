@@ -709,6 +709,7 @@ tr.selected {
 }
 .focusMenu kbd {
   font: 12px system-ui;
+  white-space: nowrap;
   color: #747984;
 }
 .focusMenu .ant-dropdown-menu-item,
@@ -2269,18 +2270,12 @@ html:lang(en) .treeItem .ant-btn[aria-label^="Delete"]:hover {
   font-weight: 700;
   line-height: 2;
 }
-.focus.canvasHelp.ant-btn {
-  left: auto;
-  right: 20px;
-}
+
 .canvas .tools:not(.convert) {
   max-width: calc(100vw - 144px);
   overflow-x: auto;
 }
 @media (max-width: 800px) {
-  .focus.canvasHelp.ant-btn {
-    right: 10px;
-  }
   .canvas .tools:not(.convert) {
     left: 62px;
     transform: none;
@@ -2719,6 +2714,9 @@ main.scriptPage {
   }
 }
 .aboutBrand {
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
   display: flex;
   align-items: center;
   gap: 15px;
@@ -2745,26 +2743,43 @@ main.scriptPage {
   flex: 1;
   height: 40px;
 }
-.aboutKeys {
-  margin-top: 20px;
-  border-top: 1px solid #8883;
-  padding-top: 14px;
-}
-.aboutKeys summary {
-  cursor: pointer;
-  font-weight: 500;
-}
 .aboutStorage {
   font-size: 13px;
   opacity: 0.78;
   margin: 12px 0 0;
 }
-.focus.ant-btn:not(.canvasHelp) {
+.focus.ant-btn {
   background: transparent;
   border: 0;
   padding: 0;
   box-shadow: none;
 }
-.focus.ant-btn:not(.canvasHelp):hover img {
+.focus.ant-btn:hover img {
   filter: brightness(1.06);
+}
+
+.focus.ant-btn .ant-btn-icon {
+  display: grid;
+  place-items: center;
+  line-height: 0;
+}
+.focus.ant-btn img {
+  display: block;
+}
+.focusMenu .ant-dropdown-menu-title-content {
+  flex: 1;
+}
+.projectPreferences > div,
+.projectPreferences > div > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.projectPreferences > div {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 14px 0;
+}
+.projectPreferences > div + div {
+  border-top: 1px solid #8883;
 }

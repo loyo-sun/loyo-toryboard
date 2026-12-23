@@ -4,18 +4,18 @@
 
 ## Try it without touching your own work
 
-Click **?** on the canvas to open the example project. Select the photo, convert it to a shot and open the shot list. Double-click the row to change duration and framing. Open the storyboard to play the sequence. Return to your own project through **☰ → Open project**.
+Open the example project from the project menu. Select the photo, convert it to a shot and open the shot list. Double-click the row to change duration and framing. Open the storyboard to play the sequence. Return to your own project through **Menu → Open project**.
 
-点击画板右上角的 **？** 打开示例项目。选中图片，转为分镜。双击分镜行调整时长和景别，在故事板里播放。通过 **☰ → 打开项目** 返回自己的项目。
+在项目菜单中打开示例项目。选中图片，转为分镜。双击分镜行调整时长和景别，在故事板里播放。通过 **项目菜单 → 打开项目** 返回自己的项目。
 
 ## Keyboard and trackpad
 
 | Key | English | 中文 |
 | --- | --- | --- |
-| Ctrl / ⌘ + N | New project | 新建项目 |
-| Ctrl / ⌘ + O | Open project | 打开项目 |
-| Ctrl / ⌘ + S | Export project JSON | 导出项目 JSON |
-| Ctrl / ⌘ + T | Prompt library | 提示词库 |
+| Ctrl + Alt + N / ⌘⌥N | New project | 新建项目 |
+| Ctrl + Alt + O / ⌘⌥O | Open project | 打开项目 |
+| Ctrl + Alt + S / ⌘⌥S | Export project JSON | 导出项目 JSON |
+| Ctrl + Alt + T / ⌘⌥T | Prompt library | 提示词库 |
 | V / H | Select / pan | 选择 / 平移 |
 | Space + drag | Temporarily pan | 临时平移 |
 | S / P | Add a note / image | 便签 / 图片 |
@@ -25,9 +25,9 @@ Click **?** on the canvas to open the example project. Select the photo, convert
 | Ctrl or ⌘ + Z / Shift + Z with the same modifier | Undo / redo | 撤销 / 重做 |
 | Ctrl or ⌘ + 1–5 | Canvas, shots, storyboard, assets, notes | 画板、分镜、故事板、资产、笔记 |
 
-Scroll the mouse wheel up or down to zoom at the pointer. On Mac, use ⌘ with +, = or −, or hold ⌘ while scrolling. On Windows use Ctrl. Use two fingers to pan and pinch to zoom. If the browser intercepts N or T, add Alt (Option on Mac) or use the top-left menu.
+Scroll the mouse wheel up or down to zoom at the pointer. On Mac, use ⌘ with +, = or −, or hold ⌘ while scrolling. On Windows use Ctrl. Use two fingers to pan and pinch to zoom.
 
-鼠标滚轮向上放大、向下缩小，以光标为中心。Mac 可使用 ⌘ 配合 +、= 或 −，也可按住 ⌘ 滚动。Windows 使用 Ctrl。触摸板双指滑动平移，捏合缩放。若浏览器占用 N 或 T 组合键，可同时按住 Alt（Mac 上为 Option），或使用左上角菜单。
+鼠标滚轮向上放大、向下缩小，以光标为中心。Mac 可使用 ⌘ 配合 +、= 或 −，也可按住 ⌘ 滚动。Windows 使用 Ctrl。触摸板双指滑动平移，捏合缩放。
 
 ## Moving between devices or domains
 

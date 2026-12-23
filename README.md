@@ -12,7 +12,7 @@
 
 ![Coastal Train storyboard with eight shots and a 32-second runtime](docs/screenshots/storyboard.jpg)
 
-Your first visit opens the **Coastal Train** example on the canvas. Select the photo and turn it into a shot. Switch to **Storyboard** and press play to see how long each image stays on screen. Click **?** on the canvas to return to the guide.
+Your first visit opens the **Coastal Train** example on the canvas. Select the photo and turn it into a shot. Switch to **Storyboard** and press play to see how long each image stays on screen.
 
 ## What you can do
 
@@ -34,7 +34,7 @@ Use this for planning short films, ads and AI video sequences before generation.
 
 ### Optional shot image generation
 
-1. In **AI settings**, enter a trusted OpenAI Images compatible base URL (for example `https://api.openai.com/v1`), API key and model name. Save settings. The endpoint must support browser CORS.
+1. In **Preferences → Image settings**, enter a trusted OpenAI Images compatible base URL (for example `https://api.openai.com/v1`), API key and model name. Save settings. The endpoint must support browser CORS.
 2. Mention assets with `@` and click **Generate** on a shot. The browser sends the prompt, aspect ratio and mentioned asset details directly to the provider. Shots with reference images use `/images/edits` and multipart `image[]`. Other shots use `/images/generations`. The result replaces the shot image and can be undone.
 3. URL and model are stored locally. The key stays in tab session storage and is excluded from project exports. Browser scripts on this origin can access it. Use a limited key on a trusted device and clear settings after use. Provider fees may apply.
 
@@ -53,7 +53,7 @@ Open [localhost:5173](http://127.0.0.1:5173). Refresh after editing JavaScript. 
 
 ### Make one shot
 
-1. Choose **☰ → New project**. Name it `Coast`, keep `16:9` and leave the brief empty.
+1. Choose **Menu → New project**. Name it `Coast`, keep `16:9` and leave the brief empty.
 2. Press **S**, type `A train enters the station.` and press **Esc**. Select the note and convert it to a shot.
 3. Set the shot size to **Wide** and the duration to **5** seconds. With the English UI and no extra phrases, the copied prompt reads
 
@@ -65,11 +65,11 @@ Coast, 16:9, Wide, 5 s, A train enters the station.
 
 | Setting | Default | Required | Where to change it |
 | --- | --- | --- | --- |
-| Language | Chinese for zh locales, English otherwise | No | ☰ → Language |
-| Theme | System | No | ☰ → Theme |
+| Language | Chinese for zh locales, English otherwise | No | Preferences → Language |
+| Theme | System | No | Preferences → Theme |
 | Project aspect ratio | 16:9 | No | Project settings |
 | Startup view | Canvas, then last view per project | No | Switch workspaces |
-| Prompt library | Empty | No | ☰ → Prompt library |
+| Prompt library | Empty | No | Menu → Prompt library |
 | Build output | dist/ | Yes, supplied | scripts/build.mjs and vercel.json |
 
 There are no required environment variables. See the [workflow, migration and deployment guide](docs/guide.md).

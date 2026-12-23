@@ -18,7 +18,7 @@ function press(key, flags = {}, blocked = true) {
   assert.equal(stopped, blocked);
   return action;
 }
-test("project commands consume both Ctrl and Command events", () => {
+test("project commands require Ctrl+Alt or Command+Option", () => {
   for (const flags of [{ ctrlKey: true }, { metaKey: true }]) {
     for (const [k, action] of Object.entries({
       n: "new",
@@ -26,25 +26,29 @@ test("project commands consume both Ctrl and Command events", () => {
       s: "export",
       t: "library",
     })) {
-      assert.equal(press(k, flags), action);
-      assert.equal(press(k, { ...flags, repeat: true }), undefined);
-    }
-    for (const k of ["n", "t"])
+      assert.equal(press(k, flags, false), undefined);
+      assert.equal(press(k, { ...flags, altKey: true }), action);
       assert.equal(
-        press("Dead", {
-          ...flags,
-          altKey: true,
-          code: "Key" + k.toUpperCase(),
-        }),
-        k === "n" ? "new" : "library",
+        press(k, { ...flags, altKey: true, repeat: true }),
+        undefined,
       );
+    }
+    for (const [code, action] of Object.entries({
+      KeyN: "new",
+      KeyO: "load",
+      KeyS: "export",
+      KeyT: "library",
+    }))
+      assert.equal(press("Dead", { ...flags, altKey: true, code }), action);
   }
 });
 test("leave plain keys, IME, AltGr and other shortcuts alone", () => {
   for (const flags of [
     {},
-    { ctrlKey: true, shiftKey: true },
-    { ctrlKey: true, isComposing: true },
+    { altKey: true },
+    { ctrlKey: true, metaKey: true, altKey: true },
+    { ctrlKey: true, altKey: true, shiftKey: true },
+    { ctrlKey: true, altKey: true, isComposing: true },
     { ctrlKey: true, altKey: true, getModifierState: () => true },
   ])
     assert.equal(press("n", flags, false), undefined);
