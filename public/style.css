@@ -392,6 +392,38 @@ tr.selected {
 .show button:hover {
   background: #ffffff20 !important;
 }
+.show .showMetaButton,
+.show .showSeconds {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+}
+.show .showMetaButton {
+  cursor: pointer;
+  background: #ffffff0d;
+  border: 0;
+  border-radius: 6px;
+  padding: 5px 8px;
+}
+.show .showMetaButton:hover {
+  background: #ffffff20;
+}
+.show .showSeconds input.ant-input {
+  width: 5.5ch;
+  padding: 3px 4px;
+  color: inherit;
+  background: #1d2027;
+  font: inherit;
+  text-align: center;
+  user-select: text;
+}
+.show > .row:first-child {
+  flex-wrap: wrap;
+}
 .showStage {
   display: flex;
   flex-direction: column;

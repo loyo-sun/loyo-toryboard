@@ -1719,6 +1719,64 @@ function ShowText({ label, value, save, pause, heading }) {
     </div>
   );
 }
+function ShowSeconds({ seconds, save, pause }) {
+  const [editing, setEditing] = S(false);
+  const label = tr("时长（秒）");
+  if (!editing)
+    return (
+      <button
+        type="button"
+        className="showMetaButton showSeconds"
+        title={label}
+        aria-label={label + " " + seconds}
+        onClick={() => {
+          pause();
+          setEditing(true);
+        }}
+      >
+        {seconds}
+        {tr(" 秒")}
+      </button>
+    );
+  return (
+    <span className="showSeconds">
+      <I
+        autoFocus
+        aria-label={label}
+        inputMode="numeric"
+        defaultValue={seconds}
+        onFocus={(e) => e.target.select()}
+        onKeyDown={(e) => {
+          e.stopPropagation();
+          if (e.nativeEvent.isComposing) return;
+          if (e.key === "Escape") {
+            e.preventDefault();
+            e.currentTarget.value = String(seconds);
+            e.currentTarget.blur();
+          }
+          if (e.key === "Enter") {
+            e.preventDefault();
+            e.currentTarget.blur();
+          }
+        }}
+        onBlur={(e) => {
+          const value = e.target.value.trim();
+          setEditing(false);
+          if (!/^\d+$/.test(value) || +value < 1 || +value > 3600) {
+            message.warning(
+              english
+                ? "Enter 1–3600 whole seconds. Previous duration kept."
+                : "请输入 1–3600 的整数秒，已保留原时长。",
+            );
+            return;
+          }
+          if (+value !== seconds) save(+value);
+        }}
+      />
+      {tr(" 秒")}
+    </span>
+  );
+}
 function Show({ s, play, P, p, patch, edit }) {
   // Keep the original filtered sequence even when an edit removes a search match.
   const [ids] = S(() => s.map((row) => row.id));
@@ -1727,20 +1785,36 @@ function Show({ s, play, P, p, patch, edit }) {
   const captions = exportFields(p.cols).filter(
     (k) => !["code", "scale", "sec", "img"].includes(k) && fields.includes(k),
   );
-  const pause = () => A(false);
+  const [selecting, setSelecting] = S(false);
+  const ended = R(false);
+  const pause = () => {
+    ended.current = false;
+    A(false);
+  };
   let [run, A] = S(true),
     x = p.shots.find((row) => row.id === ids[play]),
-    step = (i) => P(Math.max(0, Math.min(ids.length - 1, play + i)));
+    step = (i) => {
+      ended.current = false;
+      P(Math.max(0, Math.min(ids.length - 1, play + i)));
+    };
+  function togglePlay() {
+    if (!run && ended.current) P(0);
+    ended.current = false;
+    A(!run);
+  }
   E(() => {
     let t =
         run &&
-        setTimeout(
-          () => (play === ids.length - 1 ? A(false) : step(1)),
-          x.sec * 1000,
-        ),
+        setTimeout(() => {
+          if (play === ids.length - 1) {
+            ended.current = true;
+            A(false);
+          } else step(1);
+        }, x.sec * 1000),
       key = (e) => {
         if (
           options ||
+          selecting ||
           e.target.closest?.("textarea,input,[contenteditable=true]")
         )
           return;
@@ -1749,7 +1823,7 @@ function Show({ s, play, P, p, patch, edit }) {
         if (e.key === "ArrowRight") step(1);
         if (e.key === " ") {
           e.preventDefault();
-          A(!run);
+          togglePlay();
         }
       };
     window.addEventListener("keydown", key);
@@ -1757,23 +1831,57 @@ function Show({ s, play, P, p, patch, edit }) {
       clearTimeout(t);
       window.removeEventListener("keydown", key);
     };
-  }, [play, run, options]);
+  }, [play, run, options, selecting, x.sec]);
   const ratio = p.ratio || "16:9";
   const frameRatio = evalRatio(ratio);
   return (
     <div className="show">
       <div className="row">
-        {[
-          fields.includes("code") &&
-            tr("镜头 ") +
-              number(p, x, shotIndex(p, x)) +
-              " / " +
-              p.shots.length,
-          fields.includes("scale") && tr(x.scale),
-          fields.includes("sec") && x.sec + tr(" 秒"),
-        ]
-          .filter(Boolean)
-          .join(" · ")}
+        {fields.includes("code") && (
+          <span>
+            {tr("镜头 ")}
+            {number(p, x, shotIndex(p, x))} / {p.shots.length}
+          </span>
+        )}
+        {fields.includes("scale") && (
+          <Dropdown
+            trigger={["click"]}
+            open={selecting}
+            onOpenChange={(open) => {
+              if (open) pause();
+              setSelecting(open);
+            }}
+            menu={{
+              selectable: true,
+              selectedKeys: [x.scale],
+              items: scaleChoices(p.shots).map((scale) => ({
+                key: scale,
+                label: tr(scale),
+              })),
+              onClick: ({ key }) => {
+                setSelecting(false);
+                if (key !== x.scale) edit(x, { scale: key });
+              },
+            }}
+          >
+            <button
+              type="button"
+              className="showMetaButton showScale"
+              title={tr("景别")}
+              onKeyDown={(e) => e.stopPropagation()}
+            >
+              {tr(x.scale)} <ChevronDown size={14} />
+            </button>
+          </Dropdown>
+        )}
+        {fields.includes("sec") && (
+          <ShowSeconds
+            key={x.id}
+            seconds={x.sec}
+            pause={pause}
+            save={(sec) => edit(x, { sec })}
+          />
+        )}
         <div className="grow" />
         <Popover
           trigger="click"
@@ -1853,10 +1961,7 @@ function Show({ s, play, P, p, patch, edit }) {
       </div>
       <div className="row">
         {btn(tr("上一个"), ChevronLeft, () => step(-1))}
-        {btn(run ? tr("暂停") : tr("播放"), run ? Pause : Play, () => {
-          if (!run && play === ids.length - 1) P(0);
-          A(!run);
-        })}
+        {btn(run ? tr("暂停") : tr("播放"), run ? Pause : Play, togglePlay)}
         {btn(tr("下一个"), ChevronRight, () => step(1))}
       </div>
     </div>
