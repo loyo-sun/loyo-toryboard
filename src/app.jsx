@@ -3650,7 +3650,7 @@ function FrameZoom({ onPreview, onEdit }) {
   return (
     <button
       type="button"
-      className="centerFrame zoomFrame"
+      className="zoomFrame"
       aria-label={label}
       title={label}
       onClick={(e) => {

@@ -2720,9 +2720,14 @@ main.scriptPage {
   width: 14px;
   height: 14px;
 }
-.sheet .cellpic button.centerFrame:not(.zoomFrame) {
+.sheet .cellpic button.centerFrame,
+.sheet .cellpic:hover button.zoomFrame {
   opacity: 1;
   pointer-events: auto;
+}
+.sheet .cellpic:not(:hover) button.zoomFrame {
+  opacity: 0;
+  pointer-events: none;
 }
 .sheet .cellpic button.zoomFrame {
   cursor: zoom-in;
@@ -2765,7 +2770,6 @@ main.scriptPage {
   opacity: 0.4;
 }
 @media (hover: none) {
-  .sheet .cellpic button.zoomFrame,
   .sheet .cellpic button.generateFrame {
     opacity: 1;
     pointer-events: auto;
