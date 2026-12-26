@@ -1,17 +1,7 @@
-// The two file importers expect different envelopes and asset references.
-export function defaultInstruction(kind, en) {
-  if (kind === "project")
-    return en
-      ? "Turn my brief into a complete LOYO Storyboard project. Give it a descriptive title and a short creative brief. Define recurring characters, locations and props before outlining the action shot by shot. Include production notes where useful. Keep screen direction, wardrobe, lighting and pacing consistent."
-      : "根据我提供的故事或创作简述，生成一个完整的乐悦分镜项目。为项目命名，提炼创作简述，先定义角色、场景和道具，再按叙事顺序设计分镜。必要时补充制作笔记。保持人物造型、动作衔接、光线和空间方位一致。";
-  return en
-    ? "Act as a storyboard director. Break my script into shootable shots in narrative order. Specify framing, action, dialogue and duration for each shot. Put camera movement, lighting, sound and continuity cues in prompt. Respect the requested total runtime and allow time for dialogue."
-    : "请以分镜导演的视角，把我提供的剧本按叙事顺序拆成可拍摄的镜头。逐镜写明景别、主体动作、对白和时长，在 prompt 中补充运镜、光影、声音及衔接要求。为对白和动作留足时间，核对总时长。";
-}
-export function example(kind, p, en) {
-  const cols = [...p.cols],
-    name = p.name,
-    ratio = p.cfg?.ratio || p.ratio || "16:9";
+function example(kind, en) {
+  const cols = [en ? "Sound" : "音效"];
+  const name = en ? "Train ride" : "列车之旅";
+  const ratio = "16:9";
   const actor = en ? "Lin" : "林夏";
   const shot = {
     scale: en ? "Medium" : "中景",
@@ -56,29 +46,36 @@ export function example(kind, p, en) {
   };
   return { format: "framecut", version: 2, project, pictures: {} };
 }
-export function buildInstruction(kind, instruction, p, en) {
-  const sample = example(kind, p, en);
+export function buildInstruction(kind, en = false) {
   const project = kind === "project";
-  const ratio = p.cfg?.ratio || p.ratio || "16:9";
-  const context = {
-    name: p.name,
-    ratio,
-    brief: p.brief || "",
-    ...(project ? {} : { assets: p.assets.map((a) => a.name) }),
-  };
-  return [
-    instruction.trim(),
-    (en ? "Project context" : "当前项目资料") + "\n" + JSON.stringify(context),
-    en
-      ? "Return exactly one valid JSON object, without Markdown or commentary. Use the example structure, replacing sample content. Include at least one shot. Use integer sec values from 1 to 3600. Keep cols and the corresponding c_ fields as strings. Never invent image data or links."
-      : "只返回一个合法 JSON 对象，不要 Markdown、注释或额外说明。沿用以下结构，替换示例内容，至少生成一个镜头。sec 为 1–3600 的整数秒。cols 保存自定义列名，每个镜头的 c_列名 字段均为字符串。不要虚构图片编码或链接。",
-    project
-      ? en
-        ? "Keep all project arrays, including empty ones. Give each shot, asset and note a unique string id. Asset type must be 角色, 场景 or 道具. Use @name in text and the matching asset IDs in refs, or [] when empty. Keep pictures empty and omit images. Notes use id, title, text and optionally sid for a shot ID."
-        : "保留 project 内所有数组，空数组也要保留。分镜、资产和笔记的 id 均为唯一字符串。资产 type 只用角色、场景、道具。text 中用 @资产名，refs 填对应资产 id 数组，无引用填 []。pictures 保持空对象，省略图片。笔记含 id、title、text，可用 sid 关联镜头 id。"
-      : en
-        ? "Return only the shot file. Use string codes in order. Keep img empty. Refer to existing assets by @name in text. Do not include a project wrapper."
-        : "只生成分镜文件，code 用顺序编号字符串，img 留空。在 text 中用 @资产名 关联已有资产。不要添加 project 外层。",
-    JSON.stringify(sample, null, 2),
-  ].join("\n\n");
+  const rules = en
+    ? [
+        project
+          ? "Generate a complete LOYO Storyboard project from the user's brief. Set format to 'framecut' and version to 2. The root keys are format, version, project and pictures."
+          : "Generate a LOYO Storyboard shot list from the user's script. Set format to 'loyo-shots' and version to 1. The root keys are format, version, name, cols and shots. Do not include a project wrapper.",
+        "Return one valid JSON object only. Use double quotes, no Markdown, comments, trailing commas or explanations. Replace all example content with user material. Do not invent image links or binary data.",
+        "Use a nonempty string for name. cols is an array of unique nonempty custom column names, or [] by default. For each column add a string field named c_ followed by the exact column name to every shot. Use an empty string for missing values.",
+        "shots must contain at least one shot in story order. Each shot has scale (framing), text (visible action and dialogue) and prompt (additional camera, lighting and sound directions) as strings. sec is an integer from 1 to 3600. Check the requested total duration.",
+        project
+          ? "Inside project include name, ratio (aspect ratio string, default 16:9), brief (string), cols, shots, assets, notes and items. Set items to [] and root pictures to {}. Omit image fields. Use unique string IDs for shots, assets and notes. Each asset needs id, type (角色, 场景 or 道具), name and text. Mention assets as @name in shot text and put their existing IDs in refs. Notes require id, title and text, with optional sid pointing to an existing shot. Use [] for empty assets, notes or refs."
+          : "Set img to an empty string. Use sequential string codes starting at 01 with custom false, or custom true for user-defined codes. Use @name in text only for assets the user identifies. Do not generate asset IDs.",
+        "Check all field types and references before returning JSON. Example structure only:",
+      ]
+    : [
+        project
+          ? "根据用户需求生成可导入乐悦分镜的完整项目。根对象只含 format、version、project、pictures。format 固定为字符串 “framecut”，version 固定为数字 2。"
+          : "根据用户剧本生成可导入乐悦分镜的分镜列表。根对象只含 format、version、name、cols、shots。format 固定为字符串 “loyo-shots”，version 固定为数字 1。不要添加 project 外层。",
+        "只输出一个合法 JSON 对象。键名和字符串用英文双引号，正确转义引号和换行。禁止 Markdown、注释、尾逗号和解释文字。根据用户需求替换全部示例内容，不编造图片地址或编码。",
+        "name 为非空名称字符串。cols 是自定义列名数组，列名为非空且不重复的字符串，默认 []。每个镜头都要为每列添加 c_ 加原列名的字符串字段，无内容填空字符串。",
+        "shots 按叙事顺序排列，至少一个镜头。每个镜头包含字符串 scale（景别）、text（画面动作与对白）、prompt（补充运镜、光影与声音要求）。sec 为 1 至 3600 的整数秒，按用户指定的总时长核对。",
+        project
+          ? "project 内必须包含 name、ratio（画幅字符串，默认 16:9）、brief（创作简述字符串）、cols、shots、assets、notes、items。items 填 []，根对象 pictures 填 {}，省略图片字段。分镜、资产和笔记各有唯一字符串 id。资产含 id、type（角色、场景或道具）、name 和 text。镜头 text 中用 @资产名，refs 填对应的已有资产 id 数组。笔记含 id、title、text，可用 sid 关联已有镜头 id。没有资产、笔记或引用时，assets、notes、refs 填 []。"
+          : "每个镜头的 img 填空字符串。code 从 01 开始按顺序编号，使用字符串，custom 填布尔值 false。若用户指定镜号则保留原镜号并将 custom 设为 true。只在 text 中用 @资产名 引用用户提供的已有资产，不生成资产 id。",
+        "输出前检查 JSON 可解析、字段类型正确、引用有效。以下示例仅用于说明结构：",
+      ];
+  return (
+    rules.map((rule, i) => i + 1 + ". " + rule).join("\n\n") +
+    "\n\n" +
+    JSON.stringify(example(kind, en), null, 2)
+  );
 }

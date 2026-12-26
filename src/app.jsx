@@ -1,4 +1,4 @@
-import { buildInstruction, defaultInstruction } from "./jsonPrompts.mjs";
+import { buildInstruction } from "./jsonPrompts.mjs";
 import { AISettings, GenerateButton, useImages } from "./ShotGeneration.jsx";
 import { Sparkles, Github, Globe, ArrowUpRight } from "lucide-react";
 import {
@@ -199,7 +199,7 @@ const oldIntro = [
   "01  Menu and help\nClick the yellow clapperboard at top left to create, open or export a project. Click ? at top right to return to this guide.\nSlide two fingers to pan, pinch to zoom or hold Space and drag.",
 ];
 const guideIntro = {
-  zh: "01  项目菜单\n点击左上角的黄色场记板，新建、打开或导出项目。在设置中调整项目、偏好、AI 和生成提示词。\n双指滑动平移，捏合缩放。也可按住空格拖动画板。",
+  zh: "01  项目菜单\n点击左上角的黄色场记板，新建、打开或导出项目。在设置中调整项目、偏好和 AI，复制 Agent 输出规则。\n双指滑动平移，捏合缩放。也可按住空格拖动画板。",
   en: "01  Project menu\nClick the yellow clapperboard to create, open or export a project. Open Settings for project options, preferences, AI and prompts.\nSlide two fingers to pan, pinch to zoom or hold Space and drag.",
 };
 function demo() {
@@ -6494,90 +6494,49 @@ async function exportProject(p) {
     close();
   }
 }
-function JsonPromptEditors({ p }) {
+function JsonRules() {
   const t = (zh, en) => (english ? en : zh);
   const [preview, show] = S("");
-  const [custom, setCustom] = S(() => {
-    try {
-      return (
-        JSON.parse(
-          localStorage.getItem("framecut.jsonInstructions.v1") || "{}",
-        ) || {}
-      );
-    } catch {
-      return {};
-    }
-  });
-  function change(key, value) {
-    const next = { ...custom };
-    if (value === undefined) delete next[key];
-    else next[key] = value;
-    setCustom(next);
-    try {
-      localStorage.setItem(
-        "framecut.jsonInstructions.v1",
-        JSON.stringify(next),
-      );
-    } catch {
-      message.error(
-        t(
-          "本地保存失败，请先复制提示词",
-          "Storage unavailable. Copy the prompt before closing.",
-        ),
-      );
-    }
-  }
   return (
-    <div className="jsonEditors">
+    <div className="jsonRules">
       <p>
         {t(
-          "编辑内容自动保存在当前浏览器。复制时会附加项目名称、画幅、创作简述和对应的 JSON 格式。分镜提示词还会附加资产名称。",
-          "Edits are saved in this browser. Copy includes the project name, ratio, brief and matching JSON format. Shot prompts also include asset names.",
+          "把对应的规则和你的剧本或需求一起发给 Agent。规则只规定 JSON 输出格式，不包含当前项目内容。",
+          "Send the rules and your script or brief to the agent. These rules specify the JSON format without including current project data.",
         )}
       </p>
       {["project", "shots"].map((kind) => {
-        const project = kind === "project",
-          key = language + "." + kind;
+        const project = kind === "project";
         const label = project
           ? t("项目生成提示词", "Project generation prompt")
           : t("分镜生成提示词", "Shot generation prompt");
-        const value = custom[key] ?? defaultInstruction(kind, english);
-        const output = buildInstruction(kind, value, p, english);
+        const output = buildInstruction(kind, english);
         return (
           <div className="jsonBlock" key={kind}>
             <div className="row">
-              <label htmlFor={"json-" + kind}>{label}</label>
+              <strong>{label}</strong>
               <code>{project ? "framecut v2" : "loyo-shots v1"}</code>
             </div>
             <p>
               {project
                 ? t(
-                    "生成完整项目，通过「打开项目」导入。",
-                    "Import the complete file with Open project.",
+                    "生成含项目信息、资产、分镜和笔记的完整 JSON，通过「打开项目」导入。",
+                    "Generate a complete JSON file with project details, assets, shots and notes. Import via Open project.",
                   )
                 : t(
-                    "仅生成分镜，通过「分镜脚本 → 导入 / 导出」导入。",
-                    "Import the shots in Shot list → Import / Export.",
+                    "仅生成分镜列表 JSON，通过「分镜脚本 → 导入 / 导出」导入。",
+                    "Generate only the shot list JSON. Import via Shot list → Import / Export.",
                   )}
             </p>
-            <I.TextArea
-              id={"json-" + kind}
-              rows={4}
-              value={value}
-              onChange={(e) => change(key, e.target.value)}
-            />
             <div className="jsonActions">
-              <Popconfirm
-                title={t("恢复这条提示词的默认内容？", "Restore this prompt?")}
-                onConfirm={() => change(key, undefined)}
+              <B
+                type="text"
+                aria-expanded={preview === kind}
+                onClick={() => show(preview === kind ? "" : kind)}
               >
-                <B type="text" disabled={custom[key] === undefined}>
-                  {t("恢复默认", "Reset")}
-                </B>
-              </Popconfirm>
-              <span className="grow" />
-              <B type="text" onClick={() => show(preview === kind ? "" : kind)}>
-                {preview === kind ? t("收起", "Hide") : t("预览", "Preview")}
+                {preview === kind
+                  ? t("收起规则", "Hide rules")
+                  : t("查看规则", "View rules")}
               </B>
               <B
                 icon={<Copy />}
@@ -6585,30 +6544,24 @@ function JsonPromptEditors({ p }) {
                 onClick={async () => {
                   try {
                     await navigator.clipboard.writeText(output);
-                    message.success(tr("已复制提示词"));
+                    message.success(
+                      t("已复制 Agent 输出规则", "Agent rules copied"),
+                    );
                   } catch {
                     show(kind);
                     message.warning(
                       t(
-                        "请从预览中手动复制",
-                        "Copy manually from the preview.",
+                        "请选中下方规则手动复制",
+                        "Select and copy the rules below.",
                       ),
                     );
                   }
                 }}
               >
-                {tr("复制提示词")}
+                {t("复制规则", "Copy rules")}
               </B>
             </div>
-            {preview === kind && (
-              <I.TextArea
-                aria-label={label + t("预览", " preview")}
-                readOnly
-                rows={9}
-                value={output}
-                onFocus={(e) => e.target.select()}
-              />
-            )}
+            {preview === kind && <pre>{output}</pre>}
           </div>
         );
       })}
@@ -6694,34 +6647,36 @@ function SettingsDialog({
         </div>
         <div className="fcPane" ref={pane}>
           <h3>{pages.find(([key]) => key === page)[1]}</h3>
-          <section hidden={page !== "project"}>
-            <div className="fcBasics">
+          <div className="fcForm" hidden={page !== "project"}>
+            <div className="fcScroll">
+              <div className="fcBasics">
+                {field(
+                  tr("项目名称"),
+                  <I
+                    value={d.name}
+                    onChange={(e) => put({ name: e.target.value })}
+                  />,
+                )}
+                {field(
+                  tr("默认画幅"),
+                  <Select
+                    value={d.ratio}
+                    options={opts(ratios)}
+                    onChange={(ratio) => put({ ratio })}
+                  />,
+                )}
+              </div>
+              <ProjectForm {...{ all, d, put }} />
               {field(
-                tr("项目名称"),
-                <I
-                  value={d.name}
-                  onChange={(e) => put({ name: e.target.value })}
-                />,
-              )}
-              {field(
-                tr("默认画幅"),
-                <Select
-                  value={d.ratio}
-                  options={opts(ratios)}
-                  onChange={(ratio) => put({ ratio })}
+                tr("创作简述"),
+                <I.TextArea
+                  rows={3}
+                  value={d.brief || ""}
+                  onChange={(e) => put({ brief: e.target.value })}
                 />,
               )}
             </div>
-            <ProjectForm {...{ all, d, put }} />
-            {field(
-              tr("创作简述"),
-              <I.TextArea
-                rows={3}
-                value={d.brief || ""}
-                onChange={(e) => put({ brief: e.target.value })}
-              />,
-            )}
-            <div className="row fcFooter">
+            <div className="fcFooter">
               <Popconfirm
                 title={tr("删除项目及全部内容？")}
                 okText={tr("删除")}
@@ -6738,14 +6693,15 @@ function SettingsDialog({
                   {t("删除项目", "Delete project")}
                 </B>
               </Popconfirm>
-              <span className="grow" />
-              <B onClick={cancel}>{tr("取消")}</B>
-              <B type="primary" onClick={saveProject}>
-                {tr("保存")}
-              </B>
+              <div className="fcButtons">
+                <B onClick={cancel}>{tr("取消")}</B>
+                <B type="primary" onClick={saveProject}>
+                  {tr("保存")}
+                </B>
+              </div>
             </div>
-          </section>
-          <section hidden={page !== "preferences"}>
+          </div>
+          <div hidden={page !== "preferences"}>
             <div className="projectPreferences">
               <div>
                 <span>
@@ -6773,11 +6729,11 @@ function SettingsDialog({
                 />
               </div>
             </div>
-          </section>
-          <section hidden={page !== "ai"}>
+          </div>
+          <div className="fcForm" hidden={page !== "ai"}>
             <AISettings english={english} close={cancel} />
-          </section>
-          {page === "prompts" && <JsonPromptEditors p={d} />}
+          </div>
+          {page === "prompts" && <JsonRules />}
         </div>
       </div>
     </Modal>

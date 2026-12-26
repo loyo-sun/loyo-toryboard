@@ -46,7 +46,7 @@ Use LOYO Storyboard to plan short films, ads and AI video sequences. Video rende
 | Move the shared prompt library | JSON | Export and import it separately from **Prompt library** |
 | Share a canvas snapshot | JPG | Includes content outside the viewport |
 
-In **Settings → Prompts**, edit, preview or copy a full project JSON prompt or a shot list JSON prompt. Templates are saved in this browser. Copying adds the current brief, project name, aspect ratio and file format. Shot prompts also include asset names.
+In **Settings → Prompts**, copy the read-only agent rules for a project or shot list. Send them with your brief or script. The rules contain a JSON example and no current project data.
 
 ## Keyboard shortcuts
 
