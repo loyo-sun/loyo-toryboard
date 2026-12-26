@@ -1,3 +1,4 @@
+import { clearBrowserKeys, clearProjects } from "./appCache.mjs";
 import { buildInstruction } from "./jsonPrompts.mjs";
 import { AISettings, GenerateButton, useImages } from "./ShotGeneration.jsx";
 import { Sparkles, Github, Globe, ArrowUpRight } from "lucide-react";
@@ -6308,6 +6309,38 @@ function Note({ d, put, p }) {
 }
 
 let db;
+let resetting = false;
+const resetNotice = "framecut.reset";
+function reloadAfterReset() {
+  resetting = true;
+  db?.close();
+  try {
+    clearBrowserKeys(sessionStorage);
+  } finally {
+    window.location.reload();
+  }
+}
+window.addEventListener("storage", (event) => {
+  if (event.key === resetNotice && event.newValue && !resetting)
+    reloadAfterReset();
+});
+
+async function resetApp() {
+  if (resetting) return;
+  resetting = true;
+  try {
+    await clearProjects(db);
+    clearBrowserKeys(localStorage);
+    clearBrowserKeys(sessionStorage);
+    // Notify other tabs without leaving a reset flag in browser storage.
+    localStorage.setItem(resetNotice, "1");
+    localStorage.removeItem(resetNotice);
+    reloadAfterReset();
+  } catch (error) {
+    resetting = false;
+    throw error;
+  }
+}
 async function boot() {
   let data;
   try {
@@ -6356,6 +6389,7 @@ async function boot() {
   );
 }
 async function persist(all) {
+  if (resetting) return;
   if (!db) {
     localStorage.framecut = JSON.stringify(all);
     return;
@@ -6568,6 +6602,72 @@ function JsonRules() {
     </div>
   );
 }
+function ClearAppCache() {
+  const t = (zh, en) => (english ? en : zh);
+  const [dialog, holder] = Modal.useModal();
+  function confirmReset() {
+    dialog.confirm({
+      centered: true,
+      zIndex: 1800,
+      title: t(
+        "删除应用缓存及全部本地项目？",
+        "Delete app cache and all local projects?",
+      ),
+      content: (
+        <div>
+          <p>
+            {t(
+              "此操作会永久删除当前浏览器中本站的所有项目、分镜、画板、素材、笔记、自定义提示词库、偏好设置和 AI 配置（含会话密钥）。",
+              "This permanently removes all projects, shots, canvases, assets, notes, custom prompts, preferences and AI settings, including session keys, for this site in this browser.",
+            )}
+          </p>
+          <p>
+            {t(
+              "请先分别导出项目和提示词库。删除后无法撤销，已导出的文件不受影响。打开的乐悦分镜标签页将重新加载并恢复示例项目。",
+              "Export your projects and prompt library separately first. This cannot be undone. Exported files are unaffected. Open storyboard tabs will reload with the demo project.",
+            )}
+          </p>
+        </div>
+      ),
+      okText: t("确认删除", "Delete all data"),
+      cancelText: tr("取消"),
+      okButtonProps: { danger: true },
+      focusable: { autoFocusButton: "cancel" },
+      onOk: async () => {
+        try {
+          await resetApp();
+        } catch (err) {
+          message.error(
+            t(
+              "未能完整清除应用数据，请检查浏览器存储权限后重试。",
+              "Could not clear all app data. Check browser storage permissions and retry.",
+            ),
+          );
+          throw err;
+        }
+      },
+    });
+  }
+  return (
+    <div>
+      <span>
+        <Trash2 />
+        {t("本地数据", "Local data")}
+      </span>
+      <B danger onClick={confirmReset}>
+        {t("删除应用缓存", "Delete app cache")}
+      </B>
+      <small style={{ flexBasis: "100%", opacity: 0.75 }}>
+        {t(
+          "将同时删除所有本地项目和设置，请先导出备份。",
+          "This also deletes all local projects and settings. Export a backup first.",
+        )}
+      </small>
+      {holder}
+    </div>
+  );
+}
+
 function SettingsDialog({
   p,
   all,
@@ -6728,6 +6828,7 @@ function SettingsDialog({
                   onChange={Style}
                 />
               </div>
+              <ClearAppCache />
             </div>
           </div>
           <div className="fcForm" hidden={page !== "ai"}>

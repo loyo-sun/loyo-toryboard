@@ -1,74 +1,92 @@
-<p align="center"><img src="public/icon.svg" width="84" height="84" alt="LOYO Storyboard"></p>
+<p align="center"><img src="public/icon.svg" width="76" alt="乐悦分镜"></p>
 <h1 align="center">乐悦分镜 · LOYO Storyboard</h1>
-<p align="center"><strong>AI 视频产前工具｜头脑风暴｜分镜脚本｜资源管理｜提示词管理</strong></p>
-<p align="center"><a href="README.md">English</a> · 简体中文</p>
-<p align="center">
-  <a href="https://github.com/loyo-sun/loyo-toryboard/actions/workflows/ci.yml"><img alt="Build" src="https://github.com/loyo-sun/loyo-toryboard/actions/workflows/ci.yml/badge.svg"></a>
-  <img alt="Version" src="https://img.shields.io/github/package-json/v/loyo-sun/loyo-toryboard">
-  <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-blue"></a>
-  <img alt="Node.js 22+" src="https://img.shields.io/badge/Node.js-22%2B-43853d">
-  <img alt="GitHub release asset downloads" src="https://img.shields.io/github/downloads/loyo-sun/loyo-toryboard/total?label=release%20downloads">
-</p>
-<p align="center"><strong><a href="https://lyfj.vercel.app/">打开乐悦分镜 ↗</a></strong> · <a href="https://loyo.work/">我的主页</a> · <a href="#常用快捷键">快捷键</a> · <a href="https://github.com/loyo-sun/loyo-toryboard/issues">反馈问题</a></p>
+<p align="center">在浏览器里整理参考图、拆解剧本，按镜头时长预演整支片子。</p>
+<p align="center"><a href="README.md">English</a> · <strong>简体中文</strong></p>
+<p align="center"><a href="https://lyfj.vercel.app/"><strong>打开乐悦分镜 ↗</strong></a> · <a href="#用-agent-生成可导入的-json">Agent 规则</a> · <a href="#备份与清除本地数据">数据备份</a> · <a href="#本地运行">本地运行</a> · <a href="https://github.com/loyo-sun/loyo-toryboard/issues">反馈问题</a></p>
+<p align="center"><a href="https://github.com/loyo-sun/loyo-toryboard/actions/workflows/ci.yml"><img src="https://github.com/loyo-sun/loyo-toryboard/actions/workflows/ci.yml/badge.svg" alt="持续集成"></a> <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT"></a></p>
 
-![「海岸列车」故事板，8 个镜头，总时长 32 秒](docs/screenshots/storyboard-zh.jpg)
+![海岸列车故事板，8 个镜头共 32 秒](docs/screenshots/storyboard-zh.jpg)
 
-**第一次使用**　打开[乐悦分镜](https://lyfj.vercel.app/)，在左上角的黄色场记板菜单中选择「故事板」。点击「海岸列车」任意卡片左下角的 ▶，从这一镜开始看。点击画面内容、景别或时长即可暂停修改，修改会同步到分镜脚本。体验示例无需 API Key。
+乐悦分镜是面向短片、广告和 AI 视频的开源前期制作工具。画板、分镜、资产和笔记共用一个项目。调整镜头顺序或时长后，可以立即放映，检查节奏和转场。日常编辑无需 API Key。
 
-## 从构思到放映
+## 先看一遍「海岸列车」
 
-- **头脑风暴**　把图片或纯文本粘贴到画板上，用曲线连接便签。将卡片转为分镜或资产，也能关联已有条目。
-- **分镜脚本**　按镜头整理画面、景别、时长和自定义列。选择哪些字段参与自动生成提示词，或关闭自动生成。输入 `/` 可检索五级提示词库中的动作、效果和节奏。
-- **资产**　为角色、场景和道具保存多张参考图。在画面内容中输入 `@` 引用资产，生成镜头画面时可一并使用。
-- **故事板**　用网格卡片查看全片，拖动调整顺序。放映时横幅采用上图下文，竖幅和正方形采用左图右文。可按项目选择显示字段，也可隐藏全部文字。
-- **制作笔记**　在单栏 Markdown 编辑器里记录修改意见，用 `@` 关联角色或镜头，在列表和瀑布流之间切换。
+1. [打开应用](https://lyfj.vercel.app/)，点击左上角的黄色场记板，选择 **故事板**。
+2. 点击任意卡片左下角的 ▶，从这一镜开始放映。点击时长暂停，把这一镜改为 5 秒，再试着读一遍旁白，看看时间是否足够。
+3. 切到 **分镜脚本**，找到刚才的镜头。时长已同步，可以继续修改画面描述或补充运镜要求。
 
-适合短片、广告和 AI 视频的前期策划。当前不提供视频渲染、多人实时协作或云端同步。
+准备自己的项目时，从场记板菜单选择 **新建项目**。建议先确定画幅，再开始拆镜。
 
-**换浏览器、换域名或清除站点数据前，请分别导出项目和提示词库。** 项目保存在当前浏览器和站点下，访问另一个域名时不会自动带过去。
+## 从参考图到分镜脚本
 
-### 在画板上整理想法
+| 工作区 | 可以做什么 |
+| --- | --- |
+| 头脑风暴 | 粘贴图片和文字，用连线梳理顺序。把卡片转为分镜或资产，也可以关联已有条目。 |
+| 分镜脚本 | 设置镜号、景别、时长和自定义列。选择哪些字段参与提示词生成，输入 `/` 查找动作、效果和节奏。 |
+| 故事板 | 拖动卡片调整顺序，选择放映时显示的字段，或隐藏文字只看画面。 |
+| 资产 | 为角色、场景和道具保存多张参考图。在画面描述中输入 `@` 引用已有资产。 |
+| 笔记 | 编辑 Markdown 制作笔记，用 `@` 关联角色或镜头，按列表或瀑布流浏览。 |
 
-![头脑风暴画板中的便签、连接线和参考图](docs/screenshots/canvas-zh.jpg)
+<details>
+<summary>查看画板和分镜脚本截图</summary>
 
-### 为每个镜头准备提示词
+![画板上的便签、连线与参考图](docs/screenshots/canvas-zh.jpg)
 
-![分镜脚本中的景别、时长、关联资产和提示词](docs/screenshots/shots-zh.jpg)
+![分镜脚本中的画面、时长与提示词](docs/screenshots/shots-zh.jpg)
 
-## 导出与交接
+</details>
 
-| 用途 | 格式 | 使用说明 |
+## 用 Agent 生成可导入的 JSON
+
+进入 **场记板 → 设置 → 提示词**，选择 **查看规则** 或 **复制规则**。这里提供两套只读的输出规范，包含字段、类型和 JSON 示例。复制时不附带当前项目内容。
+
+| 目标 | 复制哪套规则 | 拿到 JSON 后 |
 | --- | --- | --- |
-| 迁移整个项目 | JSON | 内嵌图片，在「打开项目」中导入 |
-| 与 AI 或其他工具交换分镜 | JSON | 先导出空模板，按模板规范填写。导入时追加到现有镜头之后 |
-| 审阅、打印或交给团队编辑 | PDF、Excel | 可选导出字段，画面按比例缩放。只有本工具导出的原始 PDF 可回导，批注不会导入 |
-| 复用角色与场景 | JSON、CSV | 多图资产请选 JSON，导入页可下载模板 |
-| 迁移跨项目提示词库 | JSON | 从「提示词库」单独导出和导入 |
-| 分享整张画板 | JPG | 包含当前视口以外的画板内容 |
+| 从剧本创建完整项目 | 项目生成提示词 · `framecut` v2 | 在 **打开项目** 中导入，包含项目信息、资产、分镜和笔记。 |
+| 给现有项目增加镜头 | 分镜生成提示词 · `loyo-shots` v1 | 在 **分镜脚本 → 导入 / 导出 → 导入分镜** 中预览并确认追加。保留已有镜头。 |
 
-在「设置 → 提示词」中查看或复制完整项目、分镜列表的 Agent 输出规则。将规则和创作需求一起发给 Agent。规则包含 JSON 示例，不附加当前项目数据。
+将规则和剧本一起发给你使用的 Agent。比如，复制分镜规则后，附上这段需求：
+
+> 把清晨列车进站、乘客抬头、车门打开拆成三个镜头，总时长 12 秒。已有角色叫林夏，请在画面描述中用 @林夏 引用她。增加「环境音」一列。只输出符合规则的 JSON。
+
+将返回的 JSON 对象保存为 UTF-8 编码的 `.json` 文件，按上表导入。若需要关联现有资产，请在需求中提供准确名称。**提示词库** 则用于整理每个镜头可复用的词条，可从场记板菜单单独打开。
+
+## 设置与可选生图
+
+点击 **场记板 → 设置**，默认打开 **项目设置**。这里可以修改名称、封面、画幅和创作简述，也能从其他项目复制资产。**偏好设置** 提供语言、明暗风格和本地数据管理。
+
+要生成单张镜头画面，在 **AI 设置** 填入可信的 OpenAI Images 兼容接口地址、模型名和 API Key。服务需允许浏览器跨域请求。在分镜中选择 **生成画面**，有参考图时使用 `/images/edits`，无参考图时使用 `/images/generations`。
+
+浏览器会直接向所选服务商发送密钥、提示词、画幅和引用的资产信息，可能产生费用。接口地址和模型保存在本地，密钥仅保存在当前标签页会话中，不随项目导出。请使用限额密钥，用完后可在 **AI 设置** 中单独清除配置。
+
+## 备份与清除本地数据
+
+项目保存在当前浏览器、当前站点的 IndexedDB 中。换设备、浏览器或域名时需要手动迁移。应用不提供云同步、多人实时协作或视频渲染。
+
+> [!WARNING]
+> **删除应用缓存会永久删除全部本地项目。** 请先逐个执行 **导出项目**，再单独导出 **提示词库**。确认备份可用后，进入 **设置 → 偏好设置 → 删除应用缓存**。选择取消会保留数据。确认删除会清空本站的项目、素材、笔记、自定义提示词库、偏好与 AI 配置，并重新加载已打开的乐悦分镜标签页，恢复示例项目。已导出的文件不受影响。
+
+| 交接内容 | 推荐格式 |
+| --- | --- |
+| 完整项目备份 | 项目 JSON，内嵌图片。恢复时从「打开项目」导入。 |
+| 跨项目提示词库 | 独立 JSON，从「提示词库」导入。 |
+| 分镜审阅与交付 | PDF 或 Excel，可选择字段。回导 PDF 需使用本工具导出的原文件。 |
+| 角色、场景和道具 | JSON 或 CSV，保留多张图片请选择 JSON。 |
+| 整张画板 | JPG，包含视口外的内容。 |
 
 ## 常用快捷键
 
 | 操作 | Windows / Linux | macOS |
 | --- | --- | --- |
-| 新建项目 | `Ctrl + Alt + N` | `⌘ + ⌥ + N` |
-| 打开项目 | `Ctrl + Alt + O` | `⌘ + ⌥ + O` |
-| 导出项目 | `Ctrl + Alt + S` | `⌘ + ⌥ + S` |
-| 提示词库 | `Ctrl + Alt + T` | `⌘ + ⌥ + T` |
-| 切换五个工作区 | `Ctrl + 1–5` | `⌘ + 1–5` |
+| 新建、打开、导出项目 | `Ctrl + Alt + N / O / S` | `⌘ + ⌥ + N / O / S` |
+| 打开提示词库 | `Ctrl + Alt + T` | `⌘ + ⌥ + T` |
+| 按上表顺序切换五个工作区 | `Ctrl + 1–5` | `⌘ + 1–5` |
 
-如果浏览器或系统占用了组合键，可通过左上角的项目菜单操作。
+如果快捷键被系统或浏览器占用，请用场记板菜单。
 
-## 可选功能 · 生成镜头画面
+## 本地运行
 
-1. 在「设置 → AI 设置」中填写可信的 OpenAI Images 兼容接口 URL（如 `https://api.openai.com/v1`）、API Key 和模型名称，保存配置。服务需支持浏览器跨域请求。
-2. 在分镜中用 `@` 引用资产，点击「生成画面」。浏览器直接向服务商发送提示词、画幅和引用资产信息。有参考图时通过 `/images/edits` 上传 `image[]`，无图时调用 `/images/generations`。成功后替换画面，可撤销。
-3. URL 和模型名保存在本地。密钥只保存在当前标签页会话中，不随项目导出。同源网页脚本可以读取密钥，请使用可信设备和限额密钥，用完可清除配置。服务商可能收取费用。
-
-## 本地开发快速开始
-
-准备桌面浏览器、Node.js 22 或更高版本和 npm。本地编辑无需数据库、Docker 或 API 密钥，仅生图需要 API 密钥。
+需要 Node.js 22 或更高版本及 npm。推荐使用桌面浏览器。
 
 ```sh
 git clone https://github.com/loyo-sun/loyo-toryboard.git
@@ -77,43 +95,7 @@ npm ci
 npm run dev
 ```
 
-打开 [本地应用](http://127.0.0.1:5173)。修改 JavaScript 后刷新页面，修改静态资源后重启开发服务。
-
-### 试做一个镜头
-
-1. 点击「项目菜单 → 新建项目」，项目名填写「海岸」，保留 16:9 画幅，项目简介留空。
-2. 按 **S** 新建便签，输入「列车驶入车站。」后按 **Esc**，选中便签并转为分镜。
-3. 将景别设为「远景」，时长设为 5 秒。中文界面下，不添加补充词时，复制得到的提示词如下。
-
-```text
-海岸，16:9，远景，5 秒，列车驶入车站。
-```
-
-## 配置
-
-| 项目 | 默认值 | 是否必填 | 修改位置 |
-| --- | --- | --- | --- |
-| 语言 | 浏览器中文时显示中文，其余显示英文 | 否 | 设置 → 偏好设置 → 语言 |
-| 风格 | 自动跟随系统 | 否 | 设置 → 偏好设置 → 风格 |
-| 项目画幅 | 16:9 | 否 | 设置 → 项目设置 |
-| 启动页面 | 首次进入画板，之后恢复各项目上次页面 | 否 | 切换工作区 |
-| 提示词库 | 内置动作、效果、节奏 | 否 | 菜单 → 提示词库 |
-| 构建目录 | dist/ | 是，已配置 | scripts/build.mjs 和 vercel.json |
-
-无需配置环境变量。详见[操作、迁移与部署指南](docs/guide.md)。
-
-## 项目结构
-
-画板、分镜脚本、故事板、资产和笔记共享同一份项目数据。React 负责界面交互，IndexedDB 在本地保存项目，偏好设置和独立提示词库由浏览器保存。esbuild 将应用打包成可静态托管的文件。
-
-| 目录 | 内容 |
-| --- | --- |
-| `src/` | 工作区界面、画板缩放逻辑和翻译 |
-| `public/` | HTML、样式与示例图片 |
-| `scripts/` | 生产构建脚本 |
-| `tests/` | Node.js 回归测试 |
-
-## 开发与贡献
+访问 [本地应用](http://127.0.0.1:5173/)。修改静态资源后重启开发服务。发布前依次执行格式检查、测试和构建。
 
 ```sh
 npm run lint
@@ -121,10 +103,6 @@ npm test
 npm run build
 ```
 
-依次执行格式检查、单元测试和生产构建。分支、提交和合并请求规范见[贡献指南](CONTRIBUTING.md)，版本记录见[更新日志](CHANGELOG.md)。
+将生成的 `dist/` 目录部署到静态托管服务即可。仓库包含 [Vercel 配置](vercel.json)。应用使用 React、Ant Design 和 esbuild，日常编辑无需自建数据库或后端服务。
 
-## 协议与致谢
-
-采用 [MIT 协议](LICENSE)，允许商用、修改和再分发，复制或分发软件的重要部分时请保留版权和许可声明。第三方依赖遵循各自的协议。
-
-感谢 [React](https://react.dev/)、[Ant Design](https://ant.design/)、[Lucide](https://lucide.dev/)、[Tiptap](https://tiptap.dev/)、[pdf-lib](https://pdf-lib.js.org/) 和 [esbuild](https://esbuild.github.io/)。欢迎通过 [GitHub Issues](https://github.com/loyo-sun/loyo-toryboard/issues) 提交建议。
+[贡献指南](CONTRIBUTING.md) · [更新日志](CHANGELOG.md) · [MIT 许可](LICENSE) · [作者主页](https://loyo.work/)

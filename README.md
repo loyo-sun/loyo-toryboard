@@ -1,74 +1,92 @@
-<p align="center"><img src="public/icon.svg" width="84" height="84" alt="LOYO Storyboard"></p>
+<p align="center"><img src="public/icon.svg" width="76" alt="LOYO Storyboard"></p>
 <h1 align="center">LOYO Storyboard · 乐悦分镜</h1>
-<p align="center"><strong>Plan shots, build prompts and play through your story before generating video.</strong></p>
-<p align="center">English · <a href="README.zh-CN.md">简体中文</a></p>
-<p align="center">
-  <a href="https://github.com/loyo-sun/loyo-toryboard/actions/workflows/ci.yml"><img alt="Build" src="https://github.com/loyo-sun/loyo-toryboard/actions/workflows/ci.yml/badge.svg"></a>
-  <img alt="Version" src="https://img.shields.io/github/package-json/v/loyo-sun/loyo-toryboard">
-  <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-blue"></a>
-  <img alt="Node.js 22+" src="https://img.shields.io/badge/Node.js-22%2B-43853d">
-  <img alt="GitHub release asset downloads" src="https://img.shields.io/github/downloads/loyo-sun/loyo-toryboard/total?label=release%20downloads">
-</p>
-<p align="center"><strong><a href="https://lyfj.vercel.app/">Open LOYO Storyboard ↗</a></strong> · <a href="https://loyo.work/">My homepage</a> · <a href="#keyboard-shortcuts">Keyboard shortcuts</a> · <a href="https://github.com/loyo-sun/loyo-toryboard/issues">Report an issue</a></p>
+<p align="center">Gather references, break a script into shots and play through the timing in your browser.</p>
+<p align="center"><strong>English</strong> · <a href="README.zh-CN.md">简体中文</a></p>
+<p align="center"><a href="https://lyfj.vercel.app/"><strong>Open LOYO Storyboard ↗</strong></a> · <a href="#generate-importable-json-with-an-agent">Agent rules</a> · <a href="#back-up-or-reset-local-data">Backups</a> · <a href="#run-locally">Run locally</a> · <a href="https://github.com/loyo-sun/loyo-toryboard/issues">Report an issue</a></p>
+<p align="center"><a href="https://github.com/loyo-sun/loyo-toryboard/actions/workflows/ci.yml"><img src="https://github.com/loyo-sun/loyo-toryboard/actions/workflows/ci.yml/badge.svg" alt="CI"></a> <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT"></a></p>
 
-![Coastal Train storyboard with eight shots and a 32-second runtime](docs/screenshots/storyboard.jpg)
+![Eight shots from Coastal Train with a total runtime of 32 seconds](docs/screenshots/storyboard.jpg)
 
-**Try it in your browser.** [Open the app](https://lyfj.vercel.app/), click the yellow clapperboard at the top left and choose **Storyboard**. Press ▶ on any *Coastal Train* card to start there. Click the description, shot size or duration to pause and edit the shot. Changes carry over to the shot list. The example needs no API key.
+LOYO Storyboard is an open-source pre-production tool for short films, ads and AI video. The canvas, shot list, storyboard, assets and notes share one project. Change the order or duration of a shot, then play the sequence to check the pacing. Editing works without an API key.
 
-## From idea to playback
+## Try Coastal Train
 
-- **Canvas.** Paste images or plain text, connect notes with curves and turn a card into a shot or asset. You can also link it to an existing item.
-- **Shot list.** Plan framing, timing and custom fields. Choose which fields build the prompt or turn automatic composition off. Type `/` to search a five-level library of actions, effects and pacing.
-- **Assets.** Keep multiple references for each character, scene or prop. Type `@` in a description to link the asset and include it in optional image generation.
-- **Storyboard.** Drag cards to reorder the grid. During playback, captions appear below landscape frames and beside portrait or square frames. Choose which fields to display per project, or hide all text.
-- **Production notes.** Write in a single Markdown editor, mention characters or shots with `@` and browse summaries in a list or masonry layout.
+1. [Open the app](https://lyfj.vercel.app/), click the yellow clapperboard in the upper left and choose **Storyboard**.
+2. Press ▶ on any card to start playback there. Click the duration to pause, set the shot to five seconds and read a line of narration aloud. Does it fit?
+3. Switch to **Shot list**. The new duration is already there. Refine the action or add camera directions.
 
-Use LOYO Storyboard to plan short films, ads and AI video sequences. Video rendering, live collaboration and cloud sync are outside its scope.
+When you are ready to start your own sequence, choose **New project** from the clapperboard menu and set the aspect ratio.
 
-**Export the project and prompt library separately before changing browsers, switching domains or clearing site data.** Projects stay in the current browser profile and site origin.
+## From references to a shot list
 
-### Connect ideas on the canvas
+| Workspace | What you can do |
+| --- | --- |
+| Canvas | Paste images and text, connect ideas, then convert cards into shots or assets. You can also link cards to existing entries. |
+| Shot list | Set shot numbers, framing, duration and custom columns. Choose which fields build a prompt. Type `/` to search actions, effects and pacing cues. |
+| Storyboard | Drag cards to reorder shots. Choose which fields appear during playback or hide the text to focus on the frames. |
+| Assets | Keep multiple references for each character, location or prop. Type `@` in a shot description to link an asset. |
+| Notes | Write production notes in Markdown, mention characters or shots with `@` and browse a list or masonry layout. |
 
-![Connected notes and a reference photo on the brainstorming canvas](docs/screenshots/canvas.jpg)
+<details>
+<summary>See the canvas and shot list</summary>
 
-### Prepare a prompt for each shot
+![Connected notes and reference images on the canvas](docs/screenshots/canvas.jpg)
 
-![Shot list showing framing, duration, linked assets and prompts](docs/screenshots/shots.jpg)
+![Shot list with frames, durations and prompts](docs/screenshots/shots.jpg)
 
-## Export and handoff
+</details>
 
-| Goal | Format | What to know |
+## Generate importable JSON with an agent
+
+Open **Clapperboard → Settings → Prompts**. Choose **View rules** or **Copy rules**. Each read-only set of instructions specifies the fields, types and an example JSON object. The copied rules contain no data from your current project.
+
+| Goal | Rules to copy | Where to import |
 | --- | --- | --- |
-| Move the whole project | JSON | Images are embedded. Import the file from **Open project** |
-| Exchange shots with an AI assistant or another tool | JSON | Start with the blank template and follow its field rules. Imports append shots in file order |
-| Review, print or edit a shot list | PDF, Excel | Select columns and preserve image proportions. Only original PDFs exported by the app can be re-imported. Annotations are excluded |
-| Reuse characters and scenes | JSON, CSV | Choose JSON for multiple images. Templates are available in the import dialog |
-| Move the shared prompt library | JSON | Export and import it separately from **Prompt library** |
-| Share a canvas snapshot | JPG | Includes content outside the viewport |
+| Start a complete project from a script | Project generation prompt · `framecut` v2 | Use **Open project** to load project details, assets, shots and notes. |
+| Add shots to an existing sequence | Shot generation prompt · `loyo-shots` v1 | Use **Shot list → Import / Export → Import shots**. Preview and append the shots after the existing sequence. |
 
-In **Settings → Prompts**, copy the read-only agent rules for a project or shot list. Send them with your brief or script. The rules contain a JSON example and no current project data.
+Send the rules to your agent along with your script. For example, after copying the shot rules, add this brief:
+
+> Create three shots lasting 12 seconds in total. A train arrives at dawn, a passenger looks up, then the doors open. Use @Lin in the description to reference my existing character Lin. Add a Sound column. Return only JSON that follows the supplied rules.
+
+Save the returned object as a UTF-8 `.json` file and import it using the table above. Include exact asset names in your brief when you want to reference existing assets. The separate **Prompt library** in the clapperboard menu stores reusable phrases for individual shots.
+
+## Settings and optional image generation
+
+**Clapperboard → Settings** opens **Project settings** first. Edit the title, cover, aspect ratio and creative brief or copy assets from another project. **Preferences** controls the language, theme and local data.
+
+To generate a still frame, enter a trusted OpenAI Images compatible base URL, model name and API key in **AI settings**. The endpoint must allow browser requests via CORS. Generate a frame from a shot. The app uses `/images/edits` with reference images and `/images/generations` without them.
+
+Your browser sends the key, prompt, aspect ratio and referenced asset details directly to the provider. Charges may apply. The URL and model stay in local storage. The key stays in the current tab session and is excluded from project exports. Use a limited key and clear it separately in **AI settings** when finished.
+
+## Back up or reset local data
+
+Projects live in IndexedDB for the current browser profile and site origin. Moving to a different device, browser or domain requires a manual transfer. The app does not provide cloud sync, real-time collaboration or video rendering.
+
+> [!WARNING]
+> **Deleting the app cache permanently removes all local projects.** Use **Export project** for each project and export the **Prompt library** separately. Verify your backups before opening **Settings → Preferences → Delete app cache**. Cancel keeps your data. Confirming removes projects, assets, notes, custom prompts, preferences and AI settings for this site. Open storyboard tabs reload with the demo project. Files you already exported are unaffected.
+
+| What to share or preserve | Format |
+| --- | --- |
+| Full project backup | Project JSON with embedded images. Restore via **Open project**. |
+| Shared prompt library | Separate JSON file. Restore from **Prompt library**. |
+| Shot list for review | PDF or Excel with selected fields. PDF re-import requires the original file exported by this app. |
+| Characters, locations and props | JSON or CSV. Choose JSON to preserve multiple images. |
+| Entire canvas | JPG including content outside the viewport. |
 
 ## Keyboard shortcuts
 
 | Action | Windows / Linux | macOS |
 | --- | --- | --- |
-| New project | `Ctrl + Alt + N` | `⌘ + ⌥ + N` |
-| Open project | `Ctrl + Alt + O` | `⌘ + ⌥ + O` |
-| Export project | `Ctrl + Alt + S` | `⌘ + ⌥ + S` |
-| Prompt library | `Ctrl + Alt + T` | `⌘ + ⌥ + T` |
-| Switch workspaces | `Ctrl + 1–5` | `⌘ + 1–5` |
+| New, open or export project | `Ctrl + Alt + N / O / S` | `⌘ + ⌥ + N / O / S` |
+| Open prompt library | `Ctrl + Alt + T` | `⌘ + ⌥ + T` |
+| Switch workspaces in the order listed above | `Ctrl + 1–5` | `⌘ + 1–5` |
 
-If the browser or OS reserves a shortcut, use the clapperboard menu at the top left.
+Use the clapperboard menu if your browser or operating system captures a shortcut.
 
-## Optional shot image generation
+## Run locally
 
-1. In **Settings → AI settings**, enter a trusted OpenAI Images compatible base URL (for example `https://api.openai.com/v1`), API key and model name. Save settings. The endpoint must support browser CORS.
-2. Mention assets with `@` and click **Generate** on a shot. The browser sends the prompt, aspect ratio and mentioned asset details directly to the provider. Shots with reference images use `/images/edits` and multipart `image[]`. Other shots use `/images/generations`. The result replaces the shot image and can be undone.
-3. URL and model are stored locally. The key stays in tab session storage and is excluded from project exports. Browser scripts on this origin can access it. Use a limited key on a trusted device and clear settings after use. Provider fees may apply.
-
-## Quick start for local development
-
-Use a desktop browser and Node.js 22+ with npm. Editing requires no database, Docker or API key. Only image generation requires an API key.
+Use Node.js 22 or later and npm. A desktop browser is recommended.
 
 ```sh
 git clone https://github.com/loyo-sun/loyo-toryboard.git
@@ -77,43 +95,7 @@ npm ci
 npm run dev
 ```
 
-Open [localhost:5173](http://127.0.0.1:5173). Refresh after editing JavaScript. Restart the development server after changing static files.
-
-### Make one shot
-
-1. Choose **Project menu → New project**. Name it `Coast`, keep `16:9` and leave the brief empty.
-2. Press **S**, type `A train enters the station.` and press **Esc**. Select the note and convert it to a shot.
-3. Set the shot size to **Wide** and the duration to **5** seconds. With the English UI and no extra phrases, the copied prompt reads
-
-```text
-Coast, 16:9, Wide, 5 s, A train enters the station.
-```
-
-## Configuration
-
-| Setting | Default | Required | Where to change it |
-| --- | --- | --- | --- |
-| Language | Chinese for zh locales, English otherwise | No | Settings → Preferences → Language |
-| Theme | System | No | Settings → Preferences → Theme |
-| Project aspect ratio | 16:9 | No | Settings → Project settings |
-| Startup view | Canvas, then last view per project | No | Switch workspaces |
-| Prompt library | Built-in actions, effects and pacing | No | Menu → Prompt library |
-| Build output | dist/ | Yes, supplied | scripts/build.mjs and vercel.json |
-
-There are no required environment variables. See the [workflow, migration and deployment guide](docs/guide.md).
-
-## Architecture
-
-The React app edits a single project shared across the canvas, shot list, storyboard, assets and notes. IndexedDB stores projects locally. Browser storage also holds preferences and the independent prompt library. esbuild bundles the UI for static hosting.
-
-| Path | Purpose |
-| --- | --- |
-| `src/` | React workspaces, camera math and translations |
-| `public/` | HTML, styles and the example image sheet |
-| `scripts/` | Static production build |
-| `tests/` | Node.js regression tests |
-
-## Development
+Visit [the local app](http://127.0.0.1:5173/). Restart the development server after editing static assets. Before publishing, check formatting, run the tests and build the app.
 
 ```sh
 npm run lint
@@ -121,10 +103,6 @@ npm test
 npm run build
 ```
 
-These commands check formatting, run the unit tests and build `dist/`. See [Contributing](CONTRIBUTING.md) for branch, commit and pull request conventions and [Changelog](CHANGELOG.md) for release notes.
+Publish the generated `dist/` directory to a static host. The repository includes a [Vercel configuration](vercel.json). The app uses React, Ant Design and esbuild. Editing requires no separate database server or backend.
 
-## License and credits
-
-[MIT](LICENSE) permits commercial use, modification and redistribution. Keep the copyright and permission notices with copies or substantial portions. Third-party dependencies retain their own licenses.
-
-Built with [React](https://react.dev/), [Ant Design](https://ant.design/), [Lucide](https://lucide.dev/), [Tiptap](https://tiptap.dev/), [pdf-lib](https://pdf-lib.js.org/) and [esbuild](https://esbuild.github.io/). Questions and feedback are welcome in [GitHub Issues](https://github.com/loyo-sun/loyo-toryboard/issues).
+[Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [MIT license](LICENSE) · [Author](https://loyo.work/)
