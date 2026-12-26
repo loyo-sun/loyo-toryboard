@@ -97,6 +97,7 @@ import {
   Film,
   Check,
   Search,
+  ZoomIn,
 } from "lucide-react";
 import Markdown from "react-markdown";
 import { Switch } from "antd";
@@ -3162,6 +3163,7 @@ function Sheet({
   L,
   remove,
 }) {
+  const [previewShot, setPreviewShot] = S(null);
   const [editingImage, setEditingImage] = S(null);
   const imageShot = s.find((x) => x.id === editingImage);
   const scaleOptions = opts(scaleChoices(s));
@@ -3269,6 +3271,13 @@ function Sheet({
       }
     >
       {node}
+      {previewShot && (
+        <CardViewer
+          card={previewShot}
+          shotPreview
+          close={() => setPreviewShot(null)}
+        />
+      )}
       {imageShot && (
         <ShotImage
           editOnly
@@ -3434,11 +3443,19 @@ function Sheet({
                           <Pencil />
                         </button>
                       )}
+                      {has(x.img) && (
+                        <FrameZoom
+                          onPreview={() => setPreviewShot(x)}
+                          onEdit={() => open("shots", x)}
+                        />
+                      )}
                       <button
+                        type="button"
+                        className={has(x.img) ? "replaceFrame" : "centerFrame"}
                         title={tr("添加或替换画面")}
                         onClick={() => upload((img) => edit(x, { img }))}
                       >
-                        <Plus />
+                        {has(x.img) ? <ImagePlus /> : <Plus />}
                       </button>
                     </div>
                   </td>
@@ -3626,7 +3643,33 @@ async function copyCardImage(value, canDownload = true) {
   }
 }
 
-function CardViewer({ card, close }) {
+function FrameZoom({ onPreview, onEdit }) {
+  const pending = R(null);
+  E(() => () => clearTimeout(pending.current), []);
+  const label = english ? "View full image" : "查看大图";
+  return (
+    <button
+      type="button"
+      className="centerFrame zoomFrame"
+      aria-label={label}
+      title={label}
+      onClick={(e) => {
+        clearTimeout(pending.current);
+        // Let a double-click on the central control open the shot editor too.
+        if (e.detail === 0) onPreview();
+        else if (e.detail === 1) pending.current = setTimeout(onPreview, 320);
+      }}
+      onDoubleClick={(e) => {
+        e.stopPropagation();
+        clearTimeout(pending.current);
+        onEdit();
+      }}
+    >
+      <ZoomIn />
+    </button>
+  );
+}
+function CardViewer({ card, close, shotPreview = false }) {
   const [url, Url] = S(""),
     [actual, Actual] = S(false),
     [size, Size] = S("");
@@ -3648,7 +3691,17 @@ function CardViewer({ card, close }) {
       const blob = await (await fetch(url, { credentials: "omit" })).blob();
       if (!blob.type.startsWith("image/")) throw Error();
       const ext = blob.type.split("/")[1].split("+")[0].replace("jpeg", "jpg");
-      download(blob, tr("乐悦分镜-画板-") + card.id + "." + ext);
+      download(
+        blob,
+        (shotPreview
+          ? english
+            ? "Shot-"
+            : "乐悦分镜-分镜-"
+          : tr("乐悦分镜-画板-")) +
+          card.id +
+          "." +
+          ext,
+      );
     } catch {
       message.error(tr("无法下载图片，请检查图片来源"));
     }
@@ -3661,11 +3714,18 @@ function CardViewer({ card, close }) {
       title={tr("图片预览  ") + size}
       onCancel={close}
       footer={
-        <div className="row">
+        <div className="row frameViewerActions">
           <B onClick={() => Actual(!actual)}>
             {actual ? tr("适应窗口") : tr("原始尺寸")}
           </B>
           <div className="grow" />
+          <B
+            disabled={!size}
+            icon={<Copy />}
+            onClick={() => copyCardImage(card.img, false)}
+          >
+            {english ? "Copy image" : "复制图片"}
+          </B>
           <B
             disabled={!size}
             type="primary"
@@ -3680,7 +3740,7 @@ function CardViewer({ card, close }) {
       <div className={"photoStage" + (actual ? " actual" : "")}>
         {url && (
           <img
-            alt={card.text || tr("画板图片")}
+            alt={card.text || (shotPreview ? tr("画面") : tr("画板图片"))}
             src={url}
             onClick={() => Actual(!actual)}
             onLoad={(e) =>

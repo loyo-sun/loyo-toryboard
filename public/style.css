@@ -2683,7 +2683,8 @@ main.scriptPage {
 .sheet .cellpic button.generateFrame {
   top: auto;
   bottom: 5px;
-  transform: translateX(-50%);
+  left: 6px;
+  transform: none;
   width: max-content;
   height: 26px;
   display: inline-flex;
@@ -2704,8 +2705,41 @@ main.scriptPage {
   width: 14px;
   height: 14px;
 }
-.sheet .cellpic:has(.pic > svg) button:not(.generateFrame) {
-  top: 35%;
+.sheet .cellpic button.centerFrame {
+  opacity: 1;
+  pointer-events: auto;
+}
+.sheet .cellpic button.zoomFrame {
+  cursor: zoom-in;
+  color: white;
+  background: #18191d99;
+  border: 1px solid #ffffff70;
+}
+.sheet .cellpic button.zoomFrame:is(:hover, :focus-visible) {
+  background: #ffce43;
+  color: #18191d;
+}
+.sheet .cellpic button.replaceFrame {
+  inset: auto 6px 5px auto;
+  width: 28px;
+  height: 28px;
+  transform: none;
+}
+.frameViewerActions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+@media (max-width: 520px) {
+  .frameViewerActions {
+    gap: 4px;
+  }
+  .frameViewerActions .ant-btn {
+    padding-inline: 6px;
+    font-size: 12px;
+  }
+  .frameViewerActions .grow {
+    display: none;
+  }
 }
 @media (hover: none) {
   .sheet .cellpic button.generateFrame {
