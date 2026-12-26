@@ -3669,10 +3669,62 @@ function FrameZoom({ onPreview, onEdit }) {
     </button>
   );
 }
+function limitView([x, y, zoom], size, rect) {
+  if (Math.abs(zoom - 1) < 1e-8) return [0, 0, 1];
+  const fit = Math.min(rect.width / size.width, rect.height / size.height);
+  function clamp(offset, extent) {
+    const bound = Math.max(0, extent / 2);
+    return Math.max(-bound, Math.min(bound, offset));
+  }
+  return [
+    clamp(x, size.width * fit * zoom - rect.width),
+    clamp(y, size.height * fit * zoom - rect.height),
+    zoom,
+  ];
+}
 function CardViewer({ card, close, shotPreview = false }) {
   const [url, Url] = S(""),
-    [actual, Actual] = S(false),
-    [size, Size] = S("");
+    [size, Size] = S(null),
+    [camera, move] = S([0, 0, 1]);
+  const stage = R(null),
+    drag = R(null);
+  const [x, y, zoom] = camera;
+  const copyLabel = english ? "Copy image" : "复制图片";
+  const closeLabel = english ? "Close" : "关闭";
+  const fitLabel = tr("适应窗口");
+  const actualLabel = tr("原始尺寸");
+  const fit = () => move([0, 0, 1]);
+  E(() => {
+    const el = stage.current;
+    if (!el || !size) return;
+    function wheel(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      const rect = el.getBoundingClientRect();
+      const delta =
+        e.deltaY *
+        (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? rect.height : 1);
+      const factor = Math.exp(Math.max(-0.45, Math.min(0.45, -delta * 0.0025)));
+      move((prev) =>
+        limitView(
+          zoomCamera(
+            prev,
+            factor,
+            e.clientX - rect.left - rect.width / 2,
+            e.clientY - rect.top - rect.height / 2,
+          ),
+          size,
+          rect,
+        ),
+      );
+    }
+    el.addEventListener("wheel", wheel, { passive: false });
+    window.addEventListener("resize", fit);
+    return () => {
+      el.removeEventListener("wheel", wheel);
+      window.removeEventListener("resize", fit);
+    };
+  }, [size]);
   E(() => {
     let live = true;
     if (typeof card.img === "number")
@@ -3706,48 +3758,121 @@ function CardViewer({ card, close, shotPreview = false }) {
       message.error(tr("无法下载图片，请检查图片来源"));
     }
   }
+  function actualSize() {
+    if (!size) return;
+    const rect = stage.current.getBoundingClientRect();
+    const scale = Math.max(size.width / rect.width, size.height / rect.height);
+    move([0, 0, scale]);
+  }
+  function pointerDown(e) {
+    if (e.button !== 0 || !size) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    drag.current = { x: e.clientX, y: e.clientY, ox: x, oy: y, moved: false };
+  }
+  function pointerMove(e) {
+    const start = drag.current;
+    if (!start || !size) return;
+    const dx = e.clientX - start.x,
+      dy = e.clientY - start.y;
+    if (!start.moved && Math.hypot(dx, dy) < 4) return;
+    start.moved = true;
+    move(
+      limitView(
+        [start.ox + dx, start.oy + dy, zoom],
+        size,
+        stage.current.getBoundingClientRect(),
+      ),
+    );
+  }
   return (
     <Modal
       open
       centered
-      width="min(94vw,1600px)"
-      title={tr("图片预览  ") + size}
+      className="imageViewer"
+      width="96vw"
+      styles={{
+        container: { padding: 0, background: "transparent", boxShadow: "none" },
+        mask: { background: "rgba(12,14,18,.82)" },
+      }}
+      title={<span className="viewerTitle">{tr("图片预览  ")}</span>}
+      closable={false}
       onCancel={close}
-      footer={
-        <div className="row frameViewerActions">
-          <B onClick={() => Actual(!actual)}>
-            {actual ? tr("适应窗口") : tr("原始尺寸")}
-          </B>
-          <div className="grow" />
-          <B
-            disabled={!size}
-            icon={<Copy />}
-            onClick={() => copyCardImage(card.img, false)}
-          >
-            {english ? "Copy image" : "复制图片"}
-          </B>
-          <B
-            disabled={!size}
-            type="primary"
-            icon={<Download />}
-            onClick={saveImage}
-          >
-            {tr("下载大图")}
-          </B>
-        </div>
-      }
+      footer={null}
     >
-      <div className={"photoStage" + (actual ? " actual" : "")}>
+      <div
+        className="photoStage"
+        ref={stage}
+        onClick={(e) => {
+          if (e.target === e.currentTarget) close();
+        }}
+      >
         {url && (
           <img
             alt={card.text || (shotPreview ? tr("画面") : tr("画板图片"))}
             src={url}
-            onClick={() => Actual(!actual)}
+            draggable={false}
+            style={{
+              "--frame-ratio": size ? size.width / size.height : 1,
+              transform: `translate(${x}px, ${y}px) scale(${zoom})`,
+              cursor: zoom > 1 ? "grab" : zoom === 1 ? "zoom-in" : "zoom-out",
+            }}
             onLoad={(e) =>
-              Size(e.target.naturalWidth + " × " + e.target.naturalHeight)
+              Size({
+                width: e.target.naturalWidth,
+                height: e.target.naturalHeight,
+              })
             }
+            onPointerDown={pointerDown}
+            onPointerMove={pointerMove}
+            onPointerUp={(e) => {
+              if (drag.current && !drag.current.moved) {
+                if (zoom === 1) actualSize();
+                else fit();
+              }
+              drag.current = null;
+            }}
+            onLostPointerCapture={() => {
+              drag.current = null;
+            }}
           />
         )}
+      </div>
+      <div className="frameViewerActions">
+        <button
+          type="button"
+          title={zoom === 1 ? actualLabel : fitLabel}
+          aria-label={zoom === 1 ? actualLabel : fitLabel}
+          disabled={!size}
+          onClick={zoom === 1 ? actualSize : fit}
+        >
+          <Maximize2 />
+        </button>
+        <button
+          type="button"
+          title={copyLabel}
+          aria-label={copyLabel}
+          disabled={!size}
+          onClick={() => copyCardImage(card.img, false)}
+        >
+          <Copy />
+        </button>
+        <button
+          type="button"
+          title={tr("下载大图")}
+          aria-label={tr("下载大图")}
+          disabled={!size}
+          onClick={saveImage}
+        >
+          <Download />
+        </button>
+        <button
+          type="button"
+          title={closeLabel}
+          aria-label={closeLabel}
+          onClick={close}
+        >
+          <X />
+        </button>
       </div>
     </Modal>
   );

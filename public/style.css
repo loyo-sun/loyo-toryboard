@@ -2151,26 +2151,41 @@ aside,
 .canvas:focus {
   outline: none;
 }
+.imageViewer.ant-modal {
+  max-width: 96vw;
+  padding-bottom: 0;
+}
+.imageViewer .ant-modal-header {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+}
+.imageViewer .viewerTitle {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
 .photoStage {
-  height: min(72vh, calc(100vh - 175px));
-  overflow: auto;
-  background: #131517;
-  border-radius: 9px;
+  height: calc(96dvh - 54px);
+  overflow: hidden;
   display: flex;
+  justify-content: center;
+  align-items: center;
+  overscroll-behavior: contain;
 }
 .photoStage img {
-  margin: auto;
-  object-fit: contain;
-  width: 100%;
-  height: 100%;
-  cursor: zoom-in;
-}
-.photoStage.actual img {
-  max-width: none;
-  width: auto;
+  width: min(100%, calc((96dvh - 54px) * var(--frame-ratio, 1)));
+  max-height: 100%;
   height: auto;
   flex: none;
-  cursor: zoom-out;
+  object-fit: contain;
+  user-select: none;
+  touch-action: none;
+}
+.photoStage img:active {
+  cursor: grabbing !important;
 }
 .bankHits {
   height: clamp(190px, 48vh, 550px);
@@ -2705,7 +2720,7 @@ main.scriptPage {
   width: 14px;
   height: 14px;
 }
-.sheet .cellpic button.centerFrame {
+.sheet .cellpic button.centerFrame:not(.zoomFrame) {
   opacity: 1;
   pointer-events: auto;
 }
@@ -2726,22 +2741,31 @@ main.scriptPage {
   transform: none;
 }
 .frameViewerActions {
-  flex-wrap: wrap;
-  justify-content: flex-end;
+  display: flex;
+  width: max-content;
+  gap: 4px;
+  margin: 10px auto 0;
+  border-radius: 24px;
+  padding: 4px;
+  background: #202227ed;
+  color: white;
 }
-@media (max-width: 520px) {
-  .frameViewerActions {
-    gap: 4px;
-  }
-  .frameViewerActions .ant-btn {
-    padding-inline: 6px;
-    font-size: 12px;
-  }
-  .frameViewerActions .grow {
-    display: none;
-  }
+.frameViewerActions button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: inherit;
+}
+.frameViewerActions button:is(:hover, :focus-visible) {
+  background: #ffffff26;
+}
+.frameViewerActions button:disabled {
+  opacity: 0.4;
 }
 @media (hover: none) {
+  .sheet .cellpic button.zoomFrame,
   .sheet .cellpic button.generateFrame {
     opacity: 1;
     pointer-events: auto;
