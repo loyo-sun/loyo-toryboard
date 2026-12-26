@@ -2,7 +2,7 @@ export const defaultFields = ["name", "brief", "ratio", "scale", "sec", "text"];
 export const promptFields = [
   ["code", "镜头号", "Shot number"],
   ["name", "项目名称", "Project name"],
-  ["brief", "创作信息", "Creative brief"],
+  ["brief", "统一上下文", "Shared context"],
   ["ratio", "画幅", "Aspect ratio"],
   ["scale", "景别", "Shot size"],
   ["sec", "时长", "Duration"],

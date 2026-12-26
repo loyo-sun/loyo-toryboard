@@ -1506,9 +1506,8 @@ function Main({ initial, style, Style }) {
         {k === "projects" ? (
           <>
             {input(tr("项目名称"), "name")}
-            {choose(tr("默认画幅"), "ratio", ratios)}
-            <ProjectForm {...{ all, d, put }} />
-            {input(tr("创作简述"), "brief", true)}
+            <ProjectCover {...{ d, put }} />
+            {input(tr("统一上下文"), "brief", true)}
           </>
         ) : k === "notes" ? (
           <Note {...{ d, put, p }} />
@@ -2040,16 +2039,7 @@ function Root({ initial }) {
   );
 }
 
-function ProjectForm({ d, put, all }) {
-  let possible = all
-    .filter((y) => y.id !== d.id)
-    .flatMap((y) =>
-      y.assets.map((a) => ({
-        value: y.id + "/" + a.id,
-        label: y.name + " · " + tr(a.type) + " · " + a.name,
-        a,
-      })),
-    );
+function ProjectCover({ d, put }) {
   return (
     <>
       {field(
@@ -2071,42 +2061,6 @@ function ProjectForm({ d, put, all }) {
           <B onClick={() => put({ cover: null })}>{tr("使用首张分镜")}</B>
         )}
       </div>
-      {field(
-        tr("从其他项目导入资产"),
-        <Select
-          mode="multiple"
-          showSearch
-          optionFilterProp="label"
-          placeholder={tr("选择要复用的角色、场景或道具")}
-          notFoundContent={tr("其他项目暂无可用资产")}
-          options={possible.map(({ a, ...o }) => o)}
-          value={possible
-            .filter((o) => d.assets.some((y) => y.origin === o.value))
-            .map((o) => o.value)}
-          onChange={(keys) =>
-            put({
-              assets: [
-                ...d.assets.filter(
-                  (y) =>
-                    !possible.some((o) => o.value === y.origin) ||
-                    keys.includes(y.origin) ||
-                    d.shots.some((x) => x.refs.includes(y.id)),
-                ),
-                ...possible
-                  .filter(
-                    (o) =>
-                      keys.includes(o.value) &&
-                      !d.assets.some((y) => y.origin === o.value),
-                  )
-                  .map((o) => ({ ...o.a, id: uid(), origin: o.value })),
-              ],
-            })
-          }
-        />,
-      )}
-      <span className="no">
-        {tr("导入独立副本。已被镜头引用的资产会保留。")}
-      </span>
     </>
   );
 }
@@ -6749,26 +6703,16 @@ function SettingsDialog({
           <h3>{pages.find(([key]) => key === page)[1]}</h3>
           <div className="fcForm" hidden={page !== "project"}>
             <div className="fcScroll">
-              <div className="fcBasics">
-                {field(
-                  tr("项目名称"),
-                  <I
-                    value={d.name}
-                    onChange={(e) => put({ name: e.target.value })}
-                  />,
-                )}
-                {field(
-                  tr("默认画幅"),
-                  <Select
-                    value={d.ratio}
-                    options={opts(ratios)}
-                    onChange={(ratio) => put({ ratio })}
-                  />,
-                )}
-              </div>
-              <ProjectForm {...{ all, d, put }} />
               {field(
-                tr("创作简述"),
+                tr("项目名称"),
+                <I
+                  value={d.name}
+                  onChange={(e) => put({ name: e.target.value })}
+                />,
+              )}
+              <ProjectCover {...{ d, put }} />
+              {field(
+                tr("统一上下文"),
                 <I.TextArea
                   rows={3}
                   value={d.brief || ""}

@@ -2836,11 +2836,6 @@ main.scriptPage {
   font-size: 17px;
   margin: 0 0 15px;
 }
-.fcBasics {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(124px, 30%);
-  gap: 16px;
-}
 .fcPane .field {
   margin: 0 0 13px;
   gap: 6px;
@@ -2853,14 +2848,8 @@ main.scriptPage {
 .fcPane .field .ant-select {
   width: 100%;
 }
-.fcPane .row + .field,
-.fcPane .no + .field {
+.fcPane .row + .field {
   margin-top: 14px;
-}
-.fcPane .no {
-  font-size: 12px;
-  opacity: 0.75;
-  display: block;
 }
 .fcPane .fcForm:not([hidden]) {
   display: flex;
@@ -2955,10 +2944,6 @@ main.scriptPage {
   }
   .fcPane {
     padding: 14px 1px 8px 12px;
-  }
-  .fcBasics {
-    grid-template-columns: 100%;
-    gap: 0;
   }
   .fcPane .row,
   .fcPane .ant-segmented-group {

@@ -57,7 +57,7 @@ export function buildInstruction(kind, en = false) {
         "Use a nonempty string for name. cols is an array of unique nonempty custom column names, or [] by default. For each column add a string field named c_ followed by the exact column name to every shot. Use an empty string for missing values.",
         "shots must contain at least one shot in story order. Each shot has scale (framing), text (visible action and dialogue) and prompt (additional camera, lighting and sound directions) as strings. sec is an integer from 1 to 3600. Check the requested total duration.",
         project
-          ? "Inside project include name, ratio (aspect ratio string, default 16:9), brief (string), cols, shots, assets, notes and items. Set items to [] and root pictures to {}. Omit image fields. Use unique string IDs for shots, assets and notes. Each asset needs id, type (角色, 场景 or 道具), name and text. Mention assets as @name in shot text and put their existing IDs in refs. Notes require id, title and text, with optional sid pointing to an existing shot. Use [] for empty assets, notes or refs."
+          ? "Inside project include name, ratio (aspect ratio string, default 16:9), brief (shared context string describing the setting and style across shots), cols, shots, assets, notes and items. Set items to [] and root pictures to {}. Omit image fields. Use unique string IDs for shots, assets and notes. Each asset needs id, type (角色, 场景 or 道具), name and text. Mention assets as @name in shot text and put their existing IDs in refs. Notes require id, title and text, with optional sid pointing to an existing shot. Use [] for empty assets, notes or refs."
           : "Set img to an empty string. Use sequential string codes starting at 01 with custom false, or custom true for user-defined codes. Use @name in text only for assets the user identifies. Do not generate asset IDs.",
         "Check all field types and references before returning JSON. Example structure only:",
       ]
@@ -69,7 +69,7 @@ export function buildInstruction(kind, en = false) {
         "name 为非空名称字符串。cols 是自定义列名数组，列名为非空且不重复的字符串，默认 []。每个镜头都要为每列添加 c_ 加原列名的字符串字段，无内容填空字符串。",
         "shots 按叙事顺序排列，至少一个镜头。每个镜头包含字符串 scale（景别）、text（画面动作与对白）、prompt（补充运镜、光影与声音要求）。sec 为 1 至 3600 的整数秒，按用户指定的总时长核对。",
         project
-          ? "project 内必须包含 name、ratio（画幅字符串，默认 16:9）、brief（创作简述字符串）、cols、shots、assets、notes、items。items 填 []，根对象 pictures 填 {}，省略图片字段。分镜、资产和笔记各有唯一字符串 id。资产含 id、type（角色、场景或道具）、name 和 text。镜头 text 中用 @资产名，refs 填对应的已有资产 id 数组。笔记含 id、title、text，可用 sid 关联已有镜头 id。没有资产、笔记或引用时，assets、notes、refs 填 []。"
+          ? "project 内必须包含 name、ratio（画幅字符串，默认 16:9）、brief（统一上下文字符串，填写全片共用的背景与风格要求）、cols、shots、assets、notes、items。items 填 []，根对象 pictures 填 {}，省略图片字段。分镜、资产和笔记各有唯一字符串 id。资产含 id、type（角色、场景或道具）、name 和 text。镜头 text 中用 @资产名，refs 填对应的已有资产 id 数组。笔记含 id、title、text，可用 sid 关联已有镜头 id。没有资产、笔记或引用时，assets、notes、refs 填 []。"
           : "每个镜头的 img 填空字符串。code 从 01 开始按顺序编号，使用字符串，custom 填布尔值 false。若用户指定镜号则保留原镜号并将 custom 设为 true。只在 text 中用 @资产名 引用用户提供的已有资产，不生成资产 id。",
         "输出前检查 JSON 可解析、字段类型正确、引用有效。以下示例仅用于说明结构：",
       ];

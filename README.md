@@ -15,7 +15,7 @@ LOYO Storyboard is an open-source pre-production tool for short films, ads and A
 2. Press ▶ on any card to start playback there. Click the duration to pause, set the shot to five seconds and read a line of narration aloud. Does it fit?
 3. Switch to **Shot list**. The new duration is already there. Refine the action or add camera directions.
 
-When you are ready to start your own sequence, choose **New project** from the clapperboard menu and set the aspect ratio.
+When you are ready to start your own sequence, choose **New project** from the clapperboard menu. New projects default to 16:9.
 
 ## From references to a shot list
 
@@ -53,7 +53,7 @@ Save the returned object as a UTF-8 `.json` file and import it using the table a
 
 ## Settings and optional image generation
 
-**Clapperboard → Settings** opens **Project settings** first. Edit the title, cover, aspect ratio and creative brief or copy assets from another project. **Preferences** controls the language, theme and local data.
+**Clapperboard → Settings** opens **Project settings** first. Edit the title, cover and **Shared context**. Use this field for setting, lighting or style directions that apply across shots. Each automatically generated prompt includes this context by default. **Preferences** controls the language, theme and local data.
 
 To generate a still frame, enter a trusted OpenAI Images compatible base URL, model name and API key in **AI settings**. The endpoint must allow browser requests via CORS. Generate a frame from a shot. The app uses `/images/edits` with reference images and `/images/generations` without them.
 
