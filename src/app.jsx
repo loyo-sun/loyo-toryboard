@@ -1,3 +1,4 @@
+import { buildInstruction, defaultInstruction } from "./jsonPrompts.mjs";
 import { AISettings, GenerateButton, useImages } from "./ShotGeneration.jsx";
 import { Sparkles, Github, Globe, ArrowUpRight } from "lucide-react";
 import {
@@ -198,8 +199,8 @@ const oldIntro = [
   "01  Menu and help\nClick the yellow clapperboard at top left to create, open or export a project. Click ? at top right to return to this guide.\nSlide two fingers to pan, pinch to zoom or hold Space and drag.",
 ];
 const guideIntro = {
-  zh: "01  项目菜单\n点击左上角的黄色场记板，新建、打开或导出项目。在偏好设置中调整语言、风格和 AI。\n双指滑动平移，捏合缩放。也可按住空格拖动画板。",
-  en: "01  Project menu\nClick the yellow clapperboard to create, open or export a project. Choose Preferences for language, theme and AI.\nSlide two fingers to pan, pinch to zoom or hold Space and drag.",
+  zh: "01  项目菜单\n点击左上角的黄色场记板，新建、打开或导出项目。在设置中调整项目、偏好、AI 和生成提示词。\n双指滑动平移，捏合缩放。也可按住空格拖动画板。",
+  en: "01  Project menu\nClick the yellow clapperboard to create, open or export a project. Open Settings for project options, preferences, AI and prompts.\nSlide two fingers to pan, pinch to zoom or hold Space and drag.",
 };
 function demo() {
   let p = project(
@@ -1013,11 +1014,13 @@ function Main({ initial, style, Style }) {
   });
   return (
     <>
-      {(panel === "ai" || ai.settings) && (
-        <AISettings
-          english={english}
+      {(panel === "settings" || ai.settings) && (
+        <SettingsDialog
+          key={p.id}
+          {...{ p, all, set, nav, patch, style, Style }}
+          initial={ai.settings ? "ai" : "project"}
           close={() => {
-            if (panel === "ai") Panel("");
+            Panel("");
             ai.show(false);
           }}
         />
@@ -1030,14 +1033,11 @@ function Main({ initial, style, Style }) {
           all,
           set,
           nav,
-          open,
           tab,
           menu,
           MenuOpen,
           panel,
           Panel,
-          style,
-          Style,
           saved,
           beginProject,
         }}
@@ -6494,31 +6494,316 @@ async function exportProject(p) {
     close();
   }
 }
+function JsonPromptEditors({ p }) {
+  const t = (zh, en) => (english ? en : zh);
+  const [preview, show] = S("");
+  const [custom, setCustom] = S(() => {
+    try {
+      return (
+        JSON.parse(
+          localStorage.getItem("framecut.jsonInstructions.v1") || "{}",
+        ) || {}
+      );
+    } catch {
+      return {};
+    }
+  });
+  function change(key, value) {
+    const next = { ...custom };
+    if (value === undefined) delete next[key];
+    else next[key] = value;
+    setCustom(next);
+    try {
+      localStorage.setItem(
+        "framecut.jsonInstructions.v1",
+        JSON.stringify(next),
+      );
+    } catch {
+      message.error(
+        t(
+          "本地保存失败，请先复制提示词",
+          "Storage unavailable. Copy the prompt before closing.",
+        ),
+      );
+    }
+  }
+  return (
+    <div className="jsonEditors">
+      <p>
+        {t(
+          "编辑内容自动保存在当前浏览器。复制时会附加项目名称、画幅、创作简述和对应的 JSON 格式。分镜提示词还会附加资产名称。",
+          "Edits are saved in this browser. Copy includes the project name, ratio, brief and matching JSON format. Shot prompts also include asset names.",
+        )}
+      </p>
+      {["project", "shots"].map((kind) => {
+        const project = kind === "project",
+          key = language + "." + kind;
+        const label = project
+          ? t("项目生成提示词", "Project generation prompt")
+          : t("分镜生成提示词", "Shot generation prompt");
+        const value = custom[key] ?? defaultInstruction(kind, english);
+        const output = buildInstruction(kind, value, p, english);
+        return (
+          <div className="jsonBlock" key={kind}>
+            <div className="row">
+              <label htmlFor={"json-" + kind}>{label}</label>
+              <code>{project ? "framecut v2" : "loyo-shots v1"}</code>
+            </div>
+            <p>
+              {project
+                ? t(
+                    "生成完整项目，通过「打开项目」导入。",
+                    "Import the complete file with Open project.",
+                  )
+                : t(
+                    "仅生成分镜，通过「分镜脚本 → 导入 / 导出」导入。",
+                    "Import the shots in Shot list → Import / Export.",
+                  )}
+            </p>
+            <I.TextArea
+              id={"json-" + kind}
+              rows={4}
+              value={value}
+              onChange={(e) => change(key, e.target.value)}
+            />
+            <div className="jsonActions">
+              <Popconfirm
+                title={t("恢复这条提示词的默认内容？", "Restore this prompt?")}
+                onConfirm={() => change(key, undefined)}
+              >
+                <B type="text" disabled={custom[key] === undefined}>
+                  {t("恢复默认", "Reset")}
+                </B>
+              </Popconfirm>
+              <span className="grow" />
+              <B type="text" onClick={() => show(preview === kind ? "" : kind)}>
+                {preview === kind ? t("收起", "Hide") : t("预览", "Preview")}
+              </B>
+              <B
+                icon={<Copy />}
+                aria-label={t("复制", "Copy ") + label}
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(output);
+                    message.success(tr("已复制提示词"));
+                  } catch {
+                    show(kind);
+                    message.warning(
+                      t(
+                        "请从预览中手动复制",
+                        "Copy manually from the preview.",
+                      ),
+                    );
+                  }
+                }}
+              >
+                {tr("复制提示词")}
+              </B>
+            </div>
+            {preview === kind && (
+              <I.TextArea
+                aria-label={label + t("预览", " preview")}
+                readOnly
+                rows={9}
+                value={output}
+                onFocus={(e) => e.target.select()}
+              />
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+function SettingsDialog({
+  p,
+  all,
+  set,
+  nav,
+  patch,
+  style,
+  Style,
+  close,
+  initial,
+}) {
+  const [page, select] = S(initial),
+    [changes, update] = S({});
+  const pane = R(null);
+  E(() => {
+    if (pane.current) pane.current.scrollTop = 0;
+  }, [page]);
+  const setLanguage = React.useContext(LanguageContext);
+  const t = (zh, en) => (english ? en : zh);
+  const d = { ...p, ...changes };
+  const put = (values) => update((prev) => ({ ...prev, ...values }));
+  const pages = [
+    ["project", tr("项目设置"), Clapperboard],
+    ["preferences", t("偏好设置", "Preferences"), SlidersHorizontal],
+    ["ai", t("AI 设置", "AI settings"), Sparkles],
+    ["prompts", t("提示词", "Prompts"), BookOpen],
+  ];
+  const dirty = Object.keys(changes).some((k) => changes[k] !== p[k]);
+  const cancel = () => {
+    if (
+      !dirty ||
+      window.confirm(
+        t("放弃尚未保存的项目修改？", "Discard unsaved project changes?"),
+      )
+    )
+      close();
+  };
+  function saveProject() {
+    if (!d.name?.trim()) return message.warning(tr("请输入项目名称"));
+    patch({ ...changes, name: d.name.trim() });
+    update({});
+    message.success(t("项目设置已保存", "Project settings saved"));
+  }
+  return (
+    <Modal
+      open
+      centered
+      zIndex={1600}
+      width={860}
+      title={
+        <span className="row">
+          <Settings />
+          {t("设置", "Settings")}
+        </span>
+      }
+      className="fcSettings"
+      onCancel={cancel}
+      footer={null}
+    >
+      <div className="fcSplit">
+        <div
+          className="fcMenu"
+          role="navigation"
+          aria-label={t("设置", "Settings")}
+        >
+          {pages.map(([id, label, Icon]) => (
+            <button
+              key={id}
+              aria-current={page === id ? "page" : undefined}
+              onClick={() => select(id)}
+            >
+              <Icon />
+              <span>{label}</span>
+              {id === "project" && dirty && <i />}
+            </button>
+          ))}
+        </div>
+        <div className="fcPane" ref={pane}>
+          <h3>{pages.find(([key]) => key === page)[1]}</h3>
+          <section hidden={page !== "project"}>
+            <div className="fcBasics">
+              {field(
+                tr("项目名称"),
+                <I
+                  value={d.name}
+                  onChange={(e) => put({ name: e.target.value })}
+                />,
+              )}
+              {field(
+                tr("默认画幅"),
+                <Select
+                  value={d.ratio}
+                  options={opts(ratios)}
+                  onChange={(ratio) => put({ ratio })}
+                />,
+              )}
+            </div>
+            <ProjectForm {...{ all, d, put }} />
+            {field(
+              tr("创作简述"),
+              <I.TextArea
+                rows={3}
+                value={d.brief || ""}
+                onChange={(e) => put({ brief: e.target.value })}
+              />,
+            )}
+            <div className="row fcFooter">
+              <Popconfirm
+                title={tr("删除项目及全部内容？")}
+                okText={tr("删除")}
+                cancelText={tr("取消")}
+                onConfirm={() => {
+                  let left = all.filter((x) => x.id !== p.id);
+                  if (!left.length) left = [project(tr("未命名项目"))];
+                  set(left);
+                  nav(lastPage(left[0].id), left[0].id);
+                  close();
+                }}
+              >
+                <B danger type="text" icon={<Trash2 />}>
+                  {t("删除项目", "Delete project")}
+                </B>
+              </Popconfirm>
+              <span className="grow" />
+              <B onClick={cancel}>{tr("取消")}</B>
+              <B type="primary" onClick={saveProject}>
+                {tr("保存")}
+              </B>
+            </div>
+          </section>
+          <section hidden={page !== "preferences"}>
+            <div className="projectPreferences">
+              <div>
+                <span>
+                  <Languages />
+                  {tr("语言")}
+                </span>
+                <Segmented
+                  value={language}
+                  options={[
+                    { label: "中文", value: "zh" },
+                    { label: "English", value: "en" },
+                  ]}
+                  onChange={setLanguage}
+                />
+              </div>
+              <div>
+                <span>
+                  <SunMoon />
+                  {tr("风格")}
+                </span>
+                <Segmented
+                  value={style}
+                  options={opts(["自动", "明亮", "黑暗"])}
+                  onChange={Style}
+                />
+              </div>
+            </div>
+          </section>
+          <section hidden={page !== "ai"}>
+            <AISettings english={english} close={cancel} />
+          </section>
+          {page === "prompts" && <JsonPromptEditors p={d} />}
+        </div>
+      </div>
+    </Modal>
+  );
+}
+
 function ProjectMenu({
   editing,
   p,
   all,
   set,
   nav,
-  open,
   tab,
   menu,
   MenuOpen,
   panel,
   Panel,
-  style,
-  Style,
   saved,
   beginProject,
 }) {
-  const setLanguage = React.useContext(LanguageContext);
   let [q, Q] = S(""),
     close = () => {
       Panel("");
       Q("");
     },
-    divider = { type: "divider" },
-    styles = ["自动", "明亮", "黑暗"];
+    divider = { type: "divider" };
   E(() => {
     function projects(e) {
       const key = projectShortcut(e);
@@ -6592,17 +6877,15 @@ function ProjectMenu({
     })),
     divider,
     {
-      key: "preferences",
-      label: english ? "Preferences" : "偏好设置",
-      icon: <SlidersHorizontal />,
+      key: "settings",
+      label: english ? "Settings" : "设置",
+      icon: <Settings />,
     },
-    { key: "cfg", label: tr("项目设置"), icon: <Settings /> },
     { key: "about", label: tr("关于"), icon: <Info /> },
   ];
   function action({ key }) {
     MenuOpen(false);
     if (key === "new") beginProject();
-    else if (key === "cfg") open("projects", p);
     else if (key === "export")
       exportProject(p).then((ok) => {
         if (ok)
@@ -6660,52 +6943,6 @@ function ProjectMenu({
           }
         />
       </Dropdown>
-      {panel === "preferences" && (
-        <Modal
-          title={english ? "Preferences" : "偏好设置"}
-          open
-          onCancel={close}
-          footer={null}
-          width={440}
-        >
-          <div className="projectPreferences">
-            <div>
-              <span>
-                <Languages size={17} />
-                {tr("语言")}
-              </span>
-              <Segmented
-                value={language}
-                options={[
-                  { label: "中文", value: "zh" },
-                  { label: "English", value: "en" },
-                ]}
-                onChange={setLanguage}
-              />
-            </div>
-            <div>
-              <span>
-                <SunMoon size={17} />
-                {tr("风格")}
-              </span>
-              <Segmented
-                value={style}
-                options={opts(styles)}
-                onChange={Style}
-              />
-            </div>
-            <div>
-              <span>
-                <Sparkles size={17} />
-                AI
-              </span>
-              <B onClick={() => Panel("ai")}>
-                {english ? "Image settings" : "图片生成设置"}
-              </B>
-            </div>
-          </div>
-        </Modal>
-      )}
       {panel === "library" && <Library close={close} />}
       <Modal
         open={panel === "load"}

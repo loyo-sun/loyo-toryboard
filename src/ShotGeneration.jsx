@@ -1,5 +1,5 @@
 import React, { useState, useRef } from "react";
-import { Button, Modal, Input, message } from "antd";
+import { Button, Input, message } from "antd";
 import { Sparkles } from "lucide-react";
 import { assetImages } from "./assetImport.mjs";
 import { endpoint, generateImage } from "./imageApi.mjs";
@@ -100,79 +100,68 @@ export function AISettings({ english, close }) {
     }
   }
   return (
-    <Modal
-      open
-      zIndex={1600}
-      title={t("AI 设置 · 镜头画面", "AI settings · Shot images")}
-      onCancel={close}
-      footer={null}
-    >
-      <div className="loyoAi">
-        <p>
-          {t(
-            "使用兼容 OpenAI Images 的接口，需允许浏览器跨域请求。",
-            "Use an OpenAI Images compatible endpoint with browser CORS enabled.",
-          )}
-        </p>
-        <div>
-          <label htmlFor="image-url">API URL</label>
-          <Input
-            id="image-url"
-            placeholder="https://api.openai.com/v1"
-            value={form.url}
-            autoComplete="off"
-            onChange={(e) => change("url", e.target.value)}
-          />
-        </div>
-        <div>
-          <label htmlFor="image-key">API Key</label>
-          <Input.Password
-            id="image-key"
-            autoComplete="new-password"
-            placeholder={t(
-              "仅保存在当前标签页会话",
-              "Current tab session only",
-            )}
-            value={form.key}
-            onChange={(e) => change("key", e.target.value)}
-          />
-        </div>
-        <div>
-          <label htmlFor="image-model">{t("模型名称", "Model name")}</label>
-          <Input
-            id="image-model"
-            placeholder="gpt-image-1"
-            value={form.model}
-            onChange={(e) => change("model", e.target.value)}
-          />
-        </div>
-        <small>
-          {t(
-            "地址和模型保存在此浏览器，密钥仅在当前标签页会话保存。仅使用可信接口和限额密钥。生成时将直接发送密钥、提示词、画幅和 @ 资产描述及图片，可能产生费用。",
-            "URL and model stay in this browser. The key stays in this tab session. Use a trusted endpoint and a limited key. Generation sends the key, prompt, ratio and mentioned assets directly to the endpoint and may incur charges.",
-          )}
-        </small>
-        {error && <div role="alert">{error}</div>}
-        <div className="row">
-          <Button
-            type="text"
-            danger
-            onClick={() => {
-              sessionStorage.removeItem(secret);
-              localStorage.removeItem(pref);
-              close();
-            }}
-          >
-            {t("清除配置", "Clear settings")}
-          </Button>
-          <span className="grow" />
-          <Button onClick={close}>{t("取消", "Cancel")}</Button>
-          <Button type="primary" onClick={save}>
-            {t("保存配置", "Save settings")}
-          </Button>
-        </div>
+    <div className="loyoAi">
+      <p>
+        {t(
+          "使用兼容 OpenAI Images 的接口，需允许浏览器跨域请求。",
+          "Use an OpenAI Images compatible endpoint with browser CORS enabled.",
+        )}
+      </p>
+      <div>
+        <label htmlFor="image-url">API URL</label>
+        <Input
+          id="image-url"
+          placeholder="https://api.openai.com/v1"
+          value={form.url}
+          autoComplete="off"
+          onChange={(e) => change("url", e.target.value)}
+        />
       </div>
-    </Modal>
+      <div>
+        <label htmlFor="image-key">API Key</label>
+        <Input.Password
+          id="image-key"
+          autoComplete="new-password"
+          placeholder={t("仅保存在当前标签页会话", "Current tab session only")}
+          value={form.key}
+          onChange={(e) => change("key", e.target.value)}
+        />
+      </div>
+      <div>
+        <label htmlFor="image-model">{t("模型名称", "Model name")}</label>
+        <Input
+          id="image-model"
+          placeholder="gpt-image-1"
+          value={form.model}
+          onChange={(e) => change("model", e.target.value)}
+        />
+      </div>
+      <small>
+        {t(
+          "地址和模型保存在此浏览器，密钥仅在当前标签页会话保存。仅使用可信接口和限额密钥。生成时将直接发送密钥、提示词、画幅和 @ 资产描述及图片，可能产生费用。",
+          "URL and model stay in this browser. The key stays in this tab session. Use a trusted endpoint and a limited key. Generation sends the key, prompt, ratio and mentioned assets directly to the endpoint and may incur charges.",
+        )}
+      </small>
+      {error && <div role="alert">{error}</div>}
+      <div className="row">
+        <Button
+          type="text"
+          danger
+          onClick={() => {
+            sessionStorage.removeItem(secret);
+            localStorage.removeItem(pref);
+            close();
+          }}
+        >
+          {t("清除配置", "Clear settings")}
+        </Button>
+        <span className="grow" />
+        <Button onClick={close}>{t("取消", "Cancel")}</Button>
+        <Button type="primary" onClick={save}>
+          {t("保存配置", "Save settings")}
+        </Button>
+      </div>
+    </div>
   );
 }
 export function GenerateButton({ shot, ai, drawer = false }) {

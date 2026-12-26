@@ -46,6 +46,8 @@ Use LOYO Storyboard to plan short films, ads and AI video sequences. Video rende
 | Move the shared prompt library | JSON | Export and import it separately from **Prompt library** |
 | Share a canvas snapshot | JPG | Includes content outside the viewport |
 
+In **Settings → Prompts**, edit, preview or copy a full project JSON prompt or a shot list JSON prompt. Templates are saved in this browser. Copying adds the current brief, project name, aspect ratio and file format. Shot prompts also include asset names.
+
 ## Keyboard shortcuts
 
 | Action | Windows / Linux | macOS |
@@ -60,7 +62,7 @@ If the browser or OS reserves a shortcut, use the clapperboard menu at the top l
 
 ## Optional shot image generation
 
-1. In **Preferences → Image settings**, enter a trusted OpenAI Images compatible base URL (for example `https://api.openai.com/v1`), API key and model name. Save settings. The endpoint must support browser CORS.
+1. In **Settings → AI settings**, enter a trusted OpenAI Images compatible base URL (for example `https://api.openai.com/v1`), API key and model name. Save settings. The endpoint must support browser CORS.
 2. Mention assets with `@` and click **Generate** on a shot. The browser sends the prompt, aspect ratio and mentioned asset details directly to the provider. Shots with reference images use `/images/edits` and multipart `image[]`. Other shots use `/images/generations`. The result replaces the shot image and can be undone.
 3. URL and model are stored locally. The key stays in tab session storage and is excluded from project exports. Browser scripts on this origin can access it. Use a limited key on a trusted device and clear settings after use. Provider fees may apply.
 
@@ -91,9 +93,9 @@ Coast, 16:9, Wide, 5 s, A train enters the station.
 
 | Setting | Default | Required | Where to change it |
 | --- | --- | --- | --- |
-| Language | Chinese for zh locales, English otherwise | No | Preferences → Language |
-| Theme | System | No | Preferences → Theme |
-| Project aspect ratio | 16:9 | No | Project settings |
+| Language | Chinese for zh locales, English otherwise | No | Settings → Preferences → Language |
+| Theme | System | No | Settings → Preferences → Theme |
+| Project aspect ratio | 16:9 | No | Settings → Project settings |
 | Startup view | Canvas, then last view per project | No | Switch workspaces |
 | Prompt library | Built-in actions, effects and pacing | No | Menu → Prompt library |
 | Build output | dist/ | Yes, supplied | scripts/build.mjs and vercel.json |
